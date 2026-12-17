@@ -41,7 +41,7 @@ export function criarFicha(templateId) {
     especialidades: [],     // ids de perícias com especialização
     identidade: campo(t.identidade),
     combate: campo(t.combate),
-    recursos: Object.fromEntries(t.recursos.map((r) => [r.id, { atual: r.max, max: r.max }])),
+    recursos: Object.fromEntries(t.recursos.map((r) => [r.id, { atual: r.inicial ?? r.max, max: r.max }])),
     extras: campo(t.extras),
     tabelas: Object.fromEntries(t.tabelas.map((tb) => [tb.id, []])),
     textos: Object.fromEntries(t.textos.map((tx) => [tx.id, ''])),

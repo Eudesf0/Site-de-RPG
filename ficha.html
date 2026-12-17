@@ -21,12 +21,18 @@
   </header>
   <div class="barra-acoes">
     <a class="botao-sec" href="fichas.html">← Fichas</a>
-    <span id="status-salvo" class="status" aria-live="polite">Salvo</span>
+    <span id="status-salvo" class="status" aria-live="polite" data-estado="salvo">✓ Salvo</span>
     <div class="acoes">
-      <button type="button" class="botao-sec" id="acao-duplicar">Duplicar</button>
-      <button type="button" class="botao-sec" id="acao-exportar">Exportar</button>
-      <button type="button" class="botao-sec" id="acao-imprimir">Imprimir</button>
-      <button type="button" class="botao-sec perigo" id="acao-excluir">Excluir</button>
+      <div class="grupo-acoes" role="group" aria-label="Visualização">
+        <button type="button" class="botao-sec" id="acao-recolher">Recolher tudo</button>
+        <button type="button" class="botao-sec" id="acao-compacto" aria-pressed="false" title="Esconde notas e aproxima os campos">Compacto</button>
+      </div>
+      <div class="grupo-acoes" role="group" aria-label="Ficha">
+        <button type="button" class="botao-sec" id="acao-duplicar">Duplicar</button>
+        <button type="button" class="botao-sec" id="acao-exportar">Exportar</button>
+        <button type="button" class="botao-sec" id="acao-imprimir">Imprimir</button>
+        <button type="button" class="botao-sec perigo" id="acao-excluir">Excluir</button>
+      </div>
     </div>
   </div>
   <div class="layout-ficha">
@@ -35,7 +41,7 @@
     </main>
     <aside class="bandeja" aria-label="Rolagens">
       <h2>Rolagens</h2>
-      <p class="pequeno">Clique no nome de um atributo, resistência ou perícia para rolar 1d20 + bônus.</p>
+      <p class="pequeno">Toque nos botões com o dado (🎲 +3) ao lado de atributos, resistências e perícias para rolar 1d20 + bônus. Ou escreva uma rolagem livre:</p>
       <form id="rolador-livre" class="rolador-livre">
         <input id="expressao-livre" placeholder="ex: 2d6+3" aria-label="Expressão de dados">
         <button class="botao" type="submit">Rolar</button>
@@ -43,6 +49,11 @@
       <ol id="historico" class="historico"></ol>
     </aside>
   </div>
+  <div id="balao-info" class="balao-info" role="dialog" aria-live="polite" hidden>
+    <strong class="balao-titulo"></strong>
+    <p class="balao-texto"></p>
+  </div>
+  <div id="aviso-rolagem" class="aviso-rolagem" role="status" aria-live="polite"></div>
   <noscript><p class="aviso">Esta página precisa de JavaScript.</p></noscript>
   <script type="module" src="js/ficha.js"></script>
 </body>

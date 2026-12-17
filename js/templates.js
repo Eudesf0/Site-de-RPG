@@ -65,10 +65,10 @@ export const TEMPLATES = [
     ],
     percepcaoId: 'percepcao',
     identidade: [
-      { id: 'classe', label: 'Classe' },
-      { id: 'raca', label: 'Raça / Espécie' },
-      { id: 'antecedente', label: 'Antecedente' },
-      { id: 'alinhamento', label: 'Alinhamento' },
+      { id: 'classe', label: 'Classe', exemplo: 'Guerreiro…' },
+      { id: 'raca', label: 'Raça', exemplo: 'Humano…' },
+      { id: 'antecedente', label: 'Antecedente', exemplo: 'Soldado…' },
+      { id: 'alinhamento', label: 'Alinhamento', exemplo: 'Caótico e Bom' },
     ],
     combate: combateBase,
     recursos: [
@@ -77,7 +77,7 @@ export const TEMPLATES = [
     ],
     tabelas: [
       {
-        id: 'ataques', titulo: 'Ataques & Magias de Ataque',
+        id: 'ataques', titulo: 'Ataques & Magias', item: 'ataque', vazio: 'Nenhum ataque anotado ainda.',
         colunas: [
           { id: 'nome', label: 'Nome' },
           { id: 'bonus', label: 'Bônus', largura: '5rem' },
@@ -85,7 +85,7 @@ export const TEMPLATES = [
         ],
       },
       {
-        id: 'inventario', titulo: 'Equipamento',
+        id: 'inventario', titulo: 'Equipamento', item: 'item', vazio: 'Nenhum item na mochila ainda.',
         colunas: [
           { id: 'item', label: 'Item' },
           { id: 'qtd', label: 'Qtd', largura: '4rem', tipo: 'number' },
@@ -94,10 +94,10 @@ export const TEMPLATES = [
       },
     ],
     textos: [
-      { id: 'magias', label: 'Magias & Espaços de Magia' },
+      { id: 'magias', label: 'Magias' },
       { id: 'tracos', label: 'Características & Talentos' },
-      { id: 'personalidade', label: 'Personalidade, Ideais, Vínculos, Defeitos' },
-      { id: 'historia', label: 'História do Personagem' },
+      { id: 'personalidade', label: 'Personalidade' },
+      { id: 'historia', label: 'História' },
     ],
   },
 
@@ -110,12 +110,17 @@ export const TEMPLATES = [
     descricao:
       'Investigação rotineira nos anos 80: delegacias, jornais, fitas VHS e casos que ninguém quer pegar.',
     atributos: atributos({ sab: 'Instinto', car: 'Lábia' }),
+    info: {
+      'attr.sab': 'Instinto de rua e percepção: notar o detalhe fora do lugar, sentir que alguém está mentindo, saber quando é hora de sair.',
+      'attr.car': 'Lábia e presença: arrancar informação, convencer o delegado, passar a perna num suspeito.',
+      'campo.ca': 'Defesa: o número que o inimigo precisa alcançar para acertar você. Base 10 + Destreza, mais colete ou cobertura.',
+    },
     pericias: [
       { id: 'atletismo', nome: 'Atletismo', attr: 'for' },
       { id: 'briga', nome: 'Briga de Rua', attr: 'for' },
       { id: 'furtividade', nome: 'Furtividade', attr: 'des' },
       { id: 'arrombamento', nome: 'Arrombamento', attr: 'des' },
-      { id: 'direcao', nome: 'Direção (perseguição)', attr: 'des' },
+      { id: 'direcao', nome: 'Direção', attr: 'des' },
       { id: 'pontaria', nome: 'Pontaria', attr: 'des' },
       { id: 'arquivos', nome: 'Arquivos & Microfilme', attr: 'int' },
       { id: 'burocracia', nome: 'Burocracia & Leis', attr: 'int' },
@@ -134,22 +139,22 @@ export const TEMPLATES = [
     ],
     percepcaoId: 'percepcao',
     identidade: [
-      { id: 'ocupacao', label: 'Ocupação (detetive, repórter...)' },
-      { id: 'cidade', label: 'Cidade / Distrito' },
-      { id: 'credencial', label: 'Credencial / Distintivo' },
-      { id: 'veiculo', label: 'Veículo' },
+      { id: 'ocupacao', label: 'Ocupação', exemplo: 'Detetive…' },
+      { id: 'cidade', label: 'Cidade', exemplo: 'Bairro, cidade' },
+      { id: 'credencial', label: 'Credencial', exemplo: 'Distintivo…' },
+      { id: 'veiculo', label: 'Veículo', exemplo: 'Sedã 1979…' },
     ],
     combate: [
       ...combateBase.map((c) => (c.id === 'ca' ? { ...c, label: 'Defesa (CA)' } : c)),
     ],
     recursos: [
       { id: 'pv', label: 'Pontos de Vida', max: 10, cor: 'vida' },
-      { id: 'estresse', label: 'Estresse', max: 6, cor: 'alerta', dica: 'Ao lotar: teste de SAB CD 12 ou ganha um Trauma.' },
+      { id: 'estresse', label: 'Estresse', max: 6, inicial: 0, cor: 'alerta' },
       { id: 'grana', label: 'Grana (US$)', max: 0, cor: 'neutro', semMax: true },
     ],
     tabelas: [
       {
-        id: 'pistas', titulo: 'Quadro de Pistas',
+        id: 'pistas', titulo: 'Quadro de Pistas', item: 'pista', vazio: 'Nenhuma pista anotada ainda.',
         colunas: [
           { id: 'pista', label: 'Pista' },
           { id: 'fonte', label: 'Onde achou' },
@@ -157,9 +162,9 @@ export const TEMPLATES = [
         ],
       },
       {
-        id: 'inventario', titulo: 'Equipamento de Época',
+        id: 'inventario', titulo: 'Equipamento de Época', item: 'item', vazio: 'Nenhum item na mochila ainda.',
         colunas: [
-          { id: 'item', label: 'Item (Polaroid, pager, walkman...)' },
+          { id: 'item', label: 'Item', exemplo: 'Polaroid, pager, walkman…' },
           { id: 'qtd', label: 'Qtd', largura: '4rem', tipo: 'number' },
           { id: 'nota', label: 'Notas' },
         ],
@@ -167,8 +172,8 @@ export const TEMPLATES = [
     ],
     textos: [
       { id: 'traumas', label: 'Traumas & Manias' },
-      { id: 'caso', label: 'Caso Atual (anotações)' },
-      { id: 'historia', label: 'História do Personagem' },
+      { id: 'caso', label: 'Caso Atual' },
+      { id: 'historia', label: 'História' },
     ],
   },
 
@@ -181,11 +186,16 @@ export const TEMPLATES = [
     descricao:
       'Futuro distópico: implantes cobram humanidade, o corpo vicia em cromo e netrunners mergulham na rede neural.',
     atributos: atributos({ des: 'Reflexos', sab: 'Empatia', car: 'Presença' }),
+    info: {
+      'attr.des': 'Reflexos e agilidade — naturais ou turbinados por implantes. Ataques à distância, Iniciativa, esquiva, pilotagem.',
+      'attr.sab': 'Empatia e percepção: o quanto o personagem ainda se conecta com as pessoas. Quem perde Humanidade costuma perder isso junto.',
+      'attr.car': 'Presença: estilo, reputação e conversa. Negociar com fixers, intimidar gangues, convencer corporações.',
+    },
     pericias: [
       { id: 'atletismo', nome: 'Atletismo', attr: 'for' },
       { id: 'acrobacia', nome: 'Acrobacia', attr: 'des' },
       { id: 'furtividade', nome: 'Furtividade', attr: 'des' },
-      { id: 'pilotagem', nome: 'Pilotagem (veículos/drones)', attr: 'des' },
+      { id: 'pilotagem', nome: 'Pilotagem', attr: 'des' },
       { id: 'armasInteligentes', nome: 'Armas Inteligentes', attr: 'des' },
       { id: 'hacking', nome: 'Hacking', attr: 'int' },
       { id: 'tecnologia', nome: 'Tecnologia', attr: 'int' },
@@ -203,10 +213,10 @@ export const TEMPLATES = [
     ],
     percepcaoId: 'percepcao',
     identidade: [
-      { id: 'papel', label: 'Papel (netrunner, mercenário...)' },
-      { id: 'origem', label: 'Origem / Gangue / Corp' },
-      { id: 'handle', label: 'Codinome na rede' },
-      { id: 'contato', label: 'Fixer / Contato' },
+      { id: 'papel', label: 'Papel', exemplo: 'Netrunner…' },
+      { id: 'origem', label: 'Origem', exemplo: 'Gangue, corp…' },
+      { id: 'handle', label: 'Codinome', exemplo: 'Seu apelido' },
+      { id: 'contato', label: 'Fixer', exemplo: 'Seu intermediário' },
     ],
     combate: combateBase,
     recursos: [
@@ -215,7 +225,7 @@ export const TEMPLATES = [
     ],
     tabelas: [
       {
-        id: 'implantes', titulo: 'Implantes Cibernéticos',
+        id: 'implantes', titulo: 'Implantes Cibernéticos', item: 'implante', vazio: 'Corpo 100% orgânico — nenhum implante.',
         colunas: [
           { id: 'nome', label: 'Implante' },
           { id: 'slot', label: 'Local', largura: '8rem', opcoes: ['Neural', 'Ótico', 'Braço', 'Perna', 'Interno', 'Pele', 'Outro'] },
@@ -224,7 +234,7 @@ export const TEMPLATES = [
         ],
       },
       {
-        id: 'programas', titulo: 'Programas do Deck (Netrunner)',
+        id: 'programas', titulo: 'Programas do Deck', item: 'programa', vazio: 'Deck vazio — nenhum programa carregado.',
         colunas: [
           { id: 'nome', label: 'Programa' },
           { id: 'tipo', label: 'Tipo', largura: '8rem', opcoes: ['Ataque', 'Defesa', 'Intrusão', 'Utilitário'] },
@@ -232,7 +242,7 @@ export const TEMPLATES = [
         ],
       },
       {
-        id: 'inventario', titulo: 'Equipamento',
+        id: 'inventario', titulo: 'Equipamento', item: 'item', vazio: 'Nenhum item na mochila ainda.',
         colunas: [
           { id: 'item', label: 'Item' },
           { id: 'qtd', label: 'Qtd', largura: '4rem', tipo: 'number' },
@@ -241,15 +251,15 @@ export const TEMPLATES = [
       },
     ],
     textos: [
-      { id: 'vicioDescricao', label: 'Vício: do que você depende e como a abstinência aparece' },
-      { id: 'historia', label: 'História do Personagem' },
+      { id: 'vicioDescricao', label: 'Vício e Abstinência' },
+      { id: 'historia', label: 'História' },
     ],
     // Campos extras específicos (números editáveis).
     extras: [
-      { id: 'vicio', label: 'Nível de Vício Cibernético (0–5)', tipo: 'number', padrao: 0, min: 0, max: 5 },
-      { id: 'interface', label: 'Rating da Interface Neural (0–10)', tipo: 'number', padrao: 1, min: 0, max: 10 },
-      { id: 'integridade', label: 'Integridade Neural atual', tipo: 'number', padrao: 0 },
-      { id: 'profundidade', label: 'Profundidade de mergulho (camada)', tipo: 'number', padrao: 0, min: 0, max: 9 },
+      { id: 'vicio', label: 'Vício (0–5)', tipo: 'number', padrao: 0, min: 0, max: 5 },
+      { id: 'interface', label: 'Interface (0–10)', tipo: 'number', padrao: 1, min: 0, max: 10 },
+      { id: 'integridade', label: 'Integridade atual', tipo: 'number', padrao: 0 },
+      { id: 'profundidade', label: 'Camada de mergulho', tipo: 'number', padrao: 0, min: 0, max: 9 },
     ],
     /** Valores calculados exibidos no painel "Cromo & Rede". */
     calcular(f) {

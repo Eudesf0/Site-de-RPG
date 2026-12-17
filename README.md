@@ -27,6 +27,7 @@ Configuração única no GitHub: **Settings → Pages → Build and deployment �
 ## Documentação de estudo
 
 - [`docs/ESTUDO-APLICADO.md`](docs/ESTUDO-APLICADO.md) — diário: o que foi feito em cada etapa e o conceito estudado.
+- [`docs/MELHORIAS.md`](docs/MELHORIAS.md) — lista de melhorias da ficha: feitas, próximas e futuras.
 - [`docs/PLANO-VS-REALIDADE.md`](docs/PLANO-VS-REALIDADE.md) — o plano dos 13 blocos comparado com o que existe no código.
 - Página `roadmap.html` no site — a mesma comparação, em versão visual.
 
