@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estudo Aplicado · Forja d20</title>
+  <meta name="description" content="Forja d20 — fichas de RPG baseadas na 5ª edição, com variantes anos 80 e cyberpunk.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-tema="fantasia">
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo">
+    <a class="marca" href="index.html">🎲 Forja <span>d20</span></a>
+    <nav aria-label="Principal">
+      <a href="fichas.html">Fichas</a>
+      <a href="dados.html">Dados</a>
+      <a href="roadmap.html">Plano vs Realidade</a>
+      <a href="sobre.html" aria-current="page">Estudo Aplicado</a>
+    </nav>
+  </header>
+  <main id="conteudo" class="pagina texto-longo">
+    <p class="selo">Diário de desenvolvimento</p>
+    <h1>Desenvolvimento: estudo aplicado para a criação de RPG</h1>
+    <p class="heroi-sub">Utilizando aplicações e metodologias através de qualificação e leitura com a IA Claude Pro.</p>
+
+    <section class="cartao">
+      <h2>A metodologia</h2>
+      <p>O projeto segue a “Regra de Ouro” do plano:</p>
+      <div class="diagrama">
+        <span class="caixa">Necessidade</span><span class="seta">→</span>
+        <span class="caixa">Estudo focado</span><span class="seta">→</span>
+        <span class="caixa">Aplicação</span><span class="seta">→</span>
+        <span class="caixa">Teste</span><span class="seta">→</span>
+        <span class="caixa">Correção</span><span class="seta">→</span>
+        <span class="caixa">Avanço</span>
+      </div>
+      <p>Cada mudança no código vira um <strong>commit comentado</strong> no GitHub, explicando o que foi feito e
+      qual conceito foi estudado. Ler o histórico de commits é ler o caderno de estudo.</p>
+    </section>
+
+    <section class="cartao">
+      <h2>Mapa do código</h2>
+      <ul>
+        <li><code>js/regras.js</code> — as contas do jogo (funções puras, testadas). <em>Comece por aqui.</em></li>
+        <li><code>js/templates.js</code> — as três fichas descritas como dados. <em>Para criar uma temática nova, copie um bloco.</em></li>
+        <li><code>js/ficha.js</code> — monta a ficha na tela e reage aos cliques/digitação.</li>
+        <li><code>js/armazenamento.js</code> — salvar, listar, duplicar, exportar e importar fichas.</li>
+        <li><code>js/dados-ui.js</code>, <code>js/rolador.js</code>, <code>js/fichas.js</code> — rolador e lista de fichas.</li>
+        <li><code>css/style.css</code> — visual e os três temas (variáveis CSS).</li>
+        <li><code>tests/</code> — testes automáticos (<code>npm test</code>).</li>
+        <li><code>.github/workflows/deploy.yml</code> — o robô que testa e publica o site.</li>
+        <li><code>docs/</code> — este diário em Markdown e o roteiro de sessões.</li>
+      </ul>
+    </section>
+
+    <section class="cartao">
+      <h2>Ciclo de trabalho (cada sessão de estudo)</h2>
+      <ol class="passos">
+        <li>Escolha <strong>uma</strong> necessidade (ex.: “quero um campo de Inspiração na ficha”).</li>
+        <li>Leia só o necessário (ex.: como o template vira tela em <code>ficha.js</code>).</li>
+        <li>Altere o código e abra o site localmente para ver.</li>
+        <li>Se mexeu em regra, escreva um teste em <code>tests/</code> e rode <code>npm test</code>.</li>
+        <li>Faça um commit explicando <em>o que</em> e <em>por quê</em>. Envie para o GitHub.</li>
+        <li>O GitHub Actions testa e publica. Abra o site no celular e confira.</li>
+      </ol>
+    </section>
+
+    <section class="cartao">
+      <h2>Rodar no seu computador</h2>
+<pre><code>git clone https://github.com/Eudesf0/Site-de-RPG.git
+cd Site-de-RPG
+npm test          # roda os testes das regras
+npm run dev       # abre um servidor local em http://localhost:8080</code></pre>
+      <p class="pequeno">Por que precisa de servidor local? Os arquivos usam <em>módulos JavaScript</em>
+      (<code>import</code>), e o navegador bloqueia módulos abertos direto do disco (<code>file://</code>) por segurança.</p>
+    </section>
+  </main>
+  <footer class="rodape">
+    <p>Forja d20 — estudo aplicado de desenvolvimento web para RPG de mesa.
+    Regras base compatíveis com a 5ª edição via <abbr title="System Reference Document 5.1">SRD 5.1</abbr> (CC-BY-4.0).
+    Projeto de fã, sem afiliação com a Wizards of the Coast.</p>
+  </footer>
+</body>
+</html>

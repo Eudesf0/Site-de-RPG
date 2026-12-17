@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plano vs Realidade · Forja d20</title>
+  <meta name="description" content="Forja d20 — fichas de RPG baseadas na 5ª edição, com variantes anos 80 e cyberpunk.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-tema="fantasia">
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo">
+    <a class="marca" href="index.html">🎲 Forja <span>d20</span></a>
+    <nav aria-label="Principal">
+      <a href="fichas.html">Fichas</a>
+      <a href="dados.html">Dados</a>
+      <a href="roadmap.html" aria-current="page">Plano vs Realidade</a>
+      <a href="sobre.html">Estudo Aplicado</a>
+    </nav>
+  </header>
+  <main id="conteudo" class="pagina">
+    <h1>Plano vs Realidade</h1>
+    <p class="heroi-sub">O documento <em>“Arquitetura Geral e Trilha de Desenvolvimento da Plataforma de RPG”</em>
+    (gerado com outras IAs) descreve 13 blocos. Esta página mostra, com honestidade técnica,
+    <strong>o que já existe de verdade no código</strong>, o que é só projeto e onde o plano precisa de correção.</p>
+
+    <div class="legenda-status">
+      <span><span class="tag tag-feito">Feito</span> existe no site agora</span>
+      <span><span class="tag tag-parcial">Parcial</span> existe uma parte / versão simplificada</span>
+      <span><span class="tag tag-futuro">Futuro</span> exige servidor, banco ou serviço pago</span>
+      <span><span class="tag tag-correcao">Correção</span> o plano está impreciso aqui</span>
+    </div>
+
+    <section class="cartao">
+      <h2>Como o site funciona HOJE</h2>
+      <div class="diagrama" aria-label="Arquitetura atual">
+        <span class="caixa">Seu navegador<br><small>HTML + CSS + JavaScript</small></span>
+        <span class="seta">⇄</span>
+        <span class="caixa">GitHub Pages<br><small>entrega arquivos estáticos</small></span>
+        <span class="seta">←</span>
+        <span class="caixa">GitHub Actions<br><small>testa e publica a cada push</small></span>
+      </div>
+      <div class="diagrama" style="margin-top:.8rem">
+        <span class="caixa">localStorage<br><small>fichas salvas no navegador</small></span>
+        <span class="caixa ausente">Servidor Node.js</span>
+        <span class="caixa ausente">PostgreSQL</span>
+        <span class="caixa ausente">WebSocket</span>
+        <span class="caixa ausente">IA / Áudio</span>
+      </div>
+      <p class="pequeno">Caixas tracejadas = ainda não existem. O GitHub Pages <strong>não executa código no servidor</strong>:
+      ele só entrega arquivos. Tudo o que exige “um computador ligado respondendo” (login, banco, multiplayer, IA) depende de outra hospedagem.</p>
+    </section>
+
+    <h2 class="subtitulo">Os 13 blocos, um por um</h2>
+    <div class="linha-tempo">
+      <article class="bloco feito">
+        <div class="bloco-num">0</div>
+        <div class="cartao">
+          <h3>Fundamentos da Programação <span class="tag tag-feito">Feito</span></h3>
+          <dl>
+            <dt>O plano dizia</dt><dd>TypeScript no terminal: dados, dano/PV, atributos, iniciativa.</dd>
+            <dt>Realidade hoje</dt><dd>js/regras.js com modificador, proficiência, perícias, rolagem (“2d6+3”), 4d6 e regras cyberpunk. 7 testes automáticos com node:test (npm test).</dd>
+            <dt>Nota técnica</dt><dd>Usamos JavaScript puro em vez de TypeScript: o GitHub Pages serve os arquivos como estão, e TS exige compilar antes. TS entra depois, com uma etapa de build no GitHub Actions.</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="bloco feito">
+        <div class="bloco-num">1</div>
+        <div class="cartao">
+          <h3>Primeira Interface Web <span class="tag tag-feito">Feito</span></h3>
+          <dl>
+            <dt>O plano dizia</dt><dd>Páginas Início → Login → Dashboard → Campanhas; ficha com botões de vida.</dd>
+            <dt>Realidade hoje</dt><dd>Início, Fichas, Ficha (3 temáticas), Dados e esta página. Ficha completa com botões −/+ de PV, Estresse, créditos. Responsivo e imprimível.</dd>
+            <dt>Nota técnica</dt><dd>Login/Dashboard/Campanhas NÃO foram feitos: uma tela de login sem servidor seria falsa (não protege nada). Eles chegam junto com o Bloco 5.</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="bloco futuro">
+        <div class="bloco-num">2</div>
+        <div class="cartao">
+          <h3>React e Organização do Front-End <span class="tag tag-futuro">Futuro</span></h3>
+          <dl>
+            <dt>O plano dizia</dt><dd>Reescrever a interface em componentes React.</dd>
+            <dt>Realidade hoje</dt><dd>O ficha.js já faz “na mão” o que o React automatiza: estado único → renderização → eventos → estado.</dd>
+            <dt>Nota técnica</dt><dd>Critério do próprio plano (bom!): migrar quando o HTML puro ficar verboso. Vai exigir build (Vite) — o deploy no Actions já está pronto para isso.</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="bloco futuro">
+        <div class="bloco-num">3</div>
+        <div class="cartao">
+          <h3>Back-End e API REST <span class="tag tag-futuro">Futuro</span></h3>
+          <dl>
+            <dt>O plano dizia</dt><dd>Node.js + Express/Fastify com CRUD de campanhas e fichas.</dd>
+            <dt>Realidade hoje</dt><dd>Ainda não existe. Node roda só no seu terminal e no CI, para os testes.</dd>
+            <dt>Nota técnica</dt><dd>GitHub Pages não roda Node. A API precisa de outra hospedagem (Render, Railway, Fly.io) ou funções serverless. Planos grátis costumam hibernar e demorar no primeiro acesso.</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="bloco parcial">
+        <div class="bloco-num">4</div>
+        <div class="cartao">
+          <h3>Banco de Dados Relacional <span class="tag tag-parcial">Parcial</span></h3>
+          <dl>
+            <dt>O plano dizia</dt><dd>PostgreSQL substituindo armazenamento em memória.</dd>
+            <dt>Realidade hoje</dt><dd>localStorage do navegador, com o MESMO formato da tabela PERSONAGENS (atributos em JSON ≈ JSONB). Exportar/Importar .json faz o papel de backup.</dd>
+            <dt>Nota técnica</dt><dd>Limite real: fichas ficam em um navegador só, sem sincronizar entre aparelhos. Toda leitura/gravação passa por js/armazenamento.js — só ele muda quando o banco chegar.</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="bloco futuro">
+        <div class="bloco-num">5</div>
+        <div class="cartao">
+          <h3>Autenticação e Segurança <span class="tag tag-futuro">Futuro</span></h3>
+          <dl>
+            <dt>O plano dizia</dt><dd>bcrypt + JWT + permissões Mestre/Jogador.</dd>
+            <dt>Realidade hoje</dt><dd>Nada ainda (e de propósito).</dd>
+            <dt>Nota técnica</dt><dd>Correção de rota: para quem está aprendendo, um serviço de autenticação pronto (ex.: Supabase Auth) é mais seguro do que JWT feito à mão. Estudar JWT continua válido; colocar em produção caseiro é arriscado.</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="bloco parcial">
+        <div class="bloco-num">6</div>
+        <div class="cartao">
+          <h3>Núcleo do Sistema de RPG <span class="tag tag-parcial">Parcial</span></h3>
+          <dl>
+            <dt>O plano dizia</dt><dd>Campanhas, jogadores, NPCs e fichas com modificador ⌊(atributo−10)/2⌋.</dd>
+            <dt>Realidade hoje</dt><dd>Fichas completas com cálculo automático (modificador, proficiência, perícias, resistências, iniciativa, percepção passiva, humanidade, CD de abstinência).</dd>
+            <dt>Nota técnica</dt><dd>Campanhas, NPCs e painel do mestre exigem dados COMPARTILHADOS entre pessoas → dependem dos Blocos 3–5.</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="bloco futuro">
+        <div class="bloco-num">7</div>
+        <div class="cartao">
+          <h3>Comunicação em Tempo Real <span class="tag tag-futuro">Futuro</span></h3>
+          <dl>
+            <dt>O plano dizia</dt><dd>Socket.IO: chat, dados visíveis a todos, vida sincronizada.</dd>
+            <dt>Realidade hoje</dt><dd>O rolador existe, mas só você vê suas rolagens.</dd>
+            <dt>Nota técnica</dt><dd>WebSocket precisa de um servidor sempre ligado. Hospedagem gratuita que hiberna derruba as conexões.</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="bloco futuro">
+        <div class="bloco-num">8</div>
+        <div class="cartao">
+          <h3>Tabuleiro Virtual 2D <span class="tag tag-futuro">Futuro</span></h3>
+          <dl>
+            <dt>O plano dizia</dt><dd>Canvas com grid, tokens, zoom e visão restrita.</dd>
+            <dt>Realidade hoje</dt><dd>Ainda não existe.</dd>
+            <dt>Nota técnica</dt><dd>Sugestão: o Canvas funciona 100% estático, então dá para fazer um mapa LOCAL (uma tela só) antes do multiplayer, e sincronizar depois no Bloco 7.</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="bloco futuro">
+        <div class="bloco-num">9</div>
+        <div class="cartao">
+          <h3>Voz, Vídeo e Tela (WebRTC) <span class="tag tag-futuro">Futuro</span></h3>
+          <dl>
+            <dt>O plano dizia</dt><dd>WebRTC P2P com sinalização por WebSocket e STUN/TURN.</dd>
+            <dt>Realidade hoje</dt><dd>Ainda não existe.</dd>
+            <dt>Nota técnica</dt><dd>Real, mas pesado: STUN é grátis; TURN (necessário em muitas redes) consome banda paga. P2P em malha com vídeo trava a partir de ~4–6 pessoas — mesas maiores pedem servidor de mídia (SFU). Alternativa prática: Discord ao lado.</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="bloco futuro">
+        <div class="bloco-num">10</div>
+        <div class="cartao">
+          <h3>Gravação de Sessões <span class="tag tag-futuro">Futuro</span></h3>
+          <dl>
+            <dt>O plano dizia</dt><dd>MediaRecorder + Web Audio + upload para armazenamento.</dd>
+            <dt>Realidade hoje</dt><dd>Ainda não existe.</dd>
+            <dt>Nota técnica</dt><dd>Gravar no navegador é fácil; guardar horas de áudio custa armazenamento. E falta no plano: pedir CONSENTIMENTO de todos antes de gravar (LGPD).</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="bloco futuro">
+        <div class="bloco-num">11</div>
+        <div class="cartao">
+          <h3>Transcrição e Resumos com IA <span class="tag tag-correcao">Correção</span></h3>
+          <dl>
+            <dt>O plano dizia</dt><dd>Speech-to-Text + “modelos de linguagem para diarização” + resumos.</dd>
+            <dt>Realidade hoje</dt><dd>Ainda não existe.</dd>
+            <dt>Nota técnica</dt><dd>Impreciso: diarização (saber QUEM falou) é feita por modelos de ÁUDIO/fala, não por modelos de linguagem. O LLM entra depois, para resumir. E a chave de API de IA nunca pode ficar no front-end — exige back-end. Tem custo por minuto/token.</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="bloco feito">
+        <div class="bloco-num">12</div>
+        <div class="cartao">
+          <h3>Publicação, DevOps e Infraestrutura <span class="tag tag-feito">Feito (antecipado)</span></h3>
+          <dl>
+            <dt>O plano dizia</dt><dd>Deixar o deploy para o fim, com Render/Supabase/Vercel e GitHub Actions.</dd>
+            <dt>Realidade hoje</dt><dd>Site estático publicado pelo GitHub Actions + GitHub Pages, com testes rodando antes de cada publicação.</dd>
+            <dt>Nota técnica</dt><dd>Correção de ordem: publicar desde o primeiro dia é melhor — cada commit vira algo que dá para abrir no celular. A parte de servidor/banco do Bloco 12 continua futura.</dd>
+          </dl>
+        </div>
+      </article>
+    </div>
+
+    <h2 class="subtitulo">Stack: plano × o que está rodando</h2>
+    <section class="cartao tabela-rolagem">
+      <table class="tabela-stack">
+        <thead><tr><th>Camada</th><th>Plano</th><th>Agora</th><th>Por quê</th></tr></thead>
+        <tbody>
+          <tr><td>Linguagem</td><td>TypeScript</td><td>JavaScript (módulos ES) <span class="tag tag-parcial">Parcial</span></td><td>Sem etapa de build: o navegador lê direto. TS entra junto com o Vite/React.</td></tr>
+          <tr><td>Estrutura/visual</td><td>HTML5 / CSS3</td><td>HTML5 / CSS3 <span class="tag tag-feito">Feito</span></td><td>Grid, Flexbox e variáveis CSS para os três temas.</td></tr>
+          <tr><td>Front-end</td><td>React</td><td>JS puro <span class="tag tag-futuro">Futuro</span></td><td>Aprender o ciclo estado→tela antes da ferramenta que o automatiza.</td></tr>
+          <tr><td>Servidor</td><td>Node + Express/Fastify</td><td>Node só para testes <span class="tag tag-futuro">Futuro</span></td><td>Pages não executa servidor.</td></tr>
+          <tr><td>Banco</td><td>PostgreSQL</td><td>localStorage + .json <span class="tag tag-parcial">Parcial</span></td><td>Mesmo formato de dados, para migrar sem dor.</td></tr>
+          <tr><td>Tempo real / mídia / IA</td><td>Socket.IO, WebRTC, MediaRecorder, APIs de IA</td><td>— <span class="tag tag-futuro">Futuro</span></td><td>Exigem servidor e, em parte, serviços pagos.</td></tr>
+          <tr><td>Versão e deploy</td><td>Git, GitHub, Actions</td><td>Git + GitHub + Actions + Pages <span class="tag tag-feito">Feito</span></td><td>Cada push na main testa e publica o site.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <h2 class="subtitulo">Afirmações do documento: confere?</h2>
+    <section class="cartao">
+      <ul class="lista-verificacao">
+        <li><span class="tag tag-feito">Verdade</span> <strong>Modificador = ⌊(atributo − 10) / 2⌋</strong> — implementado e testado (10→+0, 15→+2, 8→−1).</li>
+        <li><span class="tag tag-feito">Verdade</span> <strong>“Tecnologia só quando a necessidade aparece”</strong> — é exatamente como este código foi feito.</li>
+        <li><span class="tag tag-parcial">Em parte</span> <strong>“Custo nulo inicial”</strong> — site estático: grátis de verdade. Back-end e banco: planos grátis com limites (hibernação, pausa por inatividade). TURN, armazenamento de áudio e IA: custam.</li>
+        <li><span class="tag tag-parcial">Em parte</span> <strong>Modelo do banco</strong> — sólido, mas falta uma tabela N:M <code>CAMPANHA_JOGADORES</code> (o Bloco 6 fala em “incluir jogadores”) e um campo <code>template_id</code> na ficha (para as temáticas).</li>
+        <li><span class="tag tag-correcao">Correção</span> <strong>“Modelos de linguagem para diarização”</strong> — diarização é tarefa de modelos de áudio.</li>
+        <li><span class="tag tag-correcao">Correção</span> <strong>Publicação só no Bloco 12</strong> — publicamos no primeiro dia.</li>
+      </ul>
+    </section>
+
+    <section class="cartao destaque">
+      <h2>Sobre direitos</h2>
+      <p>A base mecânica da 5ª edição usada aqui (atributos, proficiência, perícias) está no <strong>SRD 5.1</strong>,
+      liberado pela Wizards of the Coast sob <strong>CC-BY-4.0</strong>. O nome “Dungeons &amp; Dragons” é marca registrada —
+      por isso o site se chama Forja d20 e diz apenas “compatível com 5e”. As regras de Humanidade, Vício e Netrunner do
+      Neon 2099 são <strong>originais deste projeto</strong>, inspiradas no gênero cyberpunk, sem copiar nenhum jogo comercial.</p>
+    </section>
+  </main>
+  <footer class="rodape">
+    <p>Forja d20 — estudo aplicado de desenvolvimento web para RPG de mesa.
+    Regras base compatíveis com a 5ª edição via <abbr title="System Reference Document 5.1">SRD 5.1</abbr> (CC-BY-4.0).
+    Projeto de fã, sem afiliação com a Wizards of the Coast.</p>
+  </footer>
+</body>
+</html>
