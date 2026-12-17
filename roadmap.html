@@ -28,6 +28,7 @@
     </a>
     <nav aria-label="Principal">
       <a href="fichas.html">Fichas</a>
+      <a href="campanhas.html">Campanhas</a>
       <a href="dados.html">Dados</a>
       <a href="roadmap.html" aria-current="page">Plano vs Realidade</a>
       <a href="sobre.html">Estudo Aplicado</a>
@@ -241,6 +242,18 @@
       </ul>
     </section>
 
+    <section class="cartao">
+      <h2>Campanhas: o que já é real e o que precisa de servidor</h2>
+      <ul class="lista-checagem">
+        <li><span class="tag tag-feito">Feito</span> Camadas <strong>SRD → temática → campanha</strong>: o mestre renomeia classes e itens, libera classes e cria itens próprios vinculados à mecânica do SRD.</li>
+        <li><span class="tag tag-feito">Feito</span> <strong>Guia de apoio</strong> na ficha, que muda conforme a classe, o nível e a campanha escolhidos.</li>
+        <li><span class="tag tag-parcial">Parcial</span> <strong>Levar a campanha aos jogadores</strong>: hoje é por arquivo (.campanha.json). Não há login nem “sala”.</li>
+        <li><span class="tag tag-futuro">Futuro</span> <strong>Sala da campanha</strong> em tempo real: mundo, mapa (tabletop), <strong>momentos</strong> abertos e fechados pelo mestre
+        (ex.: “Casa Abandonada”, com itens e batalhas), histórico de rolagens por momento e estatísticas (maior dano, mortes, dano causado).
+        Exige servidor com banco de dados e sincronização (ex.: Supabase/PostgreSQL + Realtime) — detalhes em <code>docs/CAMPANHAS.md</code>.</li>
+      </ul>
+    </section>
+
     <section class="cartao destaque">
       <h2>Sobre direitos</h2>
       <p>A base mecânica da 5ª edição usada aqui (atributos, proficiência, perícias) está no <strong>SRD 5.1</strong>,
@@ -251,8 +264,8 @@
   </main>
   <footer class="rodape" data-tema="toca">
     <p><strong>A Toca do Queijo</strong> — estudo aplicado de desenvolvimento web para RPG de mesa.
-    Regras base compatíveis com a 5ª edição via <abbr title="System Reference Document 5.1">SRD 5.1</abbr> (CC-BY-4.0).
-    Projeto de fã, sem afiliação com a Wizards of the Coast.</p>
+    Projeto de fã, sem afiliação com a Wizards of the Coast. <a href="sobre.html#creditos">Créditos e licenças</a>.</p>
+    <p class="atribuicao" lang="en">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
   </footer>
 </body>
 </html>

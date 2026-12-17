@@ -28,6 +28,7 @@
     </a>
     <nav aria-label="Principal">
       <a href="fichas.html">Fichas</a>
+      <a href="campanhas.html">Campanhas</a>
       <a href="dados.html">Dados</a>
       <a href="roadmap.html">Plano vs Realidade</a>
       <a href="sobre.html" aria-current="page">Estudo Aplicado</a>
@@ -61,6 +62,10 @@
         <li><code>js/ficha.js</code> — monta a ficha na tela e reage aos cliques/digitação.</li>
         <li><code>js/descricoes.js</code> — os textos do botão ⓘ (o que é cada atributo, perícia e campo).</li>
         <li><code>js/grimorio.js</code> — o Grimório: magias em cards numa gaveta lateral.</li>
+        <li><code>js/srd/</code> — <strong>camada base</strong>: classes, equipamento e tabelas (XP, espaços de magia) do SRD 5.1. Nunca é editada pelo mestre.</li>
+        <li><code>js/temas/pacotes.js</code> — <strong>camada de temática</strong>: renomeia classes e itens para anos 80 e cyberpunk (reskin).</li>
+        <li><code>js/catalogo.js</code> — junta as camadas SRD → temática → campanha numa função pura e testada.</li>
+        <li><code>js/guia.js</code> — a Guia de apoio da criação da ficha. <code>js/campanha.js</code> e <code>js/campanhas.js</code> — as campanhas do mestre.</li>
         <li><code>js/armazenamento.js</code> — salvar, listar, duplicar, exportar e importar fichas.</li>
         <li><code>js/dados-ui.js</code>, <code>js/rolador.js</code>, <code>js/fichas.js</code> — rolador e lista de fichas.</li>
         <li><code>css/style.css</code> — visual e os três temas (variáveis CSS).</li>
@@ -91,11 +96,26 @@ npm run dev       # abre um servidor local em http://localhost:8080</code></pre>
       <p class="pequeno">Por que precisa de servidor local? Os arquivos usam <em>módulos JavaScript</em>
       (<code>import</code>), e o navegador bloqueia módulos abertos direto do disco (<code>file://</code>) por segurança.</p>
     </section>
+
+    <section class="cartao" id="creditos">
+      <h2>Créditos e licenças</h2>
+      <p>As regras base (atributos, classes, equipamento, tabelas de experiência e de espaços de magia) vêm do
+      <strong>System Reference Document 5.1</strong>, da Wizards of the Coast, liberado sob a licença
+      <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Atribuição 4.0 Internacional (CC-BY-4.0)</a>.
+      Os textos em português deste site são resumos próprios, não tradução oficial. Atribuição exigida pela licença:</p>
+      <blockquote lang="en">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC
+      and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">https://dnd.wizards.com/resources/systems-reference-document</a>.
+      The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at
+      <a href="https://creativecommons.org/licenses/by/4.0/legalcode">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</blockquote>
+      <p class="pequeno">Criações próprias da Toca do Queijo: as temáticas Arquivo 1985 e Neon 2099, os nomes de classes e itens
+      dessas temáticas, as regras de Humanidade, Vício e Rede Neural, a marca e o símbolo do jerboa. “Dungeons &amp; Dragons”
+      é marca registrada da Wizards of the Coast; este é um projeto de fã sem afiliação. Fontes Playfair Display e Montserrat: SIL Open Font License.</p>
+    </section>
   </main>
   <footer class="rodape" data-tema="toca">
     <p><strong>A Toca do Queijo</strong> — estudo aplicado de desenvolvimento web para RPG de mesa.
-    Regras base compatíveis com a 5ª edição via <abbr title="System Reference Document 5.1">SRD 5.1</abbr> (CC-BY-4.0).
-    Projeto de fã, sem afiliação com a Wizards of the Coast.</p>
+    Projeto de fã, sem afiliação com a Wizards of the Coast. <a href="sobre.html#creditos">Créditos e licenças</a>.</p>
+    <p class="atribuicao" lang="en">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
   </footer>
 </body>
 </html>

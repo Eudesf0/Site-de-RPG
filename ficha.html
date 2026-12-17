@@ -28,6 +28,7 @@
     </a>
     <nav aria-label="Principal">
       <a href="fichas.html">Fichas</a>
+      <a href="campanhas.html">Campanhas</a>
       <a href="dados.html">Dados</a>
       <a href="roadmap.html">Plano vs Realidade</a>
       <a href="sobre.html">Estudo Aplicado</a>
@@ -37,6 +38,7 @@
     <a class="botao-sec" href="fichas.html">← Fichas</a>
     <span id="status-salvo" class="status" aria-live="polite" data-estado="salvo">✓ Salvo</span>
     <div class="acoes">
+      <button type="button" class="botao botao-guia-topo" id="acao-guia">📘 Guia</button>
       <div class="grupo-acoes" role="group" aria-label="Visualização">
         <button type="button" class="botao-sec" id="acao-recolher">Recolher tudo</button>
         <button type="button" class="botao-sec" id="acao-compacto" aria-pressed="false" title="Esconde notas e aproxima os campos">Compacto</button>
@@ -54,21 +56,32 @@
       <form id="ficha" class="ficha" autocomplete="off" onsubmit="return false"></form>
     </main>
     <aside class="bandeja" aria-label="Rolagens">
-      <h2>Rolagens</h2>
+      <div class="bandeja-topo">
+        <h2>Rolagens</h2>
+        <button type="button" class="botao-sec botao-pequeno" id="acao-historico" aria-controls="bandeja-corpo" aria-expanded="true">Ocultar</button>
+      </div>
+      <div id="bandeja-corpo" class="bandeja-corpo">
       <p class="pequeno">Toque nos botões com o dado (🎲 +3) ao lado de atributos, resistências e perícias para rolar 1d20 + bônus. Ou escreva uma rolagem livre:</p>
       <form id="rolador-livre" class="rolador-livre">
         <input id="expressao-livre" placeholder="ex: 2d6+3" aria-label="Expressão de dados">
         <button class="botao" type="submit">Rolar</button>
       </form>
       <ol id="historico" class="historico"></ol>
+      </div>
     </aside>
   </div>
   <aside id="grimorio" class="gaveta" aria-label="Grimório" hidden></aside>
+  <aside id="guia" class="gaveta gaveta-guia" aria-label="Guia de apoio" hidden></aside>
   <div id="balao-info" class="balao-info" role="dialog" aria-live="polite" hidden>
     <strong class="balao-titulo"></strong>
     <p class="balao-texto"></p>
   </div>
   <div id="aviso-rolagem" class="aviso-rolagem" role="status" aria-live="polite"></div>
+  <footer class="rodape" data-tema="toca">
+    <p><strong>A Toca do Queijo</strong> — estudo aplicado de desenvolvimento web para RPG de mesa.
+    Projeto de fã, sem afiliação com a Wizards of the Coast. <a href="sobre.html#creditos">Créditos e licenças</a>.</p>
+    <p class="atribuicao" lang="en">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
+  </footer>
   <noscript><p class="aviso">Esta página precisa de JavaScript.</p></noscript>
   <script type="module" src="js/ficha.js"></script>
 </body>

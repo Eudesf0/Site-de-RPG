@@ -5,6 +5,7 @@
 
 import { TEMPLATES, obterTemplate } from './templates.js';
 import { listarFichas, duplicarFicha, removerFicha, importarFicha } from './armazenamento.js';
+import { obterCampanha } from './campanha.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -35,6 +36,7 @@ function renderLista() {
       <div class="selo">${esc(t.nome)}</div>
       <h3><a href="ficha.html?id=${f.id}">${esc(f.nome || 'Sem nome')}</a></h3>
       <p>Nível ${f.nivel}${sub ? ` · ${esc(sub)}` : ''}</p>
+      ${f.campanhaId && obterCampanha(f.campanhaId) ? `<p class="pequeno">🎲 Campanha: <a href="campanhas.html?id=${f.campanhaId}">${esc(obterCampanha(f.campanhaId).nome)}</a></p>` : ''}
       <p class="pequeno">Editada em ${new Date(f.atualizadaEm).toLocaleString('pt-BR')}</p>
       <div class="acoes">
         <a class="botao" href="ficha.html?id=${f.id}">Abrir</a>

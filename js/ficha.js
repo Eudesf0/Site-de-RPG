@@ -16,6 +16,8 @@
 //     perícias viram etiquetas, combate vira uma linha de status);
 //     barra de vida com Dano/Cura; ataques físicos ⚔ x mágicos ✦;
 //     textos num caderno com abas; Grimório em cards (grimorio.js).
+// v4: Guia de apoio (guia.js) ligada às camadas SRD → temática →
+//     campanha (catalogo.js); classe define se a seção de magias aparece.
 // =====================================================================
 
 import { obterTemplate, TEMPLATES } from './templates.js';
@@ -29,6 +31,10 @@ import {
 import { criarHistorico } from './dados-ui.js';
 import { descricao } from './descricoes.js';
 import { criarGrimorio } from './grimorio.js';
+import { criarGuia } from './guia.js';
+import { resolverCatalogo } from './catalogo.js';
+import { PACOTE_DO_TEMPLATE, CAMPO_CLASSE } from './temas/pacotes.js';
+import { listarCampanhas, obterCampanha } from './campanha.js';
 
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
 const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
@@ -43,7 +49,10 @@ let ficha = params.get('id') ? obterFicha(params.get('id')) : null;
 if (!ficha) {
   // Sem id (ou id inexistente): cria uma ficha nova do template pedido.
   const pedido = params.get('novo') || TEMPLATES[0].id;
-  ficha = salvarFicha(criarFicha(pedido));
+  const nova = criarFicha(pedido);
+  // Ficha criada a partir da página da campanha já nasce vinculada a ela.
+  if (params.get('campanha') && obterCampanha(params.get('campanha'))) nova.campanhaId = params.get('campanha');
+  ficha = salvarFicha(nova);
   history.replaceState(null, '', `?id=${ficha.id}`);
 }
 const tpl = obterTemplate(ficha.templateId);
@@ -93,6 +102,35 @@ const grimorio = tpl.grimorio
     rolar: (expr, rotulo) => mostrarRolagem(registrar(expr, `${ficha.nome || 'Personagem'}: ${rotulo}`), rotulo),
   })
   : null;
+
+// ---------------------------------------------------------------------
+// Catálogo (SRD → temática → campanha) e Guia de apoio
+// ---------------------------------------------------------------------
+const campoClasse = CAMPO_CLASSE[tpl.id] || tpl.identidade[0].id;
+let catalogo;
+function recalcularCatalogo() {
+  catalogo = resolverCatalogo({ pacoteId: PACOTE_DO_TEMPLATE[tpl.id] || 'fantasia', campanha: obterCampanha(ficha.campanhaId) });
+}
+recalcularCatalogo();
+const classeDaFicha = () => catalogo.classes.find((c) => c.id === ficha.classeId) || null;
+/** A seção de magias só aparece para classes que conjuram (ou sem classe escolhida). */
+const mostraMagias = () => !!grimorio && (!classeDaFicha() || !!classeDaFicha().conjuracao);
+
+const guia = criarGuia({
+  obterFicha: () => ficha,
+  tpl,
+  gaveta: $('#guia'),
+  obterCatalogo: () => catalogo,
+  listarCampanhas,
+  campoClasse,
+  descricao: (chave) => descricao(tpl, chave),
+  avisar: (msg) => avisoSimples(msg),
+  aoMudar: ({ redesenhar = false, catalogo: trocouCampanha = false } = {}) => {
+    if (trocouCampanha) recalcularCatalogo();
+    if (redesenhar) renderizar(); else atualizarDerivados();
+    agendarSalvamento();
+  },
+});
 
 // ---------------------------------------------------------------------
 // Cálculos derivados (tudo que a ficha calcula sozinha)
@@ -236,6 +274,8 @@ function agendarSalvamento() {
     status.textContent = `✓ Salvo às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
     status.dataset.estado = 'salvo';
   }, 400);
+  // A guia acompanha a ficha em tempo real (só redesenha se estiver aberta)
+  guia.atualizar();
 }
 
 // ---------------------------------------------------------------------
@@ -274,7 +314,11 @@ function campo(caminho, label, chaveInfo, opts = {}) {
  * Seção recolhível. Quando recolhida, mostra a versão `mini` (se houver)
  * em vez de sumir — recolher é DIMINUIR, não esconder.
  */
-function secao(id, titulo, corpo, { info = '', classe = '', mini = '', contador = '' } = {}) {
+/** Botão 📘 que abre a Guia já na aba certa para aquela seção. */
+const botaoGuia = (aba, titulo) =>
+  `<button type="button" class="botao-guia" data-acao="abrir-guia" data-aba="${aba}" aria-label="Guia de apoio: ${esc(titulo)}" title="Guia de apoio">📘<span>Guia</span></button>`;
+
+function secao(id, titulo, corpo, { info = '', classe = '', mini = '', contador = '', guia: abaGuia = '' } = {}) {
   const fechada = recolhidas.has(id);
   return `
   <section class="cartao secao ${classe}${fechada ? ' recolhida' : ''}${mini ? ' tem-mini' : ''}" data-secao="${id}">
@@ -283,6 +327,7 @@ function secao(id, titulo, corpo, { info = '', classe = '', mini = '', contador 
         <span class="chevron" aria-hidden="true"></span>${esc(titulo)}</button></h2>
       ${info ? botaoInfo(info, titulo) : ''}
       ${contador ? `<span class="contador" data-contador="${contador}" hidden></span>` : ''}
+      ${abaGuia ? botaoGuia(abaGuia, titulo) : ''}
     </header>
     ${mini ? `<div class="secao-mini">${mini}</div>` : ''}
     <div class="secao-corpo" id="corpo-${id}">${corpo}</div>
@@ -300,6 +345,7 @@ function htmlCabecalho() {
       <span class="selo-template">${esc(tpl.nome)} <small>${esc(tpl.selo)}</small></span>
       <button type="button" class="secao-alternar detalhes-alternar" data-acao="alternar" aria-expanded="${!fechada}" aria-controls="corpo-identidade">
         <span class="chevron" aria-hidden="true"></span><span class="detalhes-texto">Detalhes</span></button>
+      ${botaoGuia('classe', 'Classe e criação')}
     </div>
     <label class="visualmente-oculto" for="${idDe('nome')}">Nome do personagem</label>
     ${input('nome', { classe: 'campo-nome', exemplo: 'Nome do personagem', attrs: 'autocomplete="off"' })}
@@ -307,6 +353,10 @@ function htmlCabecalho() {
     <div class="secao-corpo" id="corpo-identidade">
       <div class="grade-campos">
         ${tpl.identidade.map((c) => campo(`identidade.${c.id}`, c.label, `campo.${c.id}`, { exemplo: c.exemplo })).join('')}
+        <p class="dica-guia">${classeDaFicha()
+    ? `Classe base (SRD): <b>${esc(classeDaFicha().nomeSrd)}</b> · d${classeDaFicha().dadoVida}`
+    : 'Ainda sem classe definida.'} <button type="button" class="botao-link" data-acao="abrir-guia" data-aba="classe">${classeDaFicha() ? 'Ver na guia' : 'Escolher na guia'}</button>
+    · <button type="button" class="botao-link" data-acao="abrir-guia" data-aba="pessoal">O que pôr aqui?</button></p>
         ${campo('nivel', 'Nível', 'campo.nivel', { tipo: 'number', attrs: 'min="1" max="20" inputmode="numeric"' })}
         ${campo('xp', 'Experiência', 'campo.xp', { tipo: 'number', attrs: 'min="0" inputmode="numeric"' })}
         ${campo('jogador', 'Jogador(a)', 'campo.jogador')}
@@ -361,7 +411,7 @@ function htmlAtributos() {
         <small data-valor="atributos.${a.id}"></small>
       </div>`))}
     <p class="mini-linha">Prof. <b data-derivado="pb"></b> · Iniciativa <b data-derivado="iniciativa"></b> · Perc. passiva <b data-derivado="passiva"></b></p>`;
-  return secao('atributos', 'Atributos', corpo, { info: 'secao.atributos', mini });
+  return secao('atributos', 'Atributos', corpo, { info: 'secao.atributos', mini, guia: 'atributos' });
 }
 
 const SIMBOLO_PROF = ['○', '●', '★'];
@@ -397,7 +447,7 @@ function htmlSalvaguardas() {
         <span class="mini-rotulo">${esc(a.abrev)}</span>
         <strong data-derivado="save-${a.id}"></strong>
       </div>`));
-  return secao('salvaguardas', 'Testes de Resistência', corpo, { info: 'secao.salvaguardas', mini });
+  return secao('salvaguardas', 'Testes de Resistência', corpo, { info: 'secao.salvaguardas', mini, guia: 'resistencias' });
 }
 
 function htmlPericias() {
@@ -420,7 +470,7 @@ function htmlPericias() {
       }).join('')}
     </ul>`;
   const mini = '<div class="chips" data-chips="pericias"></div>';
-  return secao('pericias', 'Perícias', corpo, { info: 'secao.pericias', mini });
+  return secao('pericias', 'Perícias', corpo, { info: 'secao.pericias', mini, guia: 'pericias' });
 }
 
 // ---------------------------------------------------------------------
@@ -495,7 +545,7 @@ function htmlCombate() {
     </div>
     <p class="mini-linha">${outros.map((c) => `${esc(c.label)} <b data-valor="combate.${c.id}"></b>`).join(' · ')}</p>
     <div class="chips" data-chips="recursos"></div>`;
-  return secao('combate', 'Combate & Recursos', corpo, { mini });
+  return secao('combate', 'Combate & Recursos', corpo, { mini, guia: 'nivel' });
 }
 
 function htmlModuloExtra() {
@@ -605,14 +655,14 @@ function htmlTabela(tb) {
       </table>
     </div>
     ${adicionar}`;
-  return secao(`tabela-${tb.id}`, tb.titulo, corpo, { info: `tabela.${tb.id}`, contador: tb.id });
+  return secao(`tabela-${tb.id}`, tb.titulo, corpo, { info: `tabela.${tb.id}`, contador: tb.id, guia: tb.id === 'inventario' ? 'equipamento' : '' });
 }
 
 // ---------------------------------------------------------------------
 // Grimório: cartão de resumo na ficha + botão que abre a gaveta
 // ---------------------------------------------------------------------
 function htmlGrimorioResumo() {
-  if (!grimorio) return '';
+  if (!mostraMagias()) return '';
   const corpo = `
     <div class="grimorio-resumo">
       <div class="stat"><div class="stat-topo"><span>CD de magia</span></div><strong data-derivado="gr-cd"></strong></div>
@@ -622,7 +672,7 @@ function htmlGrimorioResumo() {
     <button type="button" class="botao botao-grimorio" data-acao="abrir-grimorio">📖 Abrir grimório</button>`;
   const mini = `<p class="mini-linha">CD <b data-derivado="gr-cd"></b> · Ataque <b data-derivado="gr-ataque"></b> · <b data-derivado="gr-total"></b>
     <button type="button" class="botao-sec botao-pequeno" data-acao="abrir-grimorio">📖 Abrir</button></p>`;
-  return secao('grimorio', 'Magias', corpo, { info: 'secao.grimorio', mini, classe: 'secao-grimorio' });
+  return secao('grimorio', 'Magias', corpo, { info: 'secao.grimorio', mini, classe: 'secao-grimorio', guia: 'classe' });
 }
 
 // ---------------------------------------------------------------------
@@ -708,6 +758,14 @@ function mostrarRolagem(r, rotulo) {
   timerAviso = setTimeout(() => aviso.classList.remove('visivel'), 4000);
 }
 aviso.addEventListener('click', () => aviso.classList.remove('visivel'));
+
+/** Aviso curto sem dado (ex.: "Mago aplicado à ficha"). */
+function avisoSimples(msg) {
+  aviso.className = 'aviso-rolagem visivel aviso-info';
+  aviso.innerHTML = `<span class="aviso-detalhe">✓ ${esc(msg)}</span>`;
+  clearTimeout(timerAviso);
+  timerAviso = setTimeout(() => aviso.classList.remove('visivel'), 3000);
+}
 
 const rolarCom = (expr, rotulo) => mostrarRolagem(registrar(expr, `${ficha.nome || 'Personagem'}: ${rotulo}`), rotulo);
 
@@ -902,6 +960,9 @@ app.addEventListener('click', (e) => {
     agendarSalvamento();
   } else if (acao === 'abrir-grimorio') {
     grimorio?.abrir();
+  } else if (acao === 'abrir-guia') {
+    if (grimorio?.estaAberto()) grimorio.fechar();
+    guia.abrir(el.dataset.aba);
   } else if (el.dataset.abaTexto) {
     for (const aba of $$('[role="tab"]', el.parentElement)) {
       const sel = aba === el;
@@ -967,6 +1028,26 @@ $('#acao-excluir').addEventListener('click', () => {
   removerFicha(ficha.id);
   location.href = 'fichas.html';
 });
+$('#acao-guia').addEventListener('click', () => {
+  if (grimorio?.estaAberto()) grimorio.fechar();
+  guia.abrir();
+});
+
+// Histórico de rolagens: dá para ocultar (preferência lembrada)
+const layout = $('.layout-ficha');
+const botaoHistorico = $('#acao-historico');
+function aplicarHistorico() {
+  layout.classList.toggle('bandeja-oculta', !!prefs.historicoOculto);
+  botaoHistorico.setAttribute('aria-expanded', String(!prefs.historicoOculto));
+  botaoHistorico.textContent = prefs.historicoOculto ? '🎲 Mostrar rolagens' : 'Ocultar';
+}
+botaoHistorico.addEventListener('click', () => {
+  prefs.historicoOculto = !prefs.historicoOculto;
+  salvarPrefs();
+  aplicarHistorico();
+});
+aplicarHistorico();
+
 $('#rolador-livre').addEventListener('submit', (e) => {
   e.preventDefault();
   const v = $('#expressao-livre').value.trim();

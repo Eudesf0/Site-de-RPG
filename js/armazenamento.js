@@ -45,6 +45,8 @@ export function criarFicha(templateId) {
     extras: campo(t.extras),
     tabelas: Object.fromEntries(t.tabelas.map((tb) => [tb.id, []])),
     textos: Object.fromEntries(t.textos.map((tx) => [tx.id, ''])),
+    classeId: '',           // id da classe no SRD (a temática só troca o nome)
+    campanhaId: '',         // campanha do mestre à qual a ficha pertence ('' = livre)
     estilo: 'marcial',      // preferência de combate: marcial | magico | hibrido
     grimorio: { atributo: 'int', espacos: {}, magias: [] },
     criadaEm: agora(),
