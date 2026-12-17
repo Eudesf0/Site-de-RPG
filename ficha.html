@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ficha · Forja d20</title>
+  <meta name="description" content="Forja d20 — fichas de RPG baseadas na 5ª edição, com variantes anos 80 e cyberpunk.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-tema="fantasia">
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo">
+    <a class="marca" href="index.html">🎲 Forja <span>d20</span></a>
+    <nav aria-label="Principal">
+      <a href="fichas.html">Fichas</a>
+      <a href="dados.html">Dados</a>
+      <a href="roadmap.html">Plano vs Realidade</a>
+      <a href="sobre.html">Estudo Aplicado</a>
+    </nav>
+  </header>
+  <div class="barra-acoes">
+    <a class="botao-sec" href="fichas.html">← Fichas</a>
+    <span id="status-salvo" class="status" aria-live="polite">Salvo</span>
+    <div class="acoes">
+      <button type="button" class="botao-sec" id="acao-duplicar">Duplicar</button>
+      <button type="button" class="botao-sec" id="acao-exportar">Exportar</button>
+      <button type="button" class="botao-sec" id="acao-imprimir">Imprimir</button>
+      <button type="button" class="botao-sec perigo" id="acao-excluir">Excluir</button>
+    </div>
+  </div>
+  <div class="layout-ficha">
+    <main id="conteudo">
+      <form id="ficha" class="ficha" autocomplete="off" onsubmit="return false"></form>
+    </main>
+    <aside class="bandeja" aria-label="Rolagens">
+      <h2>Rolagens</h2>
+      <p class="pequeno">Clique no nome de um atributo, resistência ou perícia para rolar 1d20 + bônus.</p>
+      <form id="rolador-livre" class="rolador-livre">
+        <input id="expressao-livre" placeholder="ex: 2d6+3" aria-label="Expressão de dados">
+        <button class="botao" type="submit">Rolar</button>
+      </form>
+      <ol id="historico" class="historico"></ol>
+    </aside>
+  </div>
+  <noscript><p class="aviso">Esta página precisa de JavaScript.</p></noscript>
+  <script type="module" src="js/ficha.js"></script>
+</body>
+</html>

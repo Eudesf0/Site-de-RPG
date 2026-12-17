@@ -1,0 +1,131 @@
+// =====================================================================
+// armazenamento.js — Onde as fichas ficam salvas.
+//
+// ESTUDO APLICADO / REALIDADE TÉCNICA:
+// O GitHub Pages só hospeda arquivos estáticos — não existe servidor nem
+// banco de dados. Por isso, nesta fase, as fichas ficam no localStorage
+// do NAVEGADOR de quem usa o site. Consequências reais:
+//   • cada pessoa só vê as próprias fichas, no próprio navegador;
+//   • limpar os dados do navegador apaga as fichas (use Exportar!);
+//   • não há sincronização entre celular e computador.
+// O formato do objeto já imita a tabela PERSONAGENS do plano (atributos
+// em JSON), para que a migração para PostgreSQL (Bloco 4) seja direta.
+// Todas as funções de acesso passam por aqui: quando o banco chegar,
+// só ESTE arquivo muda.
+// =====================================================================
+
+import { obterTemplate } from './templates.js';
+
+const CHAVE = 'forja-d20.fichas.v1';
+const VERSAO_FORMATO = 1;
+
+const agora = () => new Date().toISOString();
+const novoId = () =>
+  (crypto.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(16).slice(2)}`);
+
+/** Cria uma ficha vazia a partir de um template. */
+export function criarFicha(templateId) {
+  const t = obterTemplate(templateId);
+  const campo = (lista = []) => Object.fromEntries(lista.map((c) => [c.id, c.padrao ?? '']));
+  return {
+    id: novoId(),
+    formato: VERSAO_FORMATO,
+    templateId: t.id,
+    nome: '',
+    jogador: '',
+    nivel: 1,
+    xp: 0,
+    atributos: Object.fromEntries(t.atributos.map((a) => [a.id, 10])),
+    salvaguardas: [],       // ids de atributos com proficiência
+    proficiencias: [],      // ids de perícias treinadas
+    especialidades: [],     // ids de perícias com especialização
+    identidade: campo(t.identidade),
+    combate: campo(t.combate),
+    recursos: Object.fromEntries(t.recursos.map((r) => [r.id, { atual: r.max, max: r.max }])),
+    extras: campo(t.extras),
+    tabelas: Object.fromEntries(t.tabelas.map((tb) => [tb.id, []])),
+    textos: Object.fromEntries(t.textos.map((tx) => [tx.id, ''])),
+    criadaEm: agora(),
+    atualizadaEm: agora(),
+  };
+}
+
+/**
+ * Garante que uma ficha antiga/importada tenha todos os campos do
+ * template atual (se um template ganhar campos novos, nada quebra).
+ */
+export function normalizar(ficha) {
+  const base = criarFicha(ficha.templateId);
+  const mesclado = { ...base, ...ficha };
+  for (const k of ['atributos', 'identidade', 'combate', 'recursos', 'extras', 'tabelas', 'textos']) {
+    mesclado[k] = { ...base[k], ...(ficha[k] || {}) };
+  }
+  for (const k of ['salvaguardas', 'proficiencias', 'especialidades']) {
+    mesclado[k] = Array.isArray(ficha[k]) ? ficha[k] : [];
+  }
+  return mesclado;
+}
+
+function lerTodas() {
+  try {
+    const bruto = JSON.parse(localStorage.getItem(CHAVE) || '[]');
+    return Array.isArray(bruto) ? bruto : [];
+  } catch {
+    return [];
+  }
+}
+
+function gravarTodas(lista) {
+  localStorage.setItem(CHAVE, JSON.stringify(lista));
+}
+
+export function listarFichas() {
+  return lerTodas().sort((a, b) => (b.atualizadaEm || '').localeCompare(a.atualizadaEm || ''));
+}
+
+export function obterFicha(id) {
+  const f = lerTodas().find((x) => x.id === id);
+  return f ? normalizar(f) : null;
+}
+
+export function salvarFicha(ficha) {
+  const lista = lerTodas();
+  ficha.atualizadaEm = agora();
+  const i = lista.findIndex((x) => x.id === ficha.id);
+  if (i >= 0) lista[i] = ficha;
+  else lista.push(ficha);
+  gravarTodas(lista);
+  return ficha;
+}
+
+export function removerFicha(id) {
+  gravarTodas(lerTodas().filter((x) => x.id !== id));
+}
+
+export function duplicarFicha(id) {
+  const f = obterFicha(id);
+  if (!f) return null;
+  const copia = { ...structuredClone(f), id: novoId(), nome: `${f.nome || 'Sem nome'} (cópia)`, criadaEm: agora() };
+  return salvarFicha(copia);
+}
+
+/** Baixa a ficha como arquivo .json (backup / compartilhar com o mestre). */
+export function exportarFicha(ficha) {
+  const blob = new Blob([JSON.stringify(ficha, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const nome = (ficha.nome || 'ficha').normalize('NFD').replace(/[^\w-]+/g, '-').toLowerCase();
+  a.download = `${nome}.forja.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/** Lê um arquivo .json exportado e salva como NOVA ficha. */
+export async function importarFicha(arquivo) {
+  const dados = JSON.parse(await arquivo.text());
+  if (!dados || typeof dados !== 'object' || !dados.templateId || !dados.atributos) {
+    throw new Error('Arquivo não parece uma ficha da Forja d20.');
+  }
+  const ficha = normalizar({ ...dados, id: novoId(), criadaEm: agora() });
+  return salvarFicha(ficha);
+}

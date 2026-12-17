@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minhas Fichas · Forja d20</title>
+  <meta name="description" content="Forja d20 — fichas de RPG baseadas na 5ª edição, com variantes anos 80 e cyberpunk.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-tema="fantasia">
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo">
+    <a class="marca" href="index.html">🎲 Forja <span>d20</span></a>
+    <nav aria-label="Principal">
+      <a href="fichas.html" aria-current="page">Fichas</a>
+      <a href="dados.html">Dados</a>
+      <a href="roadmap.html">Plano vs Realidade</a>
+      <a href="sobre.html">Estudo Aplicado</a>
+    </nav>
+  </header>
+  <main id="conteudo" class="pagina">
+    <h1>Fichas</h1>
+    <h2 class="subtitulo">Escolha um modelo</h2>
+    <div id="templates" class="grade-3"></div>
+
+    <div class="titulo-secao">
+      <h2 class="subtitulo">Minhas fichas (<span id="contador">0</span>)</h2>
+      <label class="botao-sec">
+        Importar .json
+        <input id="importar" type="file" accept=".json,application/json" hidden>
+      </label>
+    </div>
+    <p class="aviso">💾 As fichas ficam salvas <strong>neste navegador</strong>. Use “Exportar” dentro da ficha para guardar um backup ou mandar ao mestre.</p>
+    <div id="lista" class="grade-3"></div>
+  </main>
+  <footer class="rodape">
+    <p>Forja d20 — estudo aplicado de desenvolvimento web para RPG de mesa.
+    Regras base compatíveis com a 5ª edição via <abbr title="System Reference Document 5.1">SRD 5.1</abbr> (CC-BY-4.0).
+    Projeto de fã, sem afiliação com a Wizards of the Coast.</p>
+  </footer>
+  <script type="module" src="js/fichas.js"></script>
+</body>
+</html>
