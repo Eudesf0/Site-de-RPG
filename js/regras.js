@@ -132,7 +132,10 @@ export function aplicarDano({ atual, temp = 0 }, dano) {
 /** Cura: soma aos PV, sem passar do máximo. PV temporários não mudam. */
 export function aplicarCura({ atual, max }, cura) {
   const c = Math.max(0, Math.floor(Number(cura) || 0));
-  return Math.min(Number(max) || 0, (Number(atual) || 0) + c);
+  const a = Number(atual) || 0;
+  // Cura nunca diminui a vida: se os PV já estão acima do máximo
+  // (ex.: o máximo foi editado para baixo), ficam como estão.
+  return Math.max(a, Math.min(Number(max) || 0, a + c));
 }
 
 /** Faixa de cor da barra de vida. */

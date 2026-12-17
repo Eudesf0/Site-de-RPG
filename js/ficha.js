@@ -509,6 +509,18 @@ function htmlRecurso(r) {
     </div>`;
 }
 
+// Modo do campo Dano/Cura: qual dos dois o Enter aplica
+let modoVida = 'dano';
+function definirModoVida(modo) {
+  modoVida = modo;
+  const campo = $('#vida-qtd', app);
+  if (!campo) return;
+  campo.placeholder = modo === 'cura' ? 'Curar…' : 'Dano…';
+  campo.setAttribute('aria-label', `Quantidade de ${modo}`);
+  campo.closest('.vida-acoes').dataset.modo = modo;
+  for (const b of $$('[data-acao="dano"], [data-acao="cura"]', app)) b.setAttribute('aria-pressed', String(b.dataset.acao === modo));
+}
+
 function htmlCombate() {
   const outros = tpl.combate.filter((c) => c.id !== 'ca');
   const ca = tpl.combate.find((c) => c.id === 'ca');
@@ -526,10 +538,10 @@ function htmlCombate() {
     <div class="vida">
       <div class="recurso-topo"><span class="recurso-nome">Pontos de Vida</span>${botaoInfo('stat.vida', 'Pontos de Vida')}</div>
       ${barraVida()}
-      <div class="vida-acoes">
-        <input type="number" class="vida-qtd" id="vida-qtd" min="0" inputmode="numeric" placeholder="Qtd." aria-label="Quantidade de dano ou cura">
-        <button type="button" class="botao vida-dano" data-acao="dano">Dano</button>
-        <button type="button" class="botao-sec vida-cura" data-acao="cura">Cura</button>
+      <div class="vida-acoes" data-modo="${modoVida}">
+        <input type="number" class="vida-qtd" id="vida-qtd" min="0" inputmode="numeric" enterkeyhint="done" placeholder="${modoVida === 'cura' ? 'Curar…' : 'Dano…'}" aria-label="Quantidade de ${modoVida}">
+        <button type="button" class="botao vida-dano" data-acao="dano" aria-pressed="${modoVida === 'dano'}">Dano</button>
+        <button type="button" class="botao-sec vida-cura" data-acao="cura" aria-pressed="${modoVida === 'cura'}">Cura</button>
       </div>
       <div class="vida-ajuste">
         <label>Atual ${input('recursos.pv.atual', { tipo: 'number', attrs: 'inputmode="numeric"' })}</label>
@@ -913,6 +925,10 @@ app.addEventListener('click', (e) => {
     salvarPrefs();
     atualizarBotaoRecolher();
   } else if (acao === 'dano' || acao === 'cura') {
+    // O botão tocado vira o "modo" do campo: Enter aplica ESTE modo.
+    // (Antes o Enter sempre aplicava Dano: tocar em Cura com o campo
+    // vazio, digitar e dar Enter acabava tirando vida.)
+    definirModoVida(acao);
     const qtd = Number($('#vida-qtd', app).value);
     if (!(qtd > 0)) { $('#vida-qtd', app).focus(); return; }
     const pv = ficha.recursos.pv;
@@ -977,7 +993,7 @@ app.addEventListener('click', (e) => {
 
 // Enter no campo de quantidade = Dano (o uso mais comum no combate)
 app.addEventListener('keydown', (e) => {
-  if (e.target.id === 'vida-qtd' && e.key === 'Enter') { e.preventDefault(); $('[data-acao="dano"]', app).click(); }
+  if (e.target.id === 'vida-qtd' && e.key === 'Enter') { e.preventDefault(); $(`[data-acao="${modoVida}"]`, app).click(); }
 });
 
 // ---------------------------------------------------------------------

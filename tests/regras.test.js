@@ -70,6 +70,10 @@ test('dano usa PV temporários primeiro e não passa de 0', () => {
   assert.deepEqual(R.aplicarDano({ atual: 4, temp: 0 }, 20), { atual: 0, temp: 0 });
   assert.equal(R.aplicarCura({ atual: 3, max: 10 }, 4), 7);
   assert.equal(R.aplicarCura({ atual: 9, max: 10 }, 4), 10);
+  // Bug relatado: curar NUNCA pode reduzir a vida
+  assert.equal(R.aplicarCura({ atual: 10, max: 8 }, 3), 10);
+  assert.equal(R.aplicarCura({ atual: '5', max: '10' }, '2'), 7);
+  assert.equal(R.aplicarCura({ atual: 5, max: 10 }, -4), 5);
   assert.equal(R.faixaVida(10, 10), 'saudavel');
   assert.equal(R.faixaVida(5, 10), 'ferida');
   assert.equal(R.faixaVida(2, 10), 'critica');
