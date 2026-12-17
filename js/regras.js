@@ -113,3 +113,53 @@ export function integridadeNeuralMax(valorInt, nivel) {
 /** Quantos programas o deck consegue carregar ao mesmo tempo. */
 export const slotsDePrograma = (ratingInterface) =>
   2 + limitar(Number(ratingInterface) || 0, 0, 10);
+
+// ---------------------------------------------------------------------
+// VIDA — dano e cura (Ficha v3)
+// ---------------------------------------------------------------------
+
+/**
+ * Aplica dano: os PV temporários absorvem primeiro, o resto sai dos PV.
+ * Retorna { atual, temp }. PV não ficam abaixo de 0.
+ */
+export function aplicarDano({ atual, temp = 0 }, dano) {
+  let d = Math.max(0, Math.floor(Number(dano) || 0));
+  const absorvido = Math.min(Number(temp) || 0, d);
+  d -= absorvido;
+  return { atual: Math.max(0, (Number(atual) || 0) - d), temp: (Number(temp) || 0) - absorvido };
+}
+
+/** Cura: soma aos PV, sem passar do máximo. PV temporários não mudam. */
+export function aplicarCura({ atual, max }, cura) {
+  const c = Math.max(0, Math.floor(Number(cura) || 0));
+  return Math.min(Number(max) || 0, (Number(atual) || 0) + c);
+}
+
+/** Faixa de cor da barra de vida. */
+export function faixaVida(atual, max) {
+  if (!(max > 0)) return 'vazia';
+  const f = atual / max;
+  if (atual <= 0) return 'caido';
+  if (f <= 0.25) return 'critica';
+  if (f <= 0.5) return 'ferida';
+  return 'saudavel';
+}
+
+// ---------------------------------------------------------------------
+// MAGIA (SRD 5.1)
+// ---------------------------------------------------------------------
+
+/** CD para resistir às suas magias = 8 + proficiência + mod do atributo de conjuração. */
+export const cdMagia = (valorAtributo, nivel) => 8 + bonusProficiencia(nivel) + modificador(valorAtributo);
+
+/** Bônus de ataque mágico = proficiência + mod do atributo de conjuração. */
+export const ataqueMagico = (valorAtributo, nivel) => bonusProficiencia(nivel) + modificador(valorAtributo);
+
+/**
+ * Tira a expressão de dados de um texto de dano.
+ * "1d8+3 cortante" → "1d8+3" | "2d6 fogo" → "2d6" | "veneno" → null
+ */
+export function extrairDado(texto) {
+  const m = String(texto || '').replace(/\s+/g, '').match(/\d*d\d+([+-]\d+)?/i);
+  return m ? m[0].toLowerCase() : null;
+}

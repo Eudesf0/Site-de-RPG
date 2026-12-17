@@ -49,7 +49,8 @@ export const DESCRICOES = {
   'campo.dadoVida': 'O dado usado para recuperar Pontos de Vida em um descanso curto e para ganhar PV ao subir de nível. Ex.: 1d8.',
   'recurso.pv': 'Pontos de Vida: a resistência ao dano. Em 0, o personagem cai inconsciente. Use − e + para ajustar durante o combate.',
   'recurso.pvTemp': 'PV temporários: uma “camada extra” que absorve dano primeiro e não se soma aos PV normais. Somem no descanso.',
-  'recurso.estresse': 'Pressão psicológica de casos pesados. Ao lotar, teste de Sabedoria CD 12; se falhar, o personagem ganha um Trauma.',
+  'recurso.estresse': 'Pressão acumulada de casos pesados (prazos, ameaças, noites sem dormir). Toque nas caixinhas para marcar. Ao lotar: teste de Sabedoria CD 12; se falhar, o personagem ganha um Trauma.',
+  'recurso.sanidade': 'Saúde mental diante do horror e da violência. Cai ao presenciar cenas perturbadoras ou o sobrenatural. Em 0, o personagem entra em colapso (fuga, desmaio ou crise) — o mestre narra.',
   'recurso.grana': 'Dinheiro em espécie, em dólares dos anos 80.',
   'recurso.creditos': 'A moeda digital do futuro. Compra implantes, programas, armas e favores.',
 
@@ -60,15 +61,20 @@ export const DESCRICOES = {
   'extra.profundidade': 'Em que camada da rede o netrunner está. Quanto mais fundo, mais valiosa a informação e mais forte o ICE.',
   'secao.cyber': 'O preço do futuro: implantes custam Humanidade, o corpo vicia em cromo e a rede neural cobra da mente. Os números abaixo são calculados a partir dos campos e das tabelas.',
 
+  'stat.vida': 'Pontos de Vida: a resistência ao dano. Digite um número e toque em Dano ou Cura — o dano gasta primeiro os PV temporários. Em 0, o personagem cai.',
+  'campo.estilo': 'Como o personagem prefere lutar. Marcial: armas e força. Mágico: magias de ataque. Híbrido: os dois. Define o tipo padrão dos ataques novos e qual aparece primeiro.',
+  'secao.grimorio': 'Seu livro de magias em cards. Escolha o atributo de conjuração (Mago: INT; Clérigo, Druida, Patrulheiro: SAB; Bardo, Bruxo, Feiticeiro, Paladino: CAR) e a CD e o ataque mágico são calculados sozinhos.',
+  'secao.anotacoes': 'Textos livres do personagem, organizados em abas.',
+
   // ---------------- Tabelas ----------------
-  'tabela.ataques': 'Suas armas e magias de ataque. Bônus = o que somar ao d20 para acertar; Dano = o que rolar quando acertar (ex.: 1d8+3 cortante).',
+  'tabela.ataques': 'Armas (⚔ físico) e magias de ataque (✦ mágico). Acerto = o que somar ao d20; Dano = o que rolar ao acertar (ex.: 1d8+3 cortante). Em ataques mágicos, deixe o Acerto vazio para usar o ataque mágico calculado no Grimório.',
   'tabela.inventario': 'O que o personagem carrega.',
   'tabela.pistas': 'Anote cada pista, onde foi achada e o que você acha que ela significa. Ligar as pistas é o coração do jogo de investigação.',
   'tabela.implantes': 'Cada implante dá um poder e custa Humanidade. A soma dos custos é descontada de 100 no painel “Cromo & Rede Neural”.',
   'tabela.programas': 'Os programas carregados no deck do netrunner. O limite é 2 + Interface Neural.',
 
   // ---------------- Textos ----------------
-  'texto.magias': 'Magias conhecidas/preparadas, truques e espaços de magia por nível.',
+  'texto.magias': 'Anotações livres do grimório: regras da sua classe, lembretes, componentes.',
   'texto.tracos': 'Habilidades de classe, de raça e talentos. Ex.: “Ataque Furtivo 1d6”, “Visão no Escuro 18 m”.',
   'texto.personalidade': 'Quem o personagem é por dentro: traços de personalidade, ideais (no que acredita), vínculos (o que ama) e defeitos (o que o atrapalha).',
   'texto.historia': 'De onde o personagem veio e o que o trouxe até aqui.',

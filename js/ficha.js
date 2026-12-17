@@ -8,14 +8,14 @@
 // 3. DATA-BINDING manual: cada input tem `data-campo="atributos.for"`.
 //    Um único ouvinte de eventos no formulário (delegação) atualiza o
 //    caminho correspondente no objeto.
-// 4. DERIVADOS: valores calculados (modificadores, perícias...) têm
-//    `data-derivado="chave"` e são recalculados a cada alteração.
+// 4. DERIVADOS: valores calculados têm `data-derivado="chave"` (texto) ou
+//    `data-valor="caminho"` (cópia de um campo) e são atualizados sozinhos.
 //
-// Rodada de usabilidade (v2):
-// - Rolar é um BOTÃO explícito (🎲 +3), grande o bastante para o dedo.
-// - Treino de perícia é UM botão que alterna ○ → ● → ★.
-// - Todo rótulo importante tem um botão ⓘ que explica o que é.
-// - Seções podem ser recolhidas (mostram um resumo) e há modo compacto.
+// v2: rolagem por botão, ⓘ, treino ○●★, seções recolhíveis, compacto.
+// v3: recolher = "versão mini" (atributos/resistências viram caixinhas,
+//     perícias viram etiquetas, combate vira uma linha de status);
+//     barra de vida com Dano/Cura; ataques físicos ⚔ x mágicos ✦;
+//     textos num caderno com abas; Grimório em cards (grimorio.js).
 // =====================================================================
 
 import { obterTemplate, TEMPLATES } from './templates.js';
@@ -24,10 +24,11 @@ import {
 } from './armazenamento.js';
 import {
   modificador, comSinal, bonusProficiencia, valorPericia, passiva, gerarAtributo4d6, limitar,
-  humanidadeAtual,
+  aplicarDano, aplicarCura, faixaVida, ataqueMagico, extrairDado,
 } from './regras.js';
 import { criarHistorico } from './dados-ui.js';
 import { descricao } from './descricoes.js';
+import { criarGrimorio } from './grimorio.js';
 
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
 const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
@@ -56,9 +57,11 @@ const registrar = criarHistorico($('#historico'));
 // ---------------------------------------------------------------------
 const CHAVE_UI = 'forja-d20.ui.v1';
 const prefs = (() => {
-  try { return { compacto: false, recolhidas: {}, ...JSON.parse(localStorage.getItem(CHAVE_UI) || '{}') }; }
-  catch { return { compacto: false, recolhidas: {} }; }
+  const padrao = { compacto: false, recolhidas: {}, aba: {} };
+  try { return { ...padrao, ...JSON.parse(localStorage.getItem(CHAVE_UI) || '{}') }; }
+  catch { return padrao; }
 })();
+prefs.aba ||= {};
 const recolhidas = new Set(prefs.recolhidas[tpl.id] || []);
 function salvarPrefs() {
   prefs.recolhidas[tpl.id] = [...recolhidas];
@@ -78,6 +81,18 @@ function escrever(caminho, valor) {
   alvo[ultimo] = valor;
 }
 const idDe = (caminho) => `c-${caminho.replace(/\./g, '-')}`;
+
+// ---------------------------------------------------------------------
+// Grimório (só nas temáticas com `grimorio: true`)
+// ---------------------------------------------------------------------
+const grimorio = tpl.grimorio
+  ? criarGrimorio({
+    obterFicha: () => ficha,
+    gaveta: $('#grimorio'),
+    aoMudar: () => { atualizarDerivados(); agendarSalvamento(); },
+    rolar: (expr, rotulo) => mostrarRolagem(registrar(expr, `${ficha.nome || 'Personagem'}: ${rotulo}`), rotulo),
+  })
+  : null;
 
 // ---------------------------------------------------------------------
 // Cálculos derivados (tudo que a ficha calcula sozinha)
@@ -105,29 +120,34 @@ function calcularDerivados() {
   const pp = tpl.pericias.find((p) => p.id === tpl.percepcaoId);
   d.passiva = pp ? passiva(valorDaPericia(pp)) : '—';
   if (tpl.calcular) for (const c of tpl.calcular(ficha)) d[`calc-${c.id}`] = c;
+  if (grimorio) {
+    const r = grimorio.resumo();
+    d['gr-cd'] = r.cd;
+    d['gr-ataque'] = comSinal(r.ataque);
+    d['gr-total'] = r.total === 1 ? '1 magia' : `${r.total} magias`;
+  }
   return d;
 }
 
-/** Texto curto mostrado ao lado do título quando a seção está recolhida. */
-function calcularResumos(d) {
-  const r = {};
-  const vazio = (n, palavra) => (n === 0 ? 'vazio' : `${n} ${palavra}${n > 1 ? 's' : ''}`);
-  const ident = tpl.identidade.map((c) => ficha.identidade[c.id]).filter(Boolean);
-  r.identidade = [`Nível ${ficha.nivel}`, ...ident].join(' · ');
-  r.atributos = tpl.atributos.map((a) => `${a.abrev} ${d[`mod-${a.id}`]}`).join(' · ');
-  r.salvaguardas = ficha.salvaguardas.length
-    ? tpl.atributos.filter((a) => ficha.salvaguardas.includes(a.id)).map((a) => a.abrev).join(', ')
-    : 'nenhuma marcada';
-  r.pericias = vazio(ficha.proficiencias.length, 'treinada').replace('vazio', 'nenhuma treinada');
+/** Ataque mágico atual (usado quando o ataque ✦ não tem bônus escrito). */
+const ataqueMagicoAtual = () => ataqueMagico(ficha.atributos[ficha.grimorio?.atributo || 'int'], ficha.nivel);
+
+function atualizarVida() {
   const pv = ficha.recursos.pv;
-  r.combate = `PV ${pv.atual}/${pv.max} · CA ${ficha.combate.ca}`;
-  if (tpl.calcular) r.cyber = `Humanidade ${humanidadeAtual(ficha.tabelas.implantes)}`;
-  for (const tb of tpl.tabelas) r[`tabela-${tb.id}`] = vazio((ficha.tabelas[tb.id] || []).length, tb.item || 'item');
-  for (const t of tpl.textos) {
-    const txt = (ficha.textos[t.id] || '').trim().replace(/\s+/g, ' ');
-    r[`texto-${t.id}`] = txt ? (txt.length > 70 ? `${txt.slice(0, 70)}…` : txt) : 'vazio';
+  if (!pv) return;
+  const temp = Number(ficha.recursos.pvTemp?.atual) || 0;
+  const atual = Number(pv.atual) || 0;
+  const max = Number(pv.max) || 0;
+  const escala = Math.max(max, atual + temp, 1);
+  const faixa = faixaVida(atual, max);
+  const texto = `${atual} / ${max}${temp ? `  +${temp} temp.` : ''}`;
+  for (const barra of $$('.vida-barra', app)) {
+    barra.dataset.faixa = faixa;
+    $('.vida-preench', barra).style.width = `${(limitar(atual, 0, escala) / escala) * 100}%`;
+    const t = $('.vida-temp', barra);
+    if (t) t.style.width = `${(temp / escala) * 100}%`;
+    $('.vida-texto', barra).textContent = texto;
   }
-  return r;
 }
 
 function atualizarDerivados() {
@@ -145,17 +165,61 @@ function atualizarDerivados() {
       el.textContent = v;
     }
   }
+  // Cópias de valores de campos (usadas nas versões "mini")
+  for (const el of $$('[data-valor]', app)) el.textContent = ler(el.dataset.valor) ?? '';
+  // Resistências com proficiência ficam destacadas na versão mini
+  for (const el of $$('[data-save-mini]', app)) el.classList.toggle('proficiente', ficha.salvaguardas.includes(el.dataset.saveMini));
+  // Barras de recursos simples
   for (const r of tpl.recursos) {
     const el = $(`[data-barra="${r.id}"]`, app);
     if (!el) continue;
     const { atual, max } = ficha.recursos[r.id];
-    const frac = max > 0 ? limitar(atual / max, 0, 1) : 0;
-    el.style.width = `${frac * 100}%`;
-    el.closest('.recurso')?.classList.toggle('critico', r.id === 'pv' && frac <= 0.25);
+    el.style.width = `${max > 0 ? limitar(atual / max, 0, 1) * 100 : 0}%`;
   }
-  const resumos = calcularResumos(d);
-  for (const el of $$('[data-resumo]', app)) el.textContent = resumos[el.dataset.resumo] ?? '';
+  atualizarVida();
+  atualizarEtiquetas(d);
   document.title = `${ficha.nome || 'Ficha sem nome'} · A Toca do Queijo`;
+}
+
+/** Etiquetas (chips) das versões mini: identidade, perícias, ataques, recursos. */
+function atualizarEtiquetas(d) {
+  const chip = (t, classe = '') => `<span class="chip ${classe}">${esc(t)}</span>`;
+  const ident = $('[data-chips="identidade"]', app);
+  if (ident) {
+    const itens = tpl.identidade.map((c) => ficha.identidade[c.id]).filter(Boolean);
+    ident.innerHTML = chip(`Nível ${ficha.nivel}`, 'chip-forte') + itens.map((t) => chip(t)).join('')
+      + (ficha.jogador ? chip(`Jogador(a): ${ficha.jogador}`, 'chip-suave') : '');
+  }
+  const per = $('[data-chips="pericias"]', app);
+  if (per) {
+    const treinadas = tpl.pericias.filter((p) => ficha.proficiencias.includes(p.id));
+    per.innerHTML = treinadas.length
+      ? treinadas.map((p) => chip(`${ficha.especialidades.includes(p.id) ? '★ ' : ''}${p.nome} ${d[`pericia-${p.id}`]}`, ficha.especialidades.includes(p.id) ? 'chip-destaque' : '')).join('')
+      : '<span class="mini-vazio">Nenhuma perícia treinada — abra para marcar.</span>';
+  }
+  const atq = $('[data-chips="ataques"]', app);
+  if (atq) {
+    const lista = ficha.tabelas.ataques || [];
+    atq.innerHTML = lista.length
+      ? lista.map((a) => chip(`${a.tipo === 'magico' ? '✦' : '⚔'} ${a.nome || 'Sem nome'} ${textoAcerto(a)}`, a.tipo === 'magico' ? 'chip-magico' : '')).join('')
+      : '<span class="mini-vazio">Nenhum ataque.</span>';
+  }
+  const rec = $('[data-chips="recursos"]', app);
+  if (rec) {
+    rec.innerHTML = tpl.recursos.filter((r) => r.id !== 'pv' && r.id !== 'pvTemp')
+      .map((r) => chip(`${r.label} ${ficha.recursos[r.id].atual}${r.semMax ? '' : `/${ficha.recursos[r.id].max}`}`)).join('');
+  }
+  for (const el of $$('[data-contador]', app)) {
+    const n = (ficha.tabelas[el.dataset.contador] || []).length;
+    el.textContent = n;
+    el.hidden = n === 0;
+  }
+  for (const aba of $$('[data-aba-texto]', app)) aba.classList.toggle('tem-texto', !!(ficha.textos[aba.dataset.abaTexto] || '').trim());
+}
+
+function textoAcerto(a) {
+  if (a.bonus !== undefined && String(a.bonus).trim() !== '') return String(a.bonus).trim();
+  return a.tipo === 'magico' && tpl.grimorio ? comSinal(ataqueMagicoAtual()) : '';
 }
 
 // ---------------------------------------------------------------------
@@ -206,38 +270,56 @@ function campo(caminho, label, chaveInfo, opts = {}) {
   </div>`;
 }
 
-/** Seção recolhível com título, ⓘ, resumo e corpo. */
-function secao(id, titulo, corpo, { info = '', classe = '' } = {}) {
+/**
+ * Seção recolhível. Quando recolhida, mostra a versão `mini` (se houver)
+ * em vez de sumir — recolher é DIMINUIR, não esconder.
+ */
+function secao(id, titulo, corpo, { info = '', classe = '', mini = '', contador = '' } = {}) {
   const fechada = recolhidas.has(id);
   return `
-  <section class="cartao secao ${classe}${fechada ? ' recolhida' : ''}" data-secao="${id}">
+  <section class="cartao secao ${classe}${fechada ? ' recolhida' : ''}${mini ? ' tem-mini' : ''}" data-secao="${id}">
     <header class="secao-topo">
       <h2><button type="button" class="secao-alternar" data-acao="alternar" aria-expanded="${!fechada}" aria-controls="corpo-${id}">
         <span class="chevron" aria-hidden="true"></span>${esc(titulo)}</button></h2>
       ${info ? botaoInfo(info, titulo) : ''}
-      <span class="secao-resumo" data-resumo="${id}"></span>
+      ${contador ? `<span class="contador" data-contador="${contador}" hidden></span>` : ''}
     </header>
+    ${mini ? `<div class="secao-mini">${mini}</div>` : ''}
     <div class="secao-corpo" id="corpo-${id}">${corpo}</div>
   </section>`;
 }
 
 // ---------------------------------------------------------------------
-// Seções da ficha
+// 5) Identidade: nome sempre visível; detalhes recolhem para etiquetas
 // ---------------------------------------------------------------------
 function htmlCabecalho() {
+  const fechada = recolhidas.has('identidade');
   return `
-  <div class="cartao cabecalho-ficha">
-    <div class="selo-template">${esc(tpl.nome)} <small>${esc(tpl.selo)}</small></div>
+  <section class="cartao secao cabecalho-ficha${fechada ? ' recolhida' : ''} tem-mini" data-secao="identidade">
+    <div class="cabecalho-linha">
+      <span class="selo-template">${esc(tpl.nome)} <small>${esc(tpl.selo)}</small></span>
+      <button type="button" class="secao-alternar detalhes-alternar" data-acao="alternar" aria-expanded="${!fechada}" aria-controls="corpo-identidade">
+        <span class="chevron" aria-hidden="true"></span><span class="detalhes-texto">Detalhes</span></button>
+    </div>
     <label class="visualmente-oculto" for="${idDe('nome')}">Nome do personagem</label>
     ${input('nome', { classe: 'campo-nome', exemplo: 'Nome do personagem', attrs: 'autocomplete="off"' })}
-  </div>
-  ${secao('identidade', 'Identidade', `
-    <div class="grade-campos">
-      ${tpl.identidade.map((c) => campo(`identidade.${c.id}`, c.label, `campo.${c.id}`, { exemplo: c.exemplo })).join('')}
-      ${campo('nivel', 'Nível', 'campo.nivel', { tipo: 'number', attrs: 'min="1" max="20" inputmode="numeric"' })}
-      ${campo('xp', 'Experiência', 'campo.xp', { tipo: 'number', attrs: 'min="0" inputmode="numeric"' })}
-      ${campo('jogador', 'Jogador(a)', 'campo.jogador')}
-    </div>`)}`;
+    <div class="secao-mini"><div class="chips" data-chips="identidade"></div></div>
+    <div class="secao-corpo" id="corpo-identidade">
+      <div class="grade-campos">
+        ${tpl.identidade.map((c) => campo(`identidade.${c.id}`, c.label, `campo.${c.id}`, { exemplo: c.exemplo })).join('')}
+        ${campo('nivel', 'Nível', 'campo.nivel', { tipo: 'number', attrs: 'min="1" max="20" inputmode="numeric"' })}
+        ${campo('xp', 'Experiência', 'campo.xp', { tipo: 'number', attrs: 'min="0" inputmode="numeric"' })}
+        ${campo('jogador', 'Jogador(a)', 'campo.jogador')}
+      </div>
+    </div>
+  </section>`;
+}
+
+// ---------------------------------------------------------------------
+// 1) Atributos — recolhido: 6 caixinhas (sem rolar), sempre visíveis
+// ---------------------------------------------------------------------
+function miniCaixas(itens) {
+  return `<div class="mini-grade">${itens.join('')}</div>`;
 }
 
 function htmlAtributos() {
@@ -272,7 +354,14 @@ function htmlAtributos() {
     <div class="acoes-secao">
       <button type="button" class="botao-sec botao-pequeno" data-acao="rolar-atributos">${ICONE_D20} Gerar atributos (4d6)</button>
     </div>`;
-  return secao('atributos', 'Atributos', corpo, { info: 'secao.atributos' });
+  const mini = `${miniCaixas(tpl.atributos.map((a) => `
+      <div class="mini-caixa">
+        <span class="mini-rotulo">${esc(a.abrev)}</span>
+        <strong data-derivado="mod-${a.id}"></strong>
+        <small data-valor="atributos.${a.id}"></small>
+      </div>`))}
+    <p class="mini-linha">Prof. <b data-derivado="pb"></b> · Iniciativa <b data-derivado="iniciativa"></b> · Perc. passiva <b data-derivado="passiva"></b></p>`;
+  return secao('atributos', 'Atributos', corpo, { info: 'secao.atributos', mini });
 }
 
 const SIMBOLO_PROF = ['○', '●', '★'];
@@ -283,21 +372,32 @@ function nivelProf(id) {
   return ficha.especialidades.includes(id) ? 2 : 1;
 }
 
+// ---------------------------------------------------------------------
+// 2) Resistências — mesmo formato de caixas dos atributos
+// ---------------------------------------------------------------------
 function htmlSalvaguardas() {
   const corpo = `
-    <ul class="lista-pericias">
+    <div class="grade-saves">
       ${tpl.atributos.map((a) => {
         const n = ficha.salvaguardas.includes(a.id) ? 1 : 0;
         return `
-        <li>
-          <button type="button" class="prof" data-prof="save" data-id="${a.id}" data-nivel="${n}"
-            aria-label="${esc(a.nome)}: ${n ? 'com proficiência' : 'sem proficiência'}. Tocar para alternar.">${SIMBOLO_PROF[n]}</button>
-          <span class="pericia-nome">${esc(a.nome)}</span>
-          ${botaoRolar('save', a.id, `save-${a.id}`, `resistência de ${a.nome}`)}
-        </li>`;
+        <div class="save-caixa">
+          <div class="save-topo">
+            <span class="atributo-abrev">${esc(a.abrev)}</span>
+            <button type="button" class="prof prof-pequeno" data-prof="save" data-id="${a.id}" data-nivel="${n}" data-nome="${esc(a.nome)}"
+              aria-label="${esc(a.nome)}: ${n ? 'com proficiência' : 'sem proficiência'}. Tocar para alternar.">${SIMBOLO_PROF[n]}</button>
+          </div>
+          ${botaoRolar('save', a.id, `save-${a.id}`, `resistência de ${a.nome}`, 'rolar-save')}
+        </div>`;
       }).join('')}
-    </ul>`;
-  return secao('salvaguardas', 'Testes de Resistência', corpo, { info: 'secao.salvaguardas' });
+    </div>
+    <p class="legenda-prof"><span><b>○</b> sem proficiência</span><span><b class="nivel-1">●</b> com proficiência (+ bônus)</span></p>`;
+  const mini = miniCaixas(tpl.atributos.map((a) => `
+      <div class="mini-caixa" data-save-mini="${a.id}">
+        <span class="mini-rotulo">${esc(a.abrev)}</span>
+        <strong data-derivado="save-${a.id}"></strong>
+      </div>`));
+  return secao('salvaguardas', 'Testes de Resistência', corpo, { info: 'secao.salvaguardas', mini });
 }
 
 function htmlPericias() {
@@ -319,29 +419,83 @@ function htmlPericias() {
         </li>`;
       }).join('')}
     </ul>`;
-  return secao('pericias', 'Perícias', corpo, { info: 'secao.pericias' });
+  const mini = '<div class="chips" data-chips="pericias"></div>';
+  return secao('pericias', 'Perícias', corpo, { info: 'secao.pericias', mini });
+}
+
+// ---------------------------------------------------------------------
+// 4) Combate — escudo da CA, barra de vida com Dano/Cura, caixinhas
+// ---------------------------------------------------------------------
+const ESCUDO = '<svg class="escudo-svg" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 3 59 12v20c0 18-12 30-27 37C17 62 5 50 5 32V12z" fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>';
+
+function barraVida(tamanho = '') {
+  return `<div class="vida-barra ${tamanho}" data-faixa="saudavel" role="img" aria-label="Pontos de vida">
+    <div class="vida-preench"></div>${ficha.recursos.pvTemp ? '<div class="vida-temp"></div>' : ''}
+    <span class="vida-texto"></span></div>`;
+}
+
+function htmlRecurso(r) {
+  if (r.pips) {
+    const { atual, max } = ficha.recursos[r.id];
+    return `
+      <div class="recurso recurso-${r.cor}">
+        <div class="recurso-topo"><span class="recurso-nome">${esc(r.label)}</span>${botaoInfo(`recurso.${r.id}`, r.label)}
+          <span class="recurso-num"><span data-valor="recursos.${r.id}.atual"></span> de ${max}</span></div>
+        <div class="pips-recurso" role="group" aria-label="${esc(r.label)}">
+          ${Array.from({ length: max }, (_, i) => `<button type="button" class="pip-caixa${i < atual ? ' marcada' : ''}" data-pip="${r.id}" data-i="${i}" aria-label="${esc(r.label)} ${i + 1}"></button>`).join('')}
+        </div>
+      </div>`;
+  }
+  return `
+    <div class="recurso recurso-${r.cor}">
+      <div class="recurso-topo"><span class="recurso-nome">${esc(r.label)}</span>${botaoInfo(`recurso.${r.id}`, r.label)}</div>
+      <div class="recurso-controles">
+        <button type="button" class="botao-mini" data-ajuste="${r.id}" data-delta="-1" aria-label="Diminuir ${esc(r.label)}">−</button>
+        ${input(`recursos.${r.id}.atual`, { tipo: 'number', classe: 'recurso-atual', attrs: `inputmode="numeric" aria-label="${esc(r.label)} atual"` })}
+        ${r.semMax ? '' : `<span class="barra-sep">de</span>${input(`recursos.${r.id}.max`, { tipo: 'number', classe: 'recurso-max', attrs: `inputmode="numeric" aria-label="${esc(r.label)} máximo"` })}`}
+        <button type="button" class="botao-mini" data-ajuste="${r.id}" data-delta="1" aria-label="Aumentar ${esc(r.label)}">+</button>
+      </div>
+      ${r.semMax ? '' : `<div class="barra"><div class="barra-preenchida" data-barra="${r.id}"></div></div>`}
+    </div>`;
 }
 
 function htmlCombate() {
+  const outros = tpl.combate.filter((c) => c.id !== 'ca');
+  const ca = tpl.combate.find((c) => c.id === 'ca');
+  const temTemp = !!ficha.recursos.pvTemp;
   const corpo = `
-    <div class="grade-campos">
-      ${tpl.combate.map((c) => campo(`combate.${c.id}`, c.label, `campo.${c.id}`, { tipo: c.tipo || 'text', attrs: c.tipo === 'number' ? 'inputmode="numeric"' : '' })).join('')}
+    <div class="combate-topo">
+      ${ca ? `<div class="escudo-ca">
+        ${ESCUDO}
+        <label for="${idDe('combate.ca')}" class="escudo-rotulo">CA</label>
+        ${input('combate.ca', { tipo: 'number', classe: 'escudo-input', attrs: 'inputmode="numeric"' })}
+        <span class="escudo-info">${botaoInfo('campo.ca', ca.label)}</span>
+      </div>` : ''}
+      <div class="grade-campos">${outros.map((c) => campo(`combate.${c.id}`, c.label, `campo.${c.id}`, { tipo: c.tipo || 'text' })).join('')}</div>
     </div>
-    ${tpl.recursos.map((r) => `
-      <div class="recurso recurso-${r.cor}">
-        <div class="recurso-topo">
-          <span class="recurso-nome">${esc(r.label)}</span>
-          ${botaoInfo(`recurso.${r.id}`, r.label)}
-        </div>
-        <div class="recurso-controles">
-          <button type="button" class="botao-mini" data-ajuste="${r.id}" data-delta="-1" aria-label="Diminuir ${esc(r.label)}">−</button>
-          ${input(`recursos.${r.id}.atual`, { tipo: 'number', classe: 'recurso-atual', attrs: `inputmode="numeric" aria-label="${esc(r.label)} atual"` })}
-          ${r.semMax ? '' : `<span class="barra-sep">de</span>${input(`recursos.${r.id}.max`, { tipo: 'number', classe: 'recurso-max', attrs: `inputmode="numeric" aria-label="${esc(r.label)} máximo"` })}`}
-          <button type="button" class="botao-mini" data-ajuste="${r.id}" data-delta="1" aria-label="Aumentar ${esc(r.label)}">+</button>
-        </div>
-        ${r.semMax ? '' : `<div class="barra"><div class="barra-preenchida" data-barra="${r.id}"></div></div>`}
-      </div>`).join('')}`;
-  return secao('combate', 'Combate & Recursos', corpo);
+    <div class="vida">
+      <div class="recurso-topo"><span class="recurso-nome">Pontos de Vida</span>${botaoInfo('stat.vida', 'Pontos de Vida')}</div>
+      ${barraVida()}
+      <div class="vida-acoes">
+        <input type="number" class="vida-qtd" id="vida-qtd" min="0" inputmode="numeric" placeholder="Qtd." aria-label="Quantidade de dano ou cura">
+        <button type="button" class="botao vida-dano" data-acao="dano">Dano</button>
+        <button type="button" class="botao-sec vida-cura" data-acao="cura">Cura</button>
+      </div>
+      <div class="vida-ajuste">
+        <label>Atual ${input('recursos.pv.atual', { tipo: 'number', attrs: 'inputmode="numeric"' })}</label>
+        <label>Máximo ${input('recursos.pv.max', { tipo: 'number', attrs: 'inputmode="numeric"' })}</label>
+        ${temTemp ? `<label>Temporários ${input('recursos.pvTemp.atual', { tipo: 'number', attrs: 'inputmode="numeric" min="0"' })}</label>` : ''}
+      </div>
+    </div>
+    ${tpl.recursos.filter((r) => r.id !== 'pv' && r.id !== 'pvTemp').map(htmlRecurso).join('')}`;
+  const mini = `
+    <div class="combate-mini">
+      ${ca ? `<span class="escudo-mini">${ESCUDO}<b data-valor="combate.ca"></b></span>` : ''}
+      ${barraVida('vida-barra-mini')}
+    </div>
+    <p class="mini-linha">${outros.map((c) => `${esc(c.label)} <b data-valor="combate.${c.id}"></b>`).join(' · ')}</p>
+    <div class="chips" data-chips="recursos"></div>`;
+  return secao('combate', 'Combate & Recursos', corpo, { mini });
 }
 
 function htmlModuloExtra() {
@@ -369,7 +523,58 @@ function htmlModuloExtra() {
   return secao('cyber', 'Cromo & Rede Neural', corpo, { info: 'secao.cyber', classe: 'modulo-cyber' });
 }
 
+// ---------------------------------------------------------------------
+// 3) Ataques: físico ⚔ x mágico ✦, com rolagem de acerto e dano
+// ---------------------------------------------------------------------
+const ESTILOS = [
+  { id: 'marcial', icone: '⚔', nome: 'Marcial' },
+  { id: 'magico', icone: '✦', nome: 'Mágico' },
+  { id: 'hibrido', icone: '⚔✦', nome: 'Híbrido' },
+];
+
+function htmlAtaques(tb) {
+  const linhas = (ficha.tabelas[tb.id] || []).map((l, i) => ({ l, i }));
+  // A preferência de estilo decide qual tipo aparece primeiro
+  const primeiro = ficha.estilo === 'magico' ? 'magico' : 'fisico';
+  linhas.sort((a, b) => ((a.l.tipo || 'fisico') === primeiro ? 0 : 1) - ((b.l.tipo || 'fisico') === primeiro ? 0 : 1) || a.i - b.i);
+  const auto = tpl.grimorio ? comSinal(ataqueMagicoAtual()) : '';
+  const linha = ({ l, i }) => {
+    const tipo = l.tipo === 'magico' ? 'magico' : 'fisico';
+    const base = `tabelas.${tb.id}.${i}`;
+    return `
+    <div class="ataque ataque-${tipo}">
+      <button type="button" class="tipo-ataque" data-acao="tipo-ataque" data-linha="${i}"
+        title="${tipo === 'magico' ? 'Mágico — tocar para mudar para físico' : 'Físico — tocar para mudar para mágico'}"
+        aria-label="Tipo: ${tipo === 'magico' ? 'mágico' : 'físico'}. Tocar para alternar.">${tipo === 'magico' ? '✦' : '⚔'}</button>
+      ${input(`${base}.nome`, { classe: 'ataque-nome', exemplo: tipo === 'magico' ? 'Raio de Fogo' : 'Espada longa', attrs: 'aria-label="Nome do ataque"' })}
+      ${input(`${base}.bonus`, { classe: 'ataque-bonus', exemplo: tipo === 'magico' && auto ? auto : '+5', attrs: 'aria-label="Bônus de acerto"' })}
+      ${input(`${base}.dano`, { classe: 'ataque-dano', exemplo: tipo === 'magico' ? '1d10 fogo' : '1d8+3 cortante', attrs: 'aria-label="Dano e tipo"' })}
+      <div class="ataque-acoes">
+        <button type="button" class="rolar" data-rolar="ataque" data-linha="${i}" aria-label="Rolar acerto">${ICONE_D20} Acerto</button>
+        <button type="button" class="rolar rolar-dano" data-rolar="dano" data-linha="${i}" aria-label="Rolar dano">${ICONE_D20} Dano</button>
+        <button type="button" class="botao-mini perigo" data-acao="del-linha" data-tabela="${tb.id}" data-linha="${i}" aria-label="Remover ataque">×</button>
+      </div>
+    </div>`;
+  };
+  const corpo = `
+    <div class="estilo-combate">
+      <span class="estilo-rotulo">Estilo de combate ${botaoInfo('campo.estilo', 'Estilo de combate')}</span>
+      <div class="segmentado" role="group" aria-label="Estilo de combate">
+        ${ESTILOS.map((e) => `<button type="button" data-estilo="${e.id}" aria-pressed="${ficha.estilo === e.id}">${e.icone} ${e.nome}</button>`).join('')}
+      </div>
+    </div>
+    ${linhas.length === 0 ? `<div class="tabela-vazia"><p>${esc(tb.vazio)}</p></div>` : `<div class="lista-ataques">${linhas.map(linha).join('')}</div>`}
+    <div class="ataque-adicionar">
+      ${(ficha.estilo === 'magico'
+        ? ['magico', 'fisico'] : ['fisico', 'magico']).map((t) => (t === 'magico'
+        ? '<button type="button" class="botao-adicionar adicionar-magico" data-acao="add-ataque" data-tipo="magico">✦ Novo ataque mágico</button>'
+        : '<button type="button" class="botao-adicionar" data-acao="add-ataque" data-tipo="fisico">⚔ Novo ataque físico</button>')).join('')}
+    </div>`;
+  return secao(`tabela-${tb.id}`, tb.titulo, corpo, { info: `tabela.${tb.id}`, contador: tb.id, mini: '<div class="chips" data-chips="ataques"></div>' });
+}
+
 function htmlTabela(tb) {
+  if (tb.especial === 'ataques') return htmlAtaques(tb);
   const linhas = ficha.tabelas[tb.id] || [];
   const nomeItem = tb.item || 'item';
   const celula = (c, i, valor) => {
@@ -400,22 +605,52 @@ function htmlTabela(tb) {
       </table>
     </div>
     ${adicionar}`;
-  return secao(`tabela-${tb.id}`, tb.titulo, corpo, { info: `tabela.${tb.id}` });
+  return secao(`tabela-${tb.id}`, tb.titulo, corpo, { info: `tabela.${tb.id}`, contador: tb.id });
 }
 
+// ---------------------------------------------------------------------
+// Grimório: cartão de resumo na ficha + botão que abre a gaveta
+// ---------------------------------------------------------------------
+function htmlGrimorioResumo() {
+  if (!grimorio) return '';
+  const corpo = `
+    <div class="grimorio-resumo">
+      <div class="stat"><div class="stat-topo"><span>CD de magia</span></div><strong data-derivado="gr-cd"></strong></div>
+      <div class="stat"><div class="stat-topo"><span>Ataque mágico</span></div><strong data-derivado="gr-ataque"></strong></div>
+      <div class="stat"><div class="stat-topo"><span>Grimório</span></div><strong data-derivado="gr-total"></strong></div>
+    </div>
+    <button type="button" class="botao botao-grimorio" data-acao="abrir-grimorio">📖 Abrir grimório</button>`;
+  const mini = `<p class="mini-linha">CD <b data-derivado="gr-cd"></b> · Ataque <b data-derivado="gr-ataque"></b> · <b data-derivado="gr-total"></b>
+    <button type="button" class="botao-sec botao-pequeno" data-acao="abrir-grimorio">📖 Abrir</button></p>`;
+  return secao('grimorio', 'Magias', corpo, { info: 'secao.grimorio', mini, classe: 'secao-grimorio' });
+}
+
+// ---------------------------------------------------------------------
+// 3) Textos: um caderno com abas (em vez de várias caixas soltas)
+// ---------------------------------------------------------------------
 function htmlTextos() {
-  return tpl.textos.map((t) => secao(`texto-${t.id}`, t.label,
-    `<textarea id="${idDe(`textos.${t.id}`)}" data-campo="textos.${t.id}" rows="3" aria-label="${esc(t.label)}">${esc(ficha.textos[t.id])}</textarea>`,
-    { info: `texto.${t.id}` })).join('');
+  const textos = tpl.textos.filter((t) => !t.grimorio);
+  if (!textos.length) return '';
+  const ativa = textos.some((t) => t.id === prefs.aba[tpl.id]) ? prefs.aba[tpl.id] : textos[0].id;
+  const corpo = `
+    <div class="abas" role="tablist" aria-label="Anotações">
+      ${textos.map((t) => `<button type="button" role="tab" class="aba" id="aba-${t.id}" data-aba-texto="${t.id}"
+        aria-selected="${t.id === ativa}" aria-controls="painel-${t.id}" tabindex="${t.id === ativa ? 0 : -1}">${esc(t.label)}</button>`).join('')}
+    </div>
+    ${textos.map((t) => `
+      <div class="painel-aba" role="tabpanel" id="painel-${t.id}" aria-labelledby="aba-${t.id}" ${t.id === ativa ? '' : 'hidden'}>
+        <p class="painel-ajuda">${esc(descricao(tpl, `texto.${t.id}`))}</p>
+        <textarea id="${idDe(`textos.${t.id}`)}" data-campo="textos.${t.id}" rows="7" aria-label="${esc(t.label)}">${esc(ficha.textos[t.id])}</textarea>
+      </div>`).join('')}`;
+  return secao('anotacoes', 'Anotações', corpo, { info: 'secao.anotacoes' });
 }
 
 function renderizar() {
-  // Preserva o foco ao re-renderizar (ex.: ao adicionar linha de tabela).
   app.innerHTML = `
     ${htmlCabecalho()}
     <div class="colunas-ficha">
       <div class="coluna">${htmlAtributos()}${htmlSalvaguardas()}${htmlPericias()}</div>
-      <div class="coluna">${htmlCombate()}${htmlModuloExtra()}${tpl.tabelas.map(htmlTabela).join('')}${htmlTextos()}</div>
+      <div class="coluna">${htmlCombate()}${htmlModuloExtra()}${htmlGrimorioResumo()}${tpl.tabelas.map(htmlTabela).join('')}${htmlTextos()}</div>
     </div>`;
   atualizarDerivados();
   atualizarBotaoRecolher();
@@ -435,7 +670,6 @@ function abrirInfo(botao) {
   balao.hidden = false;
   botao.setAttribute('aria-expanded', 'true');
   botaoInfoAberto = botao;
-  // Posiciona abaixo do botão, sem sair da tela.
   const r = botao.getBoundingClientRect();
   const larg = balao.offsetWidth;
   const left = limitar(r.left + r.width / 2 - larg / 2, 8, window.innerWidth - larg - 8);
@@ -457,8 +691,7 @@ window.addEventListener('scroll', fecharInfo, { passive: true });
 window.addEventListener('resize', fecharInfo);
 
 // ---------------------------------------------------------------------
-// Aviso de rolagem (aparece por cima de tudo — essencial no celular,
-// onde o histórico fica lá embaixo da página)
+// Aviso de rolagem (aparece por cima de tudo — essencial no celular)
 // ---------------------------------------------------------------------
 const aviso = $('#aviso-rolagem');
 let timerAviso;
@@ -475,6 +708,8 @@ function mostrarRolagem(r, rotulo) {
   timerAviso = setTimeout(() => aviso.classList.remove('visivel'), 4000);
 }
 aviso.addEventListener('click', () => aviso.classList.remove('visivel'));
+
+const rolarCom = (expr, rotulo) => mostrarRolagem(registrar(expr, `${ficha.nome || 'Personagem'}: ${rotulo}`), rotulo);
 
 // ---------------------------------------------------------------------
 // Eventos (delegação: um ouvinte no contêiner trata todos os campos)
@@ -499,14 +734,36 @@ app.addEventListener('change', (e) => {
   }
 });
 
+// Setas do teclado entre as abas (padrão de acessibilidade de "tabs")
+app.addEventListener('keydown', (e) => {
+  const aba = e.target.closest('[role="tab"]');
+  if (!aba || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  const abas = $$('[role="tab"]', aba.parentElement);
+  const prox = abas[(abas.indexOf(aba) + (e.key === 'ArrowRight' ? 1 : -1) + abas.length) % abas.length];
+  prox.click(); prox.focus();
+});
+
 function alternarLista(nome, id, ligar) {
   const s = new Set(ficha[nome]);
   ligar ? s.add(id) : s.delete(id);
   ficha[nome] = [...s];
 }
 
-function rolarDaFicha(tipo, id) {
+function rolarDaFicha(el) {
+  const tipo = el.dataset.rolar;
+  const id = el.dataset.id;
   const d = calcularDerivados();
+  if (tipo === 'ataque' || tipo === 'dano') {
+    const a = ficha.tabelas.ataques[Number(el.dataset.linha)];
+    const nome = a.nome || 'Ataque';
+    if (tipo === 'ataque') {
+      const b = Number(String(textoAcerto(a)).replace(/[^\d-]/g, '')) || 0;
+      return rolarCom(`1d20${b ? comSinal(b) : ''}`, `${nome}: acerto`);
+    }
+    const dado = extrairDado(a.dano);
+    if (!dado) return alert('Escreva o dano com dados, por exemplo: 1d8+3 cortante.');
+    return rolarCom(dado, `${nome}: dano`);
+  }
   let mod = 0;
   let rotulo = '';
   if (tipo === 'atributo') {
@@ -522,8 +779,12 @@ function rolarDaFicha(tipo, id) {
     mod = modificador(ficha.atributos.des);
     rotulo = 'Iniciativa';
   }
-  const r = registrar(`1d20${mod ? comSinal(mod) : ''}`, `${ficha.nome || 'Personagem'}: ${rotulo}`);
-  mostrarRolagem(r, rotulo);
+  rolarCom(`1d20${mod ? comSinal(mod) : ''}`, rotulo);
+}
+
+function sincronizarCampo(caminho) {
+  const el = $(`[data-campo="${caminho}"]`, app);
+  if (el) el.value = ler(caminho);
 }
 
 app.addEventListener('click', (e) => {
@@ -531,7 +792,7 @@ app.addEventListener('click', (e) => {
   if (!el) return;
 
   if (el.dataset.info) { abrirInfo(el); return; }
-  if (el.dataset.rolar) { rolarDaFicha(el.dataset.rolar, el.dataset.id); return; }
+  if (el.dataset.rolar) { rolarDaFicha(el); return; }
 
   // Botão de treino: ○ → ● → ★ → ○ (perícias) | ○ ↔ ● (resistências)
   if (el.dataset.prof) {
@@ -540,7 +801,7 @@ app.addEventListener('click', (e) => {
     if (el.dataset.prof === 'save') {
       n = ficha.salvaguardas.includes(id) ? 0 : 1;
       alternarLista('salvaguardas', id, n === 1);
-      el.setAttribute('aria-label', `${el.nextElementSibling.textContent}: ${n ? 'com proficiência' : 'sem proficiência'}. Tocar para alternar.`);
+      el.setAttribute('aria-label', `${el.dataset.nome}: ${n ? 'com proficiência' : 'sem proficiência'}. Tocar para alternar.`);
     } else {
       n = (nivelProf(id) + 1) % 3;
       alternarLista('proficiencias', id, n >= 1);
@@ -554,12 +815,31 @@ app.addEventListener('click', (e) => {
     return;
   }
 
+  // Caixinhas (Estresse): tocar numa marcada desmarca dali pra frente
+  if (el.dataset.pip) {
+    const r = ficha.recursos[el.dataset.pip];
+    const i = Number(el.dataset.i);
+    r.atual = i < r.atual ? i : i + 1;
+    $$(`[data-pip="${el.dataset.pip}"]`, app).forEach((b, j) => b.classList.toggle('marcada', j < r.atual));
+    atualizarDerivados();
+    agendarSalvamento();
+    return;
+  }
+
   // +/- em recursos
   if (el.dataset.ajuste) {
     const r = ficha.recursos[el.dataset.ajuste];
     r.atual = Number(r.atual || 0) + Number(el.dataset.delta);
-    $(`[data-campo="recursos.${el.dataset.ajuste}.atual"]`, app).value = r.atual;
+    sincronizarCampo(`recursos.${el.dataset.ajuste}.atual`);
     atualizarDerivados();
+    agendarSalvamento();
+    return;
+  }
+
+  // Estilo de combate
+  if (el.dataset.estilo) {
+    ficha.estilo = el.dataset.estilo;
+    renderizar();
     agendarSalvamento();
     return;
   }
@@ -574,14 +854,43 @@ app.addEventListener('click', (e) => {
     fechar ? recolhidas.add(id) : recolhidas.delete(id);
     salvarPrefs();
     atualizarBotaoRecolher();
+  } else if (acao === 'dano' || acao === 'cura') {
+    const qtd = Number($('#vida-qtd', app).value);
+    if (!(qtd > 0)) { $('#vida-qtd', app).focus(); return; }
+    const pv = ficha.recursos.pv;
+    if (acao === 'dano') {
+      const r = aplicarDano({ atual: pv.atual, temp: ficha.recursos.pvTemp?.atual || 0 }, qtd);
+      pv.atual = r.atual;
+      if (ficha.recursos.pvTemp) ficha.recursos.pvTemp.atual = r.temp;
+    } else {
+      pv.atual = aplicarCura(pv, qtd);
+    }
+    $('#vida-qtd', app).value = '';
+    sincronizarCampo('recursos.pv.atual');
+    sincronizarCampo('recursos.pvTemp.atual');
+    const barra = $('.vida-barra', app);
+    barra.classList.remove('anim-dano', 'anim-cura');
+    void barra.offsetWidth; // reinicia a animação
+    barra.classList.add(acao === 'dano' ? 'anim-dano' : 'anim-cura');
+    atualizarDerivados();
+    agendarSalvamento();
+  } else if (acao === 'tipo-ataque') {
+    const a = ficha.tabelas.ataques[Number(el.dataset.linha)];
+    a.tipo = a.tipo === 'magico' ? 'fisico' : 'magico';
+    renderizar();
+    agendarSalvamento();
+  } else if (acao === 'add-ataque') {
+    ficha.tabelas.ataques.push({ tipo: el.dataset.tipo });
+    renderizar();
+    agendarSalvamento();
+    $(`[data-campo="tabelas.ataques.${ficha.tabelas.ataques.length - 1}.nome"]`, app)?.focus();
   } else if (acao === 'add-linha') {
     const tabela = el.dataset.tabela;
     ficha.tabelas[tabela].push({});
     renderizar();
     agendarSalvamento();
-    const ultima = $$(`[data-campo^="tabelas.${tabela}."]`, app);
     const n = ficha.tabelas[tabela].length - 1;
-    ultima.find((x) => x.dataset.campo.startsWith(`tabelas.${tabela}.${n}.`))?.focus();
+    $$(`[data-campo^="tabelas.${tabela}.${n}."]`, app)[0]?.focus();
   } else if (acao === 'del-linha') {
     ficha.tabelas[el.dataset.tabela].splice(Number(el.dataset.linha), 1);
     renderizar();
@@ -591,7 +900,23 @@ app.addEventListener('click', (e) => {
     for (const a of tpl.atributos) ficha.atributos[a.id] = gerarAtributo4d6();
     renderizar();
     agendarSalvamento();
+  } else if (acao === 'abrir-grimorio') {
+    grimorio?.abrir();
+  } else if (el.dataset.abaTexto) {
+    for (const aba of $$('[role="tab"]', el.parentElement)) {
+      const sel = aba === el;
+      aba.setAttribute('aria-selected', String(sel));
+      aba.tabIndex = sel ? 0 : -1;
+      $(`#painel-${aba.dataset.abaTexto}`, app).hidden = !sel;
+    }
+    prefs.aba[tpl.id] = el.dataset.abaTexto;
+    salvarPrefs();
   }
+});
+
+// Enter no campo de quantidade = Dano (o uso mais comum no combate)
+app.addEventListener('keydown', (e) => {
+  if (e.target.id === 'vida-qtd' && e.key === 'Enter') { e.preventDefault(); $('[data-acao="dano"]', app).click(); }
 });
 
 // ---------------------------------------------------------------------
@@ -644,8 +969,7 @@ $('#acao-excluir').addEventListener('click', () => {
 });
 $('#rolador-livre').addEventListener('submit', (e) => {
   e.preventDefault();
-  const campoLivre = $('#expressao-livre');
-  const v = campoLivre.value.trim();
+  const v = $('#expressao-livre').value.trim();
   if (v) mostrarRolagem(registrar(v), v);
 });
 

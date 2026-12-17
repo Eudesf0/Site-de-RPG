@@ -64,6 +64,7 @@ export const TEMPLATES = [
       { id: 'sobrevivencia', nome: 'Sobrevivência', attr: 'sab' },
     ],
     percepcaoId: 'percepcao',
+    grimorio: true,   // ativa o Grimório (cards de magia) nesta temática
     identidade: [
       { id: 'classe', label: 'Classe', exemplo: 'Guerreiro…' },
       { id: 'raca', label: 'Raça', exemplo: 'Humano…' },
@@ -77,11 +78,11 @@ export const TEMPLATES = [
     ],
     tabelas: [
       {
-        id: 'ataques', titulo: 'Ataques & Magias', item: 'ataque', vazio: 'Nenhum ataque anotado ainda.',
+        id: 'ataques', titulo: 'Ataques', item: 'ataque', vazio: 'Nenhum ataque anotado ainda.', especial: 'ataques',
         colunas: [
-          { id: 'nome', label: 'Nome' },
-          { id: 'bonus', label: 'Bônus', largura: '5rem' },
-          { id: 'dano', label: 'Dano / Tipo' },
+          { id: 'nome', label: 'Nome', exemplo: 'Espada longa' },
+          { id: 'bonus', label: 'Acerto', largura: '5rem' },
+          { id: 'dano', label: 'Dano / Tipo', exemplo: '1d8+3 cortante' },
         ],
       },
       {
@@ -94,7 +95,7 @@ export const TEMPLATES = [
       },
     ],
     textos: [
-      { id: 'magias', label: 'Magias' },
+      { id: 'magias', label: 'Anotações do grimório', grimorio: true },
       { id: 'tracos', label: 'Características & Talentos' },
       { id: 'personalidade', label: 'Personalidade' },
       { id: 'historia', label: 'História' },
@@ -149,7 +150,8 @@ export const TEMPLATES = [
     ],
     recursos: [
       { id: 'pv', label: 'Pontos de Vida', max: 10, cor: 'vida' },
-      { id: 'estresse', label: 'Estresse', max: 6, inicial: 0, cor: 'alerta' },
+      { id: 'sanidade', label: 'Sanidade', max: 10, cor: 'mente' },
+      { id: 'estresse', label: 'Estresse', max: 6, inicial: 0, cor: 'alerta', pips: true },
       { id: 'grana', label: 'Grana (US$)', max: 0, cor: 'neutro', semMax: true },
     ],
     tabelas: [

@@ -572,3 +572,242 @@ body[data-tema="toca"] {
   .heroi-kicker { letter-spacing: .18em; font-size: .66rem; }
   .topo[data-tema="toca"] nav a { font-size: .85rem; }
 }
+
+/* =====================================================================
+   FICHA v3 — recolher vira "versão mini", vida, ataques, abas, grimório
+   ===================================================================== */
+
+/* Versão mini: aparece só quando a seção está recolhida */
+.secao-mini { display: none; padding: 0 1rem .9rem; }
+.recolhida .secao-mini { display: block; }
+.secao-topo .contador {
+  min-width: 1.6rem; height: 1.6rem; padding: 0 .45rem; border-radius: 99px; display: inline-grid; place-items: center;
+  background: var(--fundo-2); border: 1px solid var(--borda); color: var(--texto-suave); font-size: .78rem; font-weight: 700;
+}
+.mini-grade { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .4rem; }
+.mini-caixa {
+  display: flex; flex-direction: column; align-items: center; gap: .05rem; padding: .35rem .2rem;
+  border: 1.5px solid var(--borda); border-radius: var(--raio); background: var(--fundo); min-width: 0;
+}
+.mini-caixa strong { font: 700 1.25rem var(--fonte-titulo); line-height: 1.1; }
+.mini-caixa small { font-size: .72rem; color: var(--texto-suave); }
+.mini-rotulo { font: 700 .68rem var(--fonte-titulo); letter-spacing: .08em; color: var(--primaria); }
+.mini-caixa.proficiente { border-color: var(--primaria); background: color-mix(in srgb, var(--primaria) 9%, var(--fundo)); }
+.mini-caixa.proficiente .mini-rotulo::after { content: ' ●'; }
+.mini-linha { margin: .55rem 0 0; font-size: .85rem; color: var(--texto-suave); display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; }
+.mini-linha b { color: var(--texto); }
+.mini-vazio { font-size: .85rem; color: var(--texto-suave); font-style: italic; }
+.chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.chips:empty { display: none; }
+.chip { display: inline-flex; align-items: center; padding: .2rem .6rem; border-radius: 99px; font-size: .82rem; border: 1px solid var(--borda); background: var(--fundo); white-space: nowrap; }
+.chip-forte { background: var(--primaria); color: var(--primaria-texto); border-color: var(--primaria); font-weight: 700; }
+.chip-suave { color: var(--texto-suave); }
+.chip-destaque { border-color: var(--destaque); color: var(--destaque); font-weight: 600; }
+.chip-magico { border-color: #7b68c8; color: #6a55c2; }
+[data-tema="cyberpunk"] .chip-magico { color: #b9a8ff; }
+
+/* 5) Cabeçalho: nome sempre visível + "Detalhes" */
+.cabecalho-ficha.secao { padding: .8rem 1.2rem 1rem; }
+.cabecalho-linha { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.detalhes-alternar { font-size: .85rem !important; color: var(--texto-suave) !important; text-transform: none !important; letter-spacing: 0 !important; font-family: var(--fonte-texto) !important; }
+.cabecalho-ficha .secao-mini { padding: .6rem 0 0; }
+.cabecalho-ficha .secao-corpo { border-top: 0; padding: .9rem 0 0; }
+.cabecalho-ficha input.campo-nome { margin-top: .35rem; }
+
+/* 2) Resistências em caixas, como os atributos */
+.grade-saves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.save-caixa { display: flex; flex-direction: column; gap: .35rem; padding: .45rem; border: 1.5px solid var(--borda); border-radius: var(--raio); background: var(--fundo); }
+.save-topo { display: flex; align-items: center; justify-content: space-between; }
+.prof-pequeno { width: 1.8rem; height: 1.8rem; font-size: .9rem; }
+.rolar-save { width: 100%; }
+.grade-saves + .legenda-prof { margin: .6rem 0 0; }
+
+/* 4) Combate: escudo da CA */
+.combate-topo { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; }
+.escudo-ca { position: relative; width: 5.4rem; height: 6.1rem; display: grid; place-items: center; color: var(--primaria); }
+.escudo-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.escudo-rotulo { position: absolute; top: .9rem; font: 700 .7rem var(--fonte-titulo); letter-spacing: .1em; }
+.escudo-ca input.escudo-input {
+  position: relative; width: 3.2rem; margin-top: .6rem; text-align: center; font: 700 1.6rem var(--fonte-titulo);
+  background: transparent; border: 0; border-bottom: 1.5px dashed transparent; color: var(--texto); padding: 0; min-height: 0;
+}
+.escudo-ca input.escudo-input:focus { border-bottom-color: var(--primaria); outline: none; }
+.escudo-info { position: absolute; right: -.4rem; top: -.2rem; }
+
+/* Barra de vida: grossa, com número dentro e cor pela situação */
+.vida { margin-top: 1rem; padding-top: .9rem; border-top: 1px dashed var(--borda); }
+.vida-barra {
+  --cor-vida: #3f9a52;
+  position: relative; display: flex; height: 2.1rem; margin: .45rem 0 .6rem; overflow: hidden;
+  border-radius: 99px; background: var(--fundo-2); border: 1.5px solid var(--borda);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .15);
+}
+.vida-barra[data-faixa="ferida"] { --cor-vida: #d6a419; }
+.vida-barra[data-faixa="critica"] { --cor-vida: #c9372c; }
+.vida-barra[data-faixa="caido"] { --cor-vida: #555; }
+.vida-preench {
+  height: 100%; background: linear-gradient(180deg, color-mix(in srgb, var(--cor-vida) 70%, #fff) 0%, var(--cor-vida) 55%, color-mix(in srgb, var(--cor-vida) 80%, #000) 100%);
+  transition: width .45s cubic-bezier(.2, .8, .2, 1), background .3s;
+}
+.vida-temp { height: 100%; background: repeating-linear-gradient(135deg, #5aa0d8 0 6px, #7fb6e3 6px 12px); transition: width .45s; }
+.vida-texto {
+  position: absolute; inset: 0; display: grid; place-items: center; font: 700 1rem var(--fonte-titulo);
+  color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .7), 0 0 6px rgba(0, 0, 0, .4); letter-spacing: .03em; pointer-events: none;
+}
+.vida-barra[data-faixa="critica"] .vida-preench { animation: pulsar .9s ease-in-out infinite alternate; }
+.vida-barra.anim-dano { animation: tremer .35s; }
+.vida-barra.anim-cura { animation: brilhar .6s; }
+@keyframes tremer { 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+@keyframes brilhar { 50% { box-shadow: 0 0 0 4px rgba(63, 154, 82, .35); } }
+.vida-acoes { display: grid; grid-template-columns: 6rem 1fr 1fr; gap: .45rem; }
+.vida-acoes input { text-align: center; font-weight: 700; }
+.vida-dano { background: #b3261e; border-color: #b3261e; color: #fff; }
+.vida-cura { color: #2e7d32; border-color: #2e7d32; }
+.vida-ajuste { display: flex; flex-wrap: wrap; gap: .5rem .9rem; margin-top: .6rem; font-size: .78rem; color: var(--texto-suave); }
+.vida-ajuste label { display: flex; align-items: center; gap: .35rem; }
+.vida-ajuste input { width: 4.2rem; min-height: 2rem; padding: .2rem .35rem; text-align: center; }
+.recurso-num { margin-left: auto; font-size: .85rem; color: var(--texto-suave); font-weight: 500; }
+.recurso-mente .barra-preenchida { background: #7b68c8; }
+.pips-recurso { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .45rem; }
+.pip-caixa { width: 2rem; height: 2rem; border: 2px solid var(--alerta); border-radius: 4px; background: transparent; cursor: pointer; padding: 0; }
+.pip-caixa.marcada { background: var(--alerta); box-shadow: inset 0 0 0 3px var(--cartao); }
+.combate-mini { display: flex; align-items: center; gap: .7rem; }
+.combate-mini .vida-barra { flex: 1; margin: 0; height: 1.7rem; }
+.escudo-mini { position: relative; width: 2.4rem; height: 2.7rem; display: grid; place-items: center; color: var(--primaria); flex: none; }
+.escudo-mini b { position: relative; font: 700 .95rem var(--fonte-titulo); color: var(--texto); margin-top: .15rem; }
+.secao-mini .chips { margin-top: .5rem; }
+
+/* Ataques: físico x mágico */
+.estilo-combate { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .8rem; }
+.estilo-rotulo { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); }
+.segmentado { display: inline-flex; border: 1.5px solid var(--primaria); border-radius: var(--raio); overflow: hidden; }
+.segmentado button { background: transparent; color: var(--primaria); border: 0; padding: .4rem .75rem; font: 600 .85rem var(--fonte-texto); cursor: pointer; min-height: 2.3rem; }
+.segmentado button + button { border-left: 1.5px solid var(--primaria); }
+.segmentado button[aria-pressed="true"] { background: var(--primaria); color: var(--primaria-texto); }
+.lista-ataques { display: grid; gap: .5rem; }
+.ataque {
+  display: grid; grid-template-columns: 2.4rem minmax(0, 1.4fr) 4.5rem minmax(0, 1.2fr) auto; gap: .4rem; align-items: center;
+  padding: .45rem .5rem; border-radius: var(--raio); border: 1px solid var(--borda); border-left: 4px solid var(--primaria); background: var(--fundo);
+}
+.ataque-magico { border-left-color: #7b68c8; background: color-mix(in srgb, #7b68c8 7%, var(--fundo)); }
+.tipo-ataque { width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1.5px solid currentColor; background: transparent; color: var(--primaria); font-size: 1.1rem; cursor: pointer; padding: 0; }
+.ataque-magico .tipo-ataque { color: #7b68c8; }
+.ataque-bonus { text-align: center; font-weight: 700; }
+.ataque-acoes { display: flex; gap: .3rem; align-items: center; }
+.ataque-acoes .rolar { min-width: 0; font-size: .8rem; padding: .25rem .5rem; }
+.ataque-magico .rolar { border-color: #7b68c8; color: #6a55c2; }
+.ataque-magico .rolar:hover { background: #7b68c8; color: #fff; }
+[data-tema="cyberpunk"] .ataque-magico .rolar { color: #b9a8ff; }
+.ataque-adicionar { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+.ataque-adicionar .botao-adicionar { flex: 1; }
+.adicionar-magico { color: #6a55c2; border-color: #7b68c8; }
+
+/* Resumo do grimório na ficha */
+.grimorio-resumo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.grimorio-resumo .stat strong { line-height: 1.6; }
+.botao-grimorio { width: 100%; margin-top: .7rem; min-height: 2.8rem; font-size: 1rem; }
+.secao-grimorio { border-color: color-mix(in srgb, #7b68c8 45%, var(--borda)); }
+
+/* 3) Anotações em abas */
+.abas { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 2px solid var(--borda); margin-bottom: .7rem; }
+.aba {
+  position: relative; background: transparent; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px;
+  padding: .5rem .8rem; font: 600 .9rem var(--fonte-texto); color: var(--texto-suave); cursor: pointer; min-height: 2.4rem;
+}
+.aba[aria-selected="true"] { color: var(--primaria); border-bottom-color: var(--primaria); }
+.aba.tem-texto::after { content: ''; position: absolute; top: .45rem; right: .25rem; width: .4rem; height: .4rem; border-radius: 50%; background: var(--destaque); }
+.painel-ajuda { margin: 0 0 .5rem; font-size: .82rem; color: var(--texto-suave); }
+.painel-aba textarea { min-height: 10rem; }
+.compacto .painel-ajuda { display: none; }
+
+/* Gaveta lateral do Grimório */
+.gaveta {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 40; width: min(640px, 100vw);
+  background: var(--cartao); color: var(--texto); border-left: 2px solid #7b68c8; box-shadow: -20px 0 50px rgba(0, 0, 0, .3);
+  display: flex; flex-direction: column; transform: translateX(100%); transition: transform .25s ease-out;
+}
+.gaveta.aberta { transform: none; }
+.gaveta[hidden] { display: none; }
+.gaveta-topo { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .8rem 1.1rem; border-bottom: 1px solid var(--borda); background: var(--fundo-2); }
+.gaveta-topo h2 { margin: 0; font-size: 1.2rem; }
+.gaveta-corpo { overflow-y: auto; padding: 1rem 1.1rem 2rem; flex: 1; }
+.gr-conj { display: grid; grid-template-columns: minmax(0, 1.6fr) 1fr 1fr; gap: .6rem; align-items: end; }
+.gr-campo { display: flex; flex-direction: column; gap: .2rem; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); }
+.gr-campo input, .gr-campo select, .gr-campo textarea { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: .95rem; color: var(--texto); }
+.gr-stat { display: flex; flex-direction: column; align-items: center; gap: .15rem; border: 1px solid var(--borda); border-radius: var(--raio); padding: .4rem; background: var(--fundo); }
+.gr-stat span { font-size: .68rem; text-transform: uppercase; color: var(--texto-suave); letter-spacing: .04em; }
+.gr-stat strong { font: 700 1.6rem var(--fonte-titulo); color: #7b68c8; line-height: 1.1; }
+.gr-stat small { font-size: .65rem; color: var(--texto-suave); text-align: center; }
+.gr-sub { font-size: 1rem; margin: 1.2rem 0 .5rem; color: var(--texto); }
+.gr-sub small { font: 400 .8rem var(--fonte-texto); color: var(--texto-suave); }
+.gr-espacos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: .35rem .6rem; align-items: center; }
+.gr-espaco { display: flex; align-items: center; gap: .35rem; }
+.gr-espaco.vazio { opacity: .55; }
+.gr-espaco-nivel { font: 700 .85rem var(--fonte-titulo); width: 1.6rem; }
+.gr-espaco input { width: 3rem; min-height: 2rem; padding: .15rem; text-align: center; }
+.gr-pips { display: flex; flex-wrap: wrap; gap: .2rem; }
+.pip { width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 2px solid #7b68c8; background: #7b68c8; cursor: pointer; padding: 0; }
+.pip.gasto { background: transparent; }
+.gr-espacos .botao-sec { grid-column: 1 / -1; justify-self: start; margin-top: .3rem; }
+.gr-barra { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .5rem; }
+.gr-barra .gr-sub { margin: .6rem auto .4rem 0; }
+.gr-busca { width: auto; flex: 1 1 10rem; }
+.gr-filtros { display: flex; flex-wrap: wrap; gap: .3rem; margin: .5rem 0 .8rem; }
+.gr-filtro { border: 1px solid var(--borda); background: transparent; color: var(--texto); border-radius: 99px; padding: .25rem .7rem; font-size: .82rem; cursor: pointer; min-height: 2rem; }
+.gr-filtro[aria-pressed="true"] { background: #7b68c8; border-color: #7b68c8; color: #fff; }
+.gr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: .8rem; }
+.gr-card {
+  --escola: #7b68c8;
+  display: flex; flex-direction: column; gap: .45rem; padding: .8rem .9rem; border-radius: var(--raio);
+  background: var(--fundo); border: 1px solid var(--borda); border-top: 5px solid var(--escola); box-shadow: var(--sombra);
+}
+.gr-card[data-escola="Abjuração"] { --escola: #3c7dc4; }
+.gr-card[data-escola="Adivinhação"] { --escola: #8a8f99; }
+.gr-card[data-escola="Conjuração"] { --escola: #c9862b; }
+.gr-card[data-escola="Encantamento"] { --escola: #c2477f; }
+.gr-card[data-escola="Evocação"] { --escola: #d2452c; }
+.gr-card[data-escola="Ilusão"] { --escola: #8b5cc7; }
+.gr-card[data-escola="Necromancia"] { --escola: #4d7a52; }
+.gr-card[data-escola="Transmutação"] { --escola: #2b9a92; }
+.gr-card-topo { display: flex; align-items: center; gap: .4rem; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
+.gr-nivel { font-weight: 700; color: var(--escola); }
+.gr-escola { color: var(--texto-suave); }
+.gr-tag { margin-left: auto; width: 1.3rem; height: 1.3rem; border-radius: 50%; display: grid; place-items: center; background: var(--escola); color: #fff; font-weight: 700; }
+.gr-tag + .gr-tag { margin-left: 0; }
+.gr-nome { margin: 0; font: 700 1.2rem var(--fonte-titulo); }
+.gr-meta { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem .6rem; margin: 0; font-size: .82rem; }
+.gr-meta dt { font-size: .65rem; text-transform: uppercase; color: var(--texto-suave); letter-spacing: .04em; }
+.gr-meta dd { margin: 0; }
+.gr-efeito { font-size: .85rem; }
+.gr-desc { margin: 0; font-size: .85rem; line-height: 1.45; color: var(--texto); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.gr-desc:hover { -webkit-line-clamp: unset; }
+.gr-acoes { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin-top: auto; padding-top: .3rem; }
+.gr-acoes .rolar { min-width: 0; font-size: .82rem; padding: .25rem .6rem; border-color: var(--escola); color: var(--escola); }
+.gr-acoes .rolar:hover { background: var(--escola); color: #fff; }
+.gr-acoes-fim { margin-left: auto; display: flex; gap: .3rem; }
+.gr-form { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.gr-form .gr-campo:first-child, .gr-largo { grid-column: 1 / -1; }
+.gr-check { display: flex; align-items: center; gap: .4rem; font-size: .85rem; }
+.gr-check input { width: 1.1rem; min-height: 0; }
+.gr-notas { min-height: 5rem; }
+
+@media (max-width: 820px) {
+  .ataque { grid-template-columns: 2.4rem minmax(0, 1fr) 4.2rem; }
+  .ataque-dano { grid-column: 2 / -1; }
+  .ataque-acoes { grid-column: 1 / -1; justify-content: flex-end; }
+  .gr-conj { grid-template-columns: 1fr 1fr; }
+  .gr-conj .gr-campo { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .mini-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .combate-topo { grid-template-columns: 1fr; justify-items: center; }
+  .combate-topo .grade-campos { width: 100%; }
+  .vida-acoes { grid-template-columns: 5rem 1fr 1fr; }
+  .gr-form, .gr-meta { grid-template-columns: 1fr; }
+}
+@media print {
+  .secao-mini, .gaveta, .vida-acoes, .ataque-adicionar, .estilo-combate, .abas, .painel-ajuda, .pips-recurso button:not(.marcada) { display: none !important; }
+  .painel-aba[hidden] { display: block !important; }
+}
+.secao-topo .contador[hidden] { display: none; }
+.grimorio-resumo .stat strong { font-size: 1.25rem; white-space: nowrap; }

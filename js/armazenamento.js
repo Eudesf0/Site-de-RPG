@@ -45,6 +45,8 @@ export function criarFicha(templateId) {
     extras: campo(t.extras),
     tabelas: Object.fromEntries(t.tabelas.map((tb) => [tb.id, []])),
     textos: Object.fromEntries(t.textos.map((tx) => [tx.id, ''])),
+    estilo: 'marcial',      // preferência de combate: marcial | magico | hibrido
+    grimorio: { atributo: 'int', espacos: {}, magias: [] },
     criadaEm: agora(),
     atualizadaEm: agora(),
   };
@@ -60,6 +62,8 @@ export function normalizar(ficha) {
   for (const k of ['atributos', 'identidade', 'combate', 'recursos', 'extras', 'tabelas', 'textos']) {
     mesclado[k] = { ...base[k], ...(ficha[k] || {}) };
   }
+  mesclado.grimorio = { ...base.grimorio, ...(ficha.grimorio || {}) };
+  if (!Array.isArray(mesclado.grimorio.magias)) mesclado.grimorio.magias = [];
   for (const k of ['salvaguardas', 'proficiencias', 'especialidades']) {
     mesclado[k] = Array.isArray(ficha[k]) ? ficha[k] : [];
   }

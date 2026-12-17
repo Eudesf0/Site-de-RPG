@@ -63,3 +63,24 @@ test('regras de netrunner e vício', () => {
   assert.equal(R.integridadeNeuralMax(16, 3), 15);
   assert.equal(R.slotsDePrograma(4), 6);
 });
+
+test('dano usa PV temporários primeiro e não passa de 0', () => {
+  assert.deepEqual(R.aplicarDano({ atual: 10, temp: 5 }, 3), { atual: 10, temp: 2 });
+  assert.deepEqual(R.aplicarDano({ atual: 10, temp: 5 }, 8), { atual: 7, temp: 0 });
+  assert.deepEqual(R.aplicarDano({ atual: 4, temp: 0 }, 20), { atual: 0, temp: 0 });
+  assert.equal(R.aplicarCura({ atual: 3, max: 10 }, 4), 7);
+  assert.equal(R.aplicarCura({ atual: 9, max: 10 }, 4), 10);
+  assert.equal(R.faixaVida(10, 10), 'saudavel');
+  assert.equal(R.faixaVida(5, 10), 'ferida');
+  assert.equal(R.faixaVida(2, 10), 'critica');
+  assert.equal(R.faixaVida(0, 10), 'caido');
+});
+
+test('CD e ataque de magia; extrair dado do texto de dano', () => {
+  assert.equal(R.cdMagia(16, 1), 13);       // 8 + 2 + 3
+  assert.equal(R.ataqueMagico(16, 5), 6);   // 3 + 3
+  assert.equal(R.extrairDado('1d8+3 cortante'), '1d8+3');
+  assert.equal(R.extrairDado('2D6 fogo'), '2d6');
+  assert.equal(R.extrairDado('8d6 - 1'), '8d6-1');
+  assert.equal(R.extrairDado('veneno'), null);
+});
