@@ -1,8 +1,10 @@
-# 🎲 Forja d20
+# 🧀 A Toca do Queijo
 
 **Desenvolvimento: estudo aplicado para a criação de RPG, utilizando aplicações e metodologias através de qualificação e leitura com a IA Claude Pro.**
 
-Plataforma web de RPG de mesa construída passo a passo. A primeira entrega é o **sistema de fichas**, com o esqueleto da 5ª edição (6 atributos, proficiência, perícias) e três temáticas prontas:
+*Mais que um site. Um refúgio para suas aventuras.*
+
+Plataforma web de RPG de mesa construída passo a passo. Identidade visual em [`docs/marca/`](docs/marca/README.md). A primeira entrega é o **sistema de fichas**, com o esqueleto da 5ª edição (6 atributos, proficiência, perícias) e três temáticas prontas:
 
 | Temática | Destaques |
 |---|---|

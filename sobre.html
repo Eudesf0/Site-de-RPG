@@ -3,15 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Estudo Aplicado · Forja d20</title>
-  <meta name="description" content="Forja d20 — fichas de RPG baseadas na 5ª edição, com variantes anos 80 e cyberpunk.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+  <title>Estudo Aplicado · A Toca do Queijo</title>
+  <meta name="description" content="A Toca do Queijo — um refúgio para suas aventuras de RPG: fichas 5e com temáticas fantasia, anos 80 e cyberpunk.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icone-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icone-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1A1A1A">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Toca do Queijo">
+  <meta property="og:title" content="A Toca do Queijo — RPG de mesa">
+  <meta property="og:description" content="Mais que um site. Um refúgio para suas aventuras.">
+  <meta property="og:image" content="https://eudesf0.github.io/Site-de-RPG/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="css/fontes.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-tema="fantasia">
+<body data-tema="toca">
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-  <header class="topo">
-    <a class="marca" href="index.html">🎲 Forja <span>d20</span></a>
+  <header class="topo" data-tema="toca">
+    <a class="marca" href="index.html" aria-label="A Toca do Queijo — página inicial">
+      <img class="marca-simbolo" src="assets/simbolo.svg" alt="" width="52" height="48">
+      <span class="marca-texto"><span class="marca-pre">A Toca do</span><span class="marca-nome">Queijo</span></span>
+    </a>
     <nav aria-label="Principal">
       <a href="fichas.html">Fichas</a>
       <a href="dados.html">Dados</a>
@@ -77,8 +91,8 @@ npm run dev       # abre um servidor local em http://localhost:8080</code></pre>
       (<code>import</code>), e o navegador bloqueia módulos abertos direto do disco (<code>file://</code>) por segurança.</p>
     </section>
   </main>
-  <footer class="rodape">
-    <p>Forja d20 — estudo aplicado de desenvolvimento web para RPG de mesa.
+  <footer class="rodape" data-tema="toca">
+    <p><strong>A Toca do Queijo</strong> — estudo aplicado de desenvolvimento web para RPG de mesa.
     Regras base compatíveis com a 5ª edição via <abbr title="System Reference Document 5.1">SRD 5.1</abbr> (CC-BY-4.0).
     Projeto de fã, sem afiliação com a Wizards of the Coast.</p>
   </footer>

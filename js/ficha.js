@@ -155,7 +155,7 @@ function atualizarDerivados() {
   }
   const resumos = calcularResumos(d);
   for (const el of $$('[data-resumo]', app)) el.textContent = resumos[el.dataset.resumo] ?? '';
-  document.title = `${ficha.nome || 'Ficha sem nome'} · Forja d20`;
+  document.title = `${ficha.nome || 'Ficha sem nome'} · A Toca do Queijo`;
 }
 
 // ---------------------------------------------------------------------

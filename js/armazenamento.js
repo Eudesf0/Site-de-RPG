@@ -115,7 +115,7 @@ export function exportarFicha(ficha) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   const nome = (ficha.nome || 'ficha').normalize('NFD').replace(/[^\w-]+/g, '-').toLowerCase();
-  a.download = `${nome}.forja.json`;
+  a.download = `${nome}.toca.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -124,7 +124,7 @@ export function exportarFicha(ficha) {
 export async function importarFicha(arquivo) {
   const dados = JSON.parse(await arquivo.text());
   if (!dados || typeof dados !== 'object' || !dados.templateId || !dados.atributos) {
-    throw new Error('Arquivo não parece uma ficha da Forja d20.');
+    throw new Error('Arquivo não parece uma ficha da Toca do Queijo.');
   }
   const ficha = normalizar({ ...dados, id: novoId(), criadaEm: agora() });
   return salvarFicha(ficha);

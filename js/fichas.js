@@ -11,7 +11,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 function renderTemplates() {
   $('#templates').innerHTML = TEMPLATES.map((t) => `
-    <article class="cartao cartao-template" data-tema="${t.tema}">
+    <article class="cartao cartao-template arco" data-tema="${t.tema}">
       <div class="selo">${esc(t.selo)}</div>
       <h3>${esc(t.nome)}</h3>
       <p>${esc(t.descricao)}</p>

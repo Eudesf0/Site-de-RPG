@@ -70,6 +70,32 @@
   --brilho: 0 0 8px currentColor;
 }
 
+
+/* Tema da marca "A Toca do Queijo" — paleta: queijo #FFC928, aventura #E08B1F,
+   toca #1A1A1A, creme #F6E9D7. Inspiração: arcos mouriscos e padrões
+   geométricos árabes (estrela de oito pontas), deserto à noite. */
+[data-tema="toca"] {
+  --fundo: #141210;
+  --fundo-2: #1f1a14;
+  --cartao: #1d1813;
+  --texto: #F6E9D7;
+  --texto-suave: #bba98f;
+  --borda: #3a2f22;
+  --primaria: #FFC928;
+  --primaria-texto: #1A1A1A;
+  --destaque: #E08B1F;
+  --vida: #d9534f;
+  --escudo: #5aa0d8;
+  --alerta: #E08B1F;
+  --neutro: #8fc46a;
+  --fonte-titulo: 'Playfair Display', Georgia, serif;
+  --fonte-texto: 'Montserrat', system-ui, sans-serif;
+  --raio: 12px;
+  --sombra: 0 1px 0 rgba(255, 201, 40, .06), 0 10px 30px rgba(0, 0, 0, .35);
+  --brilho: 0 0 18px rgba(255, 201, 40, .35);
+  --padrao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23FFC928' stroke-opacity='.05' stroke-width='1.2'%3E%3Crect x='22' y='22' width='28' height='28'/%3E%3Crect x='22' y='22' width='28' height='28' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='6'/%3E%3Cpath d='M0 36h16M56 36h16M36 0v16M36 56v16'/%3E%3C/g%3E%3C/svg%3E");
+}
+
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -482,3 +508,67 @@ code { font-family: Consolas, 'Courier New', monospace; font-size: .92em; }
 .passos { counter-reset: passo; list-style: none; padding: 0; }
 .passos li { counter-increment: passo; position: relative; padding-left: 2.6rem; margin-bottom: .9rem; }
 .passos li::before { content: counter(passo); position: absolute; left: 0; top: 0; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--primaria); color: var(--primaria-texto); display: grid; place-items: center; font-weight: 700; }
+
+/* ---------- Marca / tema Toca ---------- */
+body[data-tema="toca"] {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 201, 40, .10), transparent 70%),
+    var(--padrao),
+    var(--fundo);
+}
+[data-tema="toca"] h1, [data-tema="toca"] h2, [data-tema="toca"] h3 { letter-spacing: .01em; }
+[data-tema="toca"] h2 { color: var(--primaria); }
+[data-tema="toca"] a { color: var(--primaria); }
+.topo[data-tema="toca"] {
+  background: rgba(20, 18, 16, .92); color: var(--texto); font-family: var(--fonte-texto);
+  border-bottom: 1px solid var(--borda); backdrop-filter: blur(6px);
+}
+.topo[data-tema="toca"] nav a { color: var(--texto); font-size: .92rem; font-weight: 500; }
+.topo[data-tema="toca"] nav a:hover, .topo[data-tema="toca"] nav a[aria-current="page"] { color: var(--primaria); border-color: var(--primaria); }
+.marca { display: inline-flex; align-items: center; gap: .6rem; text-decoration: none; }
+.marca-simbolo { width: 52px; height: auto; display: block; }
+.marca-texto { display: flex; flex-direction: column; line-height: 1; }
+.marca-pre { font: 600 .62rem var(--fonte-texto); letter-spacing: .32em; text-transform: uppercase; color: var(--primaria); }
+.marca-nome { font: 800 1.55rem var(--fonte-titulo); color: var(--texto); letter-spacing: .02em; text-transform: uppercase; margin-top: .1rem; }
+.rodape[data-tema="toca"] { background: #100e0c; color: var(--texto-suave); border-top: 1px solid var(--borda); font-family: var(--fonte-texto); }
+.rodape[data-tema="toca"] strong { color: var(--primaria); }
+
+/* Herói da página inicial */
+.heroi-marca { display: grid; justify-items: center; text-align: center; padding: 2.5rem 0 1.5rem; max-width: none; }
+.heroi-kicker { font: 600 .72rem var(--fonte-texto); letter-spacing: .35em; text-transform: uppercase; color: var(--destaque); margin: 0 0 1rem; }
+.heroi-simbolo { width: clamp(160px, 30vw, 260px); height: auto; filter: drop-shadow(0 10px 40px rgba(255, 201, 40, .18)); }
+.heroi-pre { display: flex; align-items: center; gap: 1rem; margin-top: .6rem; font: 600 clamp(.85rem, 2.4vw, 1.2rem) var(--fonte-texto); letter-spacing: .4em; text-transform: uppercase; color: var(--texto); }
+.heroi-pre::before, .heroi-pre::after { content: ''; width: clamp(2rem, 8vw, 5rem); height: 2px; background: linear-gradient(90deg, transparent, var(--primaria)); }
+.heroi-pre::after { transform: scaleX(-1); }
+.heroi-nome { font: 800 clamp(3.2rem, 11vw, 6.5rem) var(--fonte-titulo); line-height: .95; margin: .1rem 0 .6rem; text-transform: uppercase; color: var(--texto); letter-spacing: .01em; }
+.heroi-lema { font-size: clamp(1rem, 2.2vw, 1.2rem); color: var(--texto-suave); max-width: 36rem; margin: 0 auto 1.5rem; }
+.heroi-lema em { color: var(--primaria); font-style: normal; }
+.heroi-marca .acoes { justify-content: center; }
+
+/* Cartões em arco mourisco */
+.arco {
+  border-top-left-radius: 50% 7rem; border-top-right-radius: 50% 7rem;
+  padding-top: 2.2rem; text-align: center; align-items: center;
+  border: 1px solid var(--borda); position: relative; overflow: hidden;
+}
+.arco::before {
+  content: ''; position: absolute; inset: 6px 6px auto; height: 7rem;
+  border: 1px dashed color-mix(in srgb, var(--primaria) 35%, transparent);
+  border-bottom: 0; border-top-left-radius: 50% 6.6rem; border-top-right-radius: 50% 6.6rem; pointer-events: none;
+}
+.arco .selo { align-self: center; }
+.divisor-estrela { display: flex; align-items: center; gap: .8rem; color: var(--primaria); margin: 2rem 0 1.2rem; }
+.divisor-estrela::before, .divisor-estrela::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--borda), transparent); }
+@media (max-width: 600px) {
+  .marca-simbolo { width: 42px; }
+  .marca-nome { font-size: 1.25rem; }
+  .topo nav { gap: .2rem .9rem; }
+}
+[data-tema="toca"] a.botao { color: var(--primaria-texto); }
+[data-tema="toca"] a.botao-sec { color: var(--primaria); }
+[data-tema="toca"] a.link-cartao { color: var(--texto); }
+[data-tema="toca"] a.link-cartao h3 { color: var(--primaria); }
+@media (max-width: 600px) {
+  .heroi-kicker { letter-spacing: .18em; font-size: .66rem; }
+  .topo[data-tema="toca"] nav a { font-size: .85rem; }
+}
