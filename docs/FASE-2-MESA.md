@@ -119,3 +119,67 @@ O site continua no GitHub Pages; só os **dados** vão para o Supabase.
 - `conta.html`: entrar, apelido, sincronizar e sair. O ☁ no menu mostra o estado.
 - Limitação conhecida: a mesma ficha editada ao mesmo tempo em dois aparelhos
   fica com a alteração mais recente ("last write wins").
+
+## 10. Visão ampliada (conversa de 19/12) — Sala da Campanha
+
+Ideias registradas, com a tecnologia de cada uma e a ordem sugerida.
+
+### Sala da Campanha (estilo Discord, dentro do site)
+| Canal | Quem vê | Como |
+|---|---|---|
+| **Geral** (texto) | Todos da campanha | Supabase Realtime (mensagens em tempo real) |
+| **Sala de voz** | Todos | WebRTC (ver abaixo) |
+| **Privado com o mestre** (sussurro) | Jogador + mestre | Canal criado sob pedido do jogador |
+| **Mesa do jogador** | Jogador + mestre | Cada jogador envia/vincula fichas; o mestre vê tudo detalhado |
+| **Mesa do mestre** | Só o mestre | Notas, cenários preparados, momentos, controle de batalha |
+
+Identidade na lista de membros: **nome do personagem em destaque** e, embaixo,
+o **apelido da conta** (ex.: “Elara” / *DM MASTERS*). O mestre vê ficha, PV e
+condições de cada um ao lado do nome.
+
+### Voz
+- WebRTC é o padrão dos navegadores para áudio em tempo real.
+- **P2P (malha)**: grátis, usando o Supabase Realtime para “apresentar” os
+  navegadores; funciona bem até ~5–6 pessoas. Algumas redes (4G, empresas)
+  exigem um servidor TURN, que costuma ser pago.
+- **Serviço gerenciado** (LiveKit Cloud, Daily): mais estável e escala melhor,
+  tem plano gratuito limitado; precisa de uma função no servidor (Supabase
+  Edge Function) para gerar o “ingresso” de cada pessoa.
+- Recomendação: começar pelo texto; voz depois, testando P2P com o grupo real.
+
+### Tabletop “2D com cara de 3D” (2.5D)
+- É possível. Camadas: **2D de cima** com grade (base, rápido no celular) →
+  **luz e sombra dinâmicas**, paredes que bloqueiam visão e **névoa por linha de
+  visão** → tokens com altura/sombra, **dados 3D com física** → opcional:
+  modo isométrico ou cena 3D.
+- Ferramentas: **PixiJS** (2D acelerado por GPU, ótimo para mapa, luz e névoa),
+  **Konva** (2D mais simples), **Three.js / Babylon.js** (3D), **cannon-es /
+  Rapier** (física dos dados 3D).
+- Recomendação: mapa 2D com PixiJS + névoa + luz; dados 3D com Three.js como
+  “efeito especial”. 3D completo só se o 2.5D não bastar.
+
+### Estúdio do Mestre
+- Itens próprios com **mecânica própria** (não só renomear): dano, CA,
+  propriedades, raridade, imagem — para as 3 temáticas.
+- NPCs/inimigos (blocos de estatística), cenários com itens escondidos e
+  encontros, mapas com névoa preparada.
+
+### Minijogos interativos (originais da Toca do Queijo)
+- **Quadro de pistas** (investigação): arrastar evidências, ligar com linhas,
+  o mestre revela pistas no momento certo.
+- **Mergulho na Rede** (netrunner): grafo de nós com defesas; cada passo é um
+  teste de Hacking; tempo limitado; falhas acionam contra-ataques.
+- **Fechaduras e cofres**, **cifras para decifrar**, **interrogatório** com
+  tensão crescente.
+- O mestre dispara o minijogo dentro de um momento; o resultado vira **evento**.
+
+### Ordem sugerida
+1. **Sala da Campanha** (base de tudo): campanha na nuvem, convite por link,
+   papéis, lista de membros (personagem + apelido), canal Geral e Privado,
+   envio de fichas ao mestre. **Em React** (Vite), pois é a primeira tela muito
+   interativa e em tempo real.
+2. **Mesa do Mestre**: sessões, cenários, momentos, histórico com contexto.
+3. **Estúdio do Mestre**: itens, NPCs, cenários.
+4. **Tabletop 2D** + névoa + iniciativa → luz dinâmica → dados 3D.
+5. **Voz** (P2P primeiro).
+6. **Minijogos** (Quadro de pistas e Mergulho na Rede primeiro).
