@@ -68,3 +68,6 @@ $('#importar').addEventListener('change', async (e) => {
 
 renderTemplates();
 renderLista();
+
+// Nuvem: se a pessoa entrou na conta, sincroniza e redesenha a lista
+import('./sincronia.js').then((m) => m.iniciarSincronia({ aoBaixar: renderLista }));

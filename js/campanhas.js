@@ -257,3 +257,6 @@ window.addEventListener('beforeunload', () => { if (campanha && timer) salvarCam
 
 renderLista();
 renderEditor();
+
+// Nuvem: mostra o estado da conta no menu (campanhas online chegam na migração 002)
+import('./sincronia.js').then((m) => m.iniciarSincronia());

@@ -975,3 +975,16 @@ body[data-tema="toca"] {
 .vida-acoes .vida-cura[aria-pressed="true"] { background: #3f9a52; border-color: #3f9a52; color: #fff; }
 .vida-acoes[data-modo="cura"] .vida-qtd { border-color: #3f9a52; box-shadow: inset 0 0 0 1px #3f9a52; }
 .vida-acoes[data-modo="dano"] .vida-qtd:focus { border-color: var(--vida); }
+
+/* =====================================================================
+   v5 — Conta e nuvem
+   ===================================================================== */
+.link-conta::before { content: '☁'; margin-right: .3rem; opacity: .45; }
+.link-conta[data-nuvem="ok"]::before { opacity: 1; color: #6fcf7f; }
+.link-conta[data-nuvem="sincronizando"]::before { opacity: 1; animation: pulsar-nuvem 1s ease-in-out infinite; }
+.link-conta[data-nuvem="erro"]::before { opacity: 1; color: #e0674f; }
+@keyframes pulsar-nuvem { 50% { opacity: .3; } }
+.form-conta { display: grid; gap: .7rem; align-content: start; max-width: 36rem; }
+.form-conta .botao, .form-conta .botao-sec { justify-self: start; }
+#form-perfil { display: grid; gap: .6rem; }
+@media (prefers-reduced-motion: reduce) { .link-conta[data-nuvem="sincronizando"]::before { animation: none; } }

@@ -17,6 +17,14 @@
 import { obterTemplate } from './templates.js';
 
 const CHAVE = 'forja-d20.fichas.v1';
+const CHAVE_EXCLUIDAS = 'toca.excluidas.v1';   // ids apagados aqui e ainda não na nuvem
+
+/**
+ * Avisa o resto do site que uma ficha mudou. A sincronia com a nuvem
+ * (sincronia.js) escuta este evento — assim este arquivo não precisa
+ * saber nada sobre Supabase (baixo acoplamento).
+ */
+const avisar = (tipo, detalhe) => window.dispatchEvent(new CustomEvent(`toca:${tipo}`, { detail: detalhe }));
 const VERSAO_FORMATO = 1;
 
 const agora = () => new Date().toISOString();
@@ -101,11 +109,34 @@ export function salvarFicha(ficha) {
   if (i >= 0) lista[i] = ficha;
   else lista.push(ficha);
   gravarTodas(lista);
+  avisar('ficha-salva', ficha);
   return ficha;
+}
+
+/** Grava uma ficha que veio da nuvem SEM mudar o carimbo de data. */
+export function gravarDaNuvem(ficha) {
+  const lista = lerTodas();
+  const i = lista.findIndex((x) => x.id === ficha.id);
+  const f = normalizar(ficha);
+  if (i >= 0) lista[i] = f; else lista.push(f);
+  gravarTodas(lista);
 }
 
 export function removerFicha(id) {
   gravarTodas(lerTodas().filter((x) => x.id !== id));
+  // Lembra da exclusão para apagar também na nuvem na próxima sincronia
+  const excl = new Set(fichasExcluidas());
+  excl.add(id);
+  localStorage.setItem(CHAVE_EXCLUIDAS, JSON.stringify([...excl]));
+  avisar('ficha-removida', { id });
+}
+
+export function fichasExcluidas() {
+  try { return JSON.parse(localStorage.getItem(CHAVE_EXCLUIDAS) || '[]'); } catch { return []; }
+}
+export function esquecerExcluidas(ids) {
+  const resto = fichasExcluidas().filter((id) => !ids.includes(id));
+  localStorage.setItem(CHAVE_EXCLUIDAS, JSON.stringify(resto));
 }
 
 export function duplicarFicha(id) {

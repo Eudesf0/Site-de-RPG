@@ -99,8 +99,23 @@ O site continua no GitHub Pages; só os **dados** vão para o Supabase.
 | Etapa | Precisa de servidor? | Entrega |
 |---|---|---|
 | A. Eventos com contexto na ficha (local) | Não | Histórico diz “combate/investigação/social”; estatísticas da ficha |
-| B. Supabase + login + perfis | Sim | Conta, apelido, minhas fichas na nuvem |
+| B. Supabase + login + perfis ✅ código pronto | Sim | Conta, apelido, minhas fichas na nuvem |
 | C. Campanha online + convite + papéis | Sim | Mestre e jogadores na mesma campanha |
 | D. Sessões, cenários e momentos (Mesa do Mestre, em React) | Sim | Mestre abre e fecha momentos; eventos ligados |
 | E. Itens descobertos e estatísticas | Sim | “Quem achou”, maior dano, mortes por sessão |
 | F. Mapa de batalha + iniciativa | Sim | Tokens ligados às fichas, eventos automáticos |
+
+## 9. Etapa B — como ficou
+
+- Projeto Supabase criado pelo dono do projeto (região us-east-1, plano Free).
+- `supabase/migrations/001_perfis_e_fichas.sql`: tabelas `perfis` e `fichas`, RLS
+  (cada pessoa só vê e edita o que é seu) e o gatilho que cria o perfil no cadastro.
+  É rodado à mão no **SQL Editor** do Supabase.
+- `js/nuvem.js`: cliente do Supabase, login por link mágico, perfil e fichas.
+  A URL e a *publishable key* ficam no código; são públicas por design.
+- `js/sincronia.js` + `js/mesclagem.js`: local-first. A ficha continua no
+  navegador; logado, ela sobe para a nuvem 2 s depois da última alteração e,
+  ao abrir o site, as versões mais novas descem. Exclusões também sincronizam.
+- `conta.html`: entrar, apelido, sincronizar e sair. O ☁ no menu mostra o estado.
+- Limitação conhecida: a mesma ficha editada ao mesmo tempo em dois aparelhos
+  fica com a alteração mais recente ("last write wins").

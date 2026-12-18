@@ -1,0 +1,84 @@
+// =====================================================================
+// sincronia.js — Liga as fichas do navegador à nuvem, se a pessoa
+// tiver entrado na conta. Sem conta, não faz nada (e nem carrega a
+// biblioteca do Supabase).
+//
+// Fluxo:
+//   1. ao abrir a página: baixa da nuvem, mescla (mesclagem.js) e envia
+//      o que for mais novo aqui;
+//   2. a cada "toca:ficha-salva" (armazenamento.js): envia aquela ficha
+//      depois de 2 s sem mudanças (debounce, para não mandar a cada tecla);
+//   3. a cada "toca:ficha-removida": apaga também na nuvem.
+// Um indicador ☁ no menu mostra o estado.
+// =====================================================================
+
+import { nuvemAtiva, usuarioAtual, listarFichasNuvem, enviarFichas, apagarFichasNuvem, obterPerfil } from './nuvem.js';
+import { listarFichas, gravarDaNuvem, fichasExcluidas, esquecerExcluidas } from './armazenamento.js';
+import { mesclarFichas, idValidoNaNuvem } from './mesclagem.js';
+
+const linkConta = () => document.querySelector('nav a[href="conta.html"]');
+function indicar(estado, titulo) {
+  const a = linkConta();
+  if (!a) return;
+  a.dataset.nuvem = estado;
+  a.title = titulo;
+}
+
+/** Sincroniza tudo agora. Devolve um resumo ou null se não estiver logado. */
+export async function sincronizarAgora() {
+  const u = await usuarioAtual();
+  if (!u) { indicar('off', 'Sem conta: fichas só neste navegador'); return null; }
+  indicar('sincronizando', 'Sincronizando…');
+  try {
+    const r = mesclarFichas(listarFichas(), await listarFichasNuvem(), fichasExcluidas());
+    await apagarFichasNuvem(r.apagarNaNuvem);
+    esquecerExcluidas(r.apagarNaNuvem);
+    await enviarFichas(r.enviar);
+    for (const f of r.baixar) gravarDaNuvem(f);
+    indicar('ok', `Sincronizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`);
+    return { enviadas: r.enviar.length, baixadas: r.baixar.length, ignoradas: r.ignoradas.length };
+  } catch (e) {
+    indicar('erro', e.message);
+    throw e;
+  }
+}
+
+/**
+ * Liga a sincronia nesta página.
+ * @param {{ aoBaixar?: () => void, forcar?: boolean }} o
+ *   aoBaixar: chamado quando chegaram fichas da nuvem (para redesenhar);
+ *   forcar: carrega a nuvem mesmo sem a marca local (página Conta).
+ */
+export async function iniciarSincronia({ aoBaixar, forcar = false } = {}) {
+  const voltouDoLink = /access_token|code=|error_description/.test(location.hash + location.search);
+  if (!forcar && !nuvemAtiva() && !voltouDoLink) return null;
+
+  try {
+    const r = await sincronizarAgora();
+    if (r?.baixadas && aoBaixar) aoBaixar();
+    const perfil = r ? await obterPerfil().catch(() => null) : null;
+    if (perfil?.apelido && linkConta()) linkConta().textContent = perfil.apelido;
+  } catch { /* o indicador já mostra o erro; o site continua funcionando local */ }
+
+  let timer;
+  const pendentes = new Map();
+  window.addEventListener('toca:ficha-salva', (e) => {
+    if (!nuvemAtiva() || !idValidoNaNuvem(e.detail.id)) return;
+    pendentes.set(e.detail.id, e.detail);
+    indicar('sincronizando', 'Enviando…');
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const lote = [...pendentes.values()];
+      pendentes.clear();
+      try {
+        await enviarFichas(lote);
+        indicar('ok', `Salvo na nuvem às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`);
+      } catch (err) { indicar('erro', err.message); }
+    }, 2000);
+  });
+  window.addEventListener('toca:ficha-removida', async (e) => {
+    if (!nuvemAtiva() || !idValidoNaNuvem(e.detail.id)) return;
+    try { await apagarFichasNuvem([e.detail.id]); esquecerExcluidas([e.detail.id]); } catch { /* tenta de novo na próxima sincronia */ }
+  });
+  return true;
+}

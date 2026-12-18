@@ -1074,3 +1074,6 @@ $('#rolador-livre').addEventListener('submit', (e) => {
 window.addEventListener('beforeunload', () => { if (!excluida) salvarFicha(ficha); });
 
 renderizar();
+
+// Nuvem: envia as alterações desta ficha (só se houver conta logada)
+import('./sincronia.js').then((m) => m.iniciarSincronia());
