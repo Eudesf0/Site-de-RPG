@@ -12,19 +12,6 @@ const falhou = (error) => { if (error) throw traduzirErro(error); };
 const novoId = () => crypto.randomUUID();
 
 // ---------- campanhas ----------
-export async function minhasCampanhas(meuId) {
-  const c = await cliente();
-  const { data, error } = await c.from('campanhas')
-    .select('id, nome, pacote, descricao, mestre_id, atualizada_em, membros(usuario_id, papel, personagem_nome)')
-    .order('atualizada_em', { ascending: false });
-  falhou(error);
-  return (data || []).map((k) => ({
-    ...k,
-    meuPapel: k.membros.find((m) => m.usuario_id === meuId)?.papel || 'jogador',
-    total: k.membros.length,
-  }));
-}
-
 /**
  * Cria a campanha. O id nasce AQUI e não pedimos a linha de volta: o banco
  * só torna o criador membro depois do insert (ver lição no teste 10).
@@ -129,11 +116,13 @@ export async function enviarMensagem(canalId, texto, { tipo = 'texto', dados = n
  * o próprio Supabase filtra pelas regras) e mudanças de membros.
  * Também conta quem está online ("presença"). Devolve a função de sair.
  */
-export async function ouvirSala(campanhaId, eu, { aoChegarMensagem, aoMudarMembros, aoMudarPresenca }) {
+export async function ouvirSala(campanhaId, eu, { aoChegarMensagem, aoMudarMembros, aoMudarPresenca, aoMudarCampanha = () => {} }) {
   const c = await cliente();
   const canal = c.channel(`sala:${campanhaId}`, { config: { presence: { key: eu.id } } })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensagens' }, (p) => aoChegarMensagem(p.new))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'membros', filter: `campanha_id=eq.${campanhaId}` }, () => aoMudarMembros())
+    // O mestre mudou nome, temática ou regras (migração 003)
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'campanhas', filter: `id=eq.${campanhaId}` }, (p) => aoMudarCampanha(p.new))
     .on('presence', { event: 'sync' }, () => aoMudarPresenca(Object.keys(canal.presenceState())))
     .subscribe((estado) => {
       if (estado === 'SUBSCRIBED') canal.track({ desde: new Date().toISOString() });

@@ -1,26 +1,42 @@
 // =====================================================================
-// Lista.jsx — Minhas campanhas na nuvem: entrar, criar e usar convite.
+// Lista.jsx — Minhas campanhas (na nuvem): abrir, criar, entrar com código.
+//
+// Não há mais arquivo de campanha para exportar/importar: o jogador entra
+// pelo CÓDIGO (ou link) do convite, e o mestre é quem criou.
+// Campanhas antigas, de antes da nuvem, aparecem à parte para o mestre
+// levá-las para a nuvem (mantendo o mesmo id, as fichas continuam ligadas).
 // =====================================================================
 import { useEffect, useState } from 'react';
-import { minhasCampanhas, criarCampanha } from '../api.js';
-import { listarCampanhas as campanhasLocais } from '../../js/campanha.js';
-import { NOME_DO_PACOTE, TEMA_DO_PACOTE, configDaCampanhaLocal } from '../logica.js';
+import { criarCampanha } from '../api.js';
+import { atualizarEspelhoDeCampanhas } from '../../js/sincronia.js';
+import { campanhasAntigas, removerCampanha } from '../../js/campanha.js';
+import { NOME_DO_PACOTE, TEMA_DO_PACOTE, configDaCampanha } from '../logica.js';
 
 export function Lista({ eu, ir }) {
   const [campanhas, setCampanhas] = useState(null);
+  const [antigas, setAntigas] = useState(() => campanhasAntigas());
   const [erro, setErro] = useState('');
   const pendente = localStorage.getItem('toca.convite.pendente');
 
-  const carregar = () => minhasCampanhas(eu.id).then(setCampanhas).catch((e) => { setErro(e.message); setCampanhas([]); });
-  useEffect(() => { carregar(); }, []);
+  useEffect(() => {
+    atualizarEspelhoDeCampanhas(eu.id)
+      .then((lista) => {
+        setCampanhas(lista.map((k) => {
+          const membros = k.membros || [];
+          const mestre = membros.find((m) => m.papel === 'mestre');
+          const eu_ = membros.find((m) => m.usuario_id === eu.id);
+          return { ...k, meuPapel: eu_?.papel || 'jogador', personagem: eu_?.personagem_nome || '', mestre: mestre?.perfis?.apelido || '', total: membros.length };
+        }));
+        setAntigas(campanhasAntigas());
+      })
+      .catch((e) => { setErro(e.message); setCampanhas([]); });
+  }, [eu.id]);
 
   return (
     <>
-      <div className="titulo-secao">
-        <h1>Sala da Campanha</h1>
-      </div>
-      <p className="intro">Cada campanha tem a sua sala: o canal <strong>#geral</strong> de todos, a sala de voz,
-        o <strong>privado</strong> de cada jogador com o mestre e a <strong>mesa</strong> onde o jogador entrega a ficha.</p>
+      <h1>Campanhas</h1>
+      <p className="intro">Cada campanha tem a sua <strong>sala</strong> (conversa geral, voz, privado com o mestre e a mesa de cada
+        jogador) e as suas <strong>regras e itens</strong>. Quem cria é o mestre; os jogadores entram pelo <strong>código do convite</strong>.</p>
 
       {pendente && (
         <p className="aviso">Há um convite esperando por você.{' '}
@@ -29,91 +45,108 @@ export function Lista({ eu, ir }) {
       )}
       {erro && <p className="status" data-tipo="erro" role="alert">{erro}</p>}
 
+      <div className="sala-duas-colunas">
+        <EntrarComCodigo ir={ir} />
+        <NovaCampanha aoCriar={(id) => ir({ tela: 'campanha', campanhaId: id, aba: 'regras' })} />
+      </div>
+
       <h2 className="subtitulo">Minhas campanhas</h2>
       {campanhas === null && <p className="vazio">Carregando…</p>}
-      {campanhas?.length === 0 && !erro && <p className="vazio">Você ainda não está em nenhuma campanha. Crie uma como mestre ou use um convite.</p>}
+      {campanhas?.length === 0 && !erro && <p className="vazio">Você ainda não está em nenhuma campanha. Crie uma como mestre ou entre com o código do convite.</p>}
       <div className="grade-3">
         {campanhas?.map((c) => (
           <article key={c.id} className="cartao cartao-campanha-sala" data-tema={TEMA_DO_PACOTE[c.pacote]}>
-            <span className="selo-papel" data-papel={c.meuPapel}>{c.meuPapel === 'mestre' ? 'Você é o mestre' : 'Jogador'}</span>
+            <span className="selo-papel" data-papel={c.meuPapel}>{c.meuPapel === 'mestre' ? '👑 Você é o mestre' : `Jogador${c.personagem ? ` · ${c.personagem}` : ''}`}</span>
             <h3>{c.nome}</h3>
-            <p className="texto-suave">{NOME_DO_PACOTE[c.pacote]} · {c.total} {c.total === 1 ? 'pessoa' : 'pessoas'}</p>
+            <p className="texto-suave">{NOME_DO_PACOTE[c.pacote]} · {c.total} {c.total === 1 ? 'pessoa' : 'pessoas'}{c.meuPapel !== 'mestre' && c.mestre ? ` · mestre: ${c.mestre}` : ''}</p>
             {c.descricao && <p className="descricao-curta">{c.descricao}</p>}
-            <button className="botao" onClick={() => ir({ tela: 'sala', campanhaId: c.id })}>Entrar na sala</button>
+            <div className="acoes">
+              <button className="botao" onClick={() => ir({ tela: 'campanha', campanhaId: c.id, aba: 'sala' })}>Abrir a sala</button>
+              <button className="botao-sec" onClick={() => ir({ tela: 'campanha', campanhaId: c.id, aba: 'regras' })}>{c.meuPapel === 'mestre' ? 'Regras e itens' : 'Ver regras'}</button>
+            </div>
           </article>
         ))}
       </div>
 
-      <div className="sala-duas-colunas">
-        <NovaCampanha jaNaNuvem={new Set((campanhas || []).map((c) => c.id))} aoCriar={(id) => ir({ tela: 'sala', campanhaId: id })} />
-        <UsarConvite ir={ir} />
-      </div>
+      {antigas.length > 0 && campanhas !== null && (
+        <CampanhasAntigas antigas={antigas} jaNaNuvem={new Set(campanhas.map((c) => c.id))}
+          aoMudar={() => setAntigas(campanhasAntigas())} ir={ir} />
+      )}
     </>
   );
 }
 
-function NovaCampanha({ jaNaNuvem, aoCriar }) {
-  const locais = campanhasLocais().filter((c) => !jaNaNuvem.has(c.id));
-  const [origem, setOrigem] = useState('');
+function EntrarComCodigo({ ir }) {
+  const [texto, setTexto] = useState('');
+  const codigo = (texto.match(/convite=([0-9a-z]+)/i)?.[1] || texto).trim();
+  const valido = /^[0-9a-z]{4,40}$/i.test(codigo);
+  return (
+    <form className="cartao form-conta" onSubmit={(e) => { e.preventDefault(); if (valido) ir({ tela: 'convite', codigo }); }}>
+      <h2>Entrar com código</h2>
+      <p className="texto-suave">O mestre te passou um código (ou um link)? Cole aqui para entrar como jogador.</p>
+      <label>Código ou link do convite <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="ex.: a1b2c3d4e5" autoComplete="off" /></label>
+      <button className="botao" disabled={!valido}>Ver convite</button>
+    </form>
+  );
+}
+
+function NovaCampanha({ aoCriar }) {
   const [nome, setNome] = useState('');
   const [pacote, setPacote] = useState('fantasia');
-  const [descricao, setDescricao] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState('');
-
-  const escolherOrigem = (id) => {
-    setOrigem(id);
-    const c = locais.find((x) => x.id === id);
-    if (c) { setNome(c.nome); setPacote(c.pacote); setDescricao(c.descricao || ''); }
-  };
 
   const enviar = async (e) => {
     e.preventDefault();
     setOcupado(true); setErro('');
-    try {
-      const local = locais.find((x) => x.id === origem);
-      const id = await criarCampanha({
-        id: local?.id, nome: nome.trim(), pacote, descricao: descricao.trim(),
-        config: local ? configDaCampanhaLocal(local) : {},
-      });
-      aoCriar(id);
-    } catch (err) { setErro(err.message); setOcupado(false); }
+    try { aoCriar(await criarCampanha({ nome: nome.trim(), pacote })); } catch (err) { setErro(err.message); setOcupado(false); }
   };
 
   return (
     <form className="cartao form-conta" onSubmit={enviar}>
-      <h2>Criar campanha (mestre)</h2>
-      {locais.length > 0 && (
-        <label>Começar de uma campanha da página Campanhas
-          <select value={origem} onChange={(e) => escolherOrigem(e.target.value)}>
-            <option value="">— campanha nova, em branco —</option>
-            {locais.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
-          </select>
-        </label>
-      )}
+      <h2>Criar campanha (você será o mestre)</h2>
       <label>Nome <input required maxLength={80} value={nome} onChange={(e) => setNome(e.target.value)} placeholder="A Casa Abandonada" /></label>
       <label>Temática
         <select value={pacote} onChange={(e) => setPacote(e.target.value)}>
           {Object.entries(NOME_DO_PACOTE).map(([id, n]) => <option key={id} value={id}>{n}</option>)}
         </select>
       </label>
-      <label>Descrição (opcional) <textarea rows={3} maxLength={4000} value={descricao} onChange={(e) => setDescricao(e.target.value)} /></label>
-      {origem && <p className="texto-suave">As classes liberadas, os nomes trocados e os itens próprios dessa campanha vão junto.</p>}
+      <p className="texto-suave">Depois você ajusta classes, nomes e itens na aba <strong>Regras e itens</strong>.</p>
       {erro && <p className="status" data-tipo="erro" role="alert">{erro}</p>}
-      <button className="botao" disabled={ocupado || !nome.trim()}>{ocupado ? 'Criando…' : 'Criar e abrir a sala'}</button>
+      <button className="botao-sec" disabled={ocupado || !nome.trim()}>{ocupado ? 'Criando…' : 'Criar campanha'}</button>
     </form>
   );
 }
 
-function UsarConvite({ ir }) {
-  const [texto, setTexto] = useState('');
-  const codigo = (texto.match(/convite=([0-9a-z]+)/i)?.[1] || texto).trim();
+function CampanhasAntigas({ antigas, jaNaNuvem, aoMudar, ir }) {
+  const [msg, setMsg] = useState('');
+  const levar = async (c) => {
+    if (!confirm(`Levar “${c.nome}” para a nuvem? Você vira o mestre dela, ganha a sala e o convite. Se esta campanha veio de um arquivo de OUTRO mestre, não faça isso: peça o código do convite a ele.`)) return;
+    try {
+      const id = await criarCampanha({ id: c.id, nome: (c.nome || 'Campanha').slice(0, 80), pacote: c.pacote, descricao: c.descricao || '', config: configDaCampanha(c) });
+      ir({ tela: 'campanha', campanhaId: id, aba: 'regras' });
+    } catch (e) { setMsg(/duplicate|already exists|23505/i.test(e.message) ? 'Esta campanha já está na nuvem (talvez criada por outra pessoa). Peça o convite ao mestre.' : e.message); }
+  };
+  const apagar = (c) => {
+    if (!confirm(`Apagar a cópia antiga “${c.nome}” deste aparelho? As fichas continuam, só perdem o vínculo.`)) return;
+    removerCampanha(c.id); aoMudar();
+  };
   return (
-    <form className="cartao form-conta" onSubmit={(e) => { e.preventDefault(); ir({ tela: 'convite', codigo }); }}>
-      <h2>Tenho um convite</h2>
-      <p className="texto-suave">Cole o link que o mestre mandou (ou só o código).</p>
-      <label>Link ou código <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="…sala.html?convite=a1b2c3d4e5" /></label>
-      <button className="botao-sec" disabled={!/^[0-9a-z]{4,40}$/i.test(codigo)}>Ver convite</button>
-    </form>
+    <section className="campanhas-antigas">
+      <h2 className="subtitulo">Campanhas antigas (só neste aparelho)</h2>
+      <p className="texto-suave">Criadas antes da nuvem. Ninguém mais vê nem edita — leve para a nuvem para ganhar a sala e convidar jogadores.</p>
+      {msg && <p className="status" data-tipo="erro" role="alert">{msg}</p>}
+      <ul>
+        {antigas.filter((c) => !jaNaNuvem.has(c.id)).map((c) => (
+          <li key={c.id}>
+            <strong>{c.nome}</strong> <span className="texto-suave">· {NOME_DO_PACOTE[c.pacote] || c.pacote} · {c.itensCustom.length} item(ns) próprio(s)</span>
+            <span className="acoes">
+              <button className="botao botao-pequeno" onClick={() => levar(c)}>Levar para a nuvem</button>
+              <button className="link-botao" onClick={() => apagar(c)}>apagar</button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

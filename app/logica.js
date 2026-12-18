@@ -10,18 +10,23 @@
 export const TEMA_DO_PACOTE = { fantasia: 'fantasia', noir80: 'oitentista', cyber: 'cyberpunk' };
 export const NOME_DO_PACOTE = { fantasia: 'Fantasia medieval', noir80: 'Arquivo 1985', cyber: 'Neon 2099' };
 
-/** Lê a "rota" do endereço: sala.html, sala.html?c=<id> ou sala.html?convite=<código>. */
+export const ABAS = ['sala', 'regras'];
+
+/** Lê a "rota" do endereço: campanhas.html, ?c=<id>[&aba=regras] ou ?convite=<código>. */
 export function lerRota(busca = '') {
   const p = new URLSearchParams(busca);
   const convite = (p.get('convite') || '').trim();
   if (/^[0-9a-z]{4,40}$/i.test(convite)) return { tela: 'convite', codigo: convite };
-  const c = p.get('c') || '';
-  if (/^[0-9a-f-]{36}$/i.test(c)) return { tela: 'sala', campanhaId: c, canal: p.get('canal') || '' };
+  const c = p.get('c') || p.get('id') || '';   // ?id= era o endereço antigo da página Campanhas
+  const aba = ABAS.includes(p.get('aba')) ? p.get('aba') : 'sala';
+  if (/^[0-9a-f-]{36}$/i.test(c)) return { tela: 'campanha', campanhaId: c, aba, canal: p.get('canal') || '' };
   return { tela: 'lista' };
 }
 
 export function endereco(rota) {
-  if (rota.tela === 'sala') return `?c=${rota.campanhaId}${rota.canal ? `&canal=${rota.canal}` : ''}`;
+  if (rota.tela === 'campanha') {
+    return `?c=${rota.campanhaId}${rota.aba && rota.aba !== 'sala' ? `&aba=${rota.aba}` : ''}${rota.canal ? `&canal=${rota.canal}` : ''}`;
+  }
   if (rota.tela === 'convite') return `?convite=${rota.codigo}`;
   return '?';
 }
@@ -117,24 +122,8 @@ export function resumoDaFicha(f = {}) {
   };
 }
 
-/** A configuração da campanha local (página Campanhas) que vai para a nuvem. */
-export function configDaCampanhaLocal(c = {}) {
-  return {
-    classesLiberadas: Array.isArray(c.classesLiberadas) ? c.classesLiberadas : [],
-    overrides: { classes: { ...(c.overrides?.classes || {}) }, itens: { ...(c.overrides?.itens || {}) } },
-    itensCustom: Array.isArray(c.itensCustom) ? c.itensCustom : [],
-  };
-}
-
-/** O caminho inverso: campanha da nuvem → formato da página Campanhas (para o guia da ficha usar). */
-export function campanhaParaLocal(nuvem, apelidoMestre = '') {
-  const cfg = configDaCampanhaLocal(nuvem.config || {});
-  return {
-    id: nuvem.id, formato: 1, tipo: 'campanha-toca', nome: nuvem.nome, pacote: nuvem.pacote,
-    descricao: nuvem.descricao || '', mestre: apelidoMestre, ...cfg,
-    daNuvem: true, criadaEm: nuvem.criada_em, atualizadaEm: nuvem.atualizada_em,
-  };
-}
+// Conversões nuvem ⇄ aparelho moram em js/campanha.js (as páginas sem React também usam)
+export { configDaCampanha, campanhaParaLocal } from '../js/campanha.js';
 
 /** Hora curta para o chat: "14:05" hoje, "18/12 14:05" em outros dias. */
 export function horaCurta(iso, agora = new Date()) {

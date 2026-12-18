@@ -1,28 +1,25 @@
 // =====================================================================
-// Sala.jsx — A sala da campanha: canais à esquerda, conversa no meio,
-// membros à direita (no celular, os lados viram gavetas).
+// Sala.jsx — Aba "Sala" da campanha: canais à esquerda, conversa no
+// meio, membros à direita (no celular, os lados viram gavetas).
+// A campanha e os membros vêm de Campanha.jsx.
 //
 // ESTUDO APLICADO: os dados chegam de dois jeitos —
-//   1. carga inicial (campanha, membros, canais, últimas mensagens);
-//   2. TEMPO REAL: o Supabase empurra cada mensagem nova e cada mudança
-//      de membros; a "presença" diz quem está com a sala aberta agora.
+//   1. carga inicial (canais e últimas mensagens);
+//   2. TEMPO REAL: o Supabase empurra cada mensagem nova, cada mudança de
+//      membros e cada mudança de regras do mestre; a "presença" diz quem
+//      está com a sala aberta agora.
 // =====================================================================
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as api from '../api.js';
-import {
-  TEMA_DO_PACOTE, NOME_DO_PACOTE, ordenarCanais, ordenarMembros, rotuloDoCanal,
-  juntarMensagens, campanhaParaLocal,
-} from '../logica.js';
-import { obterCampanha as campanhaLocal, salvarCampanha } from '../../js/campanha.js';
+import { ordenarCanais, ordenarMembros, rotuloDoCanal, juntarMensagens } from '../logica.js';
 import { Chat } from '../componentes/Chat.jsx';
 import { Membros } from '../componentes/Membros.jsx';
 import { Voz } from '../componentes/Voz.jsx';
 import { PainelMesa } from '../componentes/PainelMesa.jsx';
 import { PainelMestre } from '../componentes/PainelMestre.jsx';
 
-export function Sala({ campanhaId, canalInicial, eu, ir }) {
-  const [campanha, setCampanha] = useState(undefined);
-  const [membros, setMembros] = useState([]);
+export function Sala({ campanha, membros, recarregarMembros, souMestre, canalInicial, visivel, eu, ir, aoMudarCampanha, aoTrocarConvite }) {
+  const campanhaId = campanha.id;
   const [canais, setCanais] = useState([]);
   const [canalId, setCanalId] = useState(canalInicial);
   const [mensagens, setMensagens] = useState({});        // { canalId: [..] }
@@ -31,34 +28,20 @@ export function Sala({ campanhaId, canalInicial, eu, ir }) {
   const [gaveta, setGaveta] = useState(null);            // 'canais' | 'membros' | null (celular)
   const [erro, setErro] = useState('');
   const canalAtual = useRef(canalId);
-  canalAtual.current = canalId;
+  canalAtual.current = visivel ? canalId : '';          // aba escondida: tudo conta como "não lida"
   const canaisRef = useRef(canais);
   canaisRef.current = canais;
 
-  const souMestre = membros.some((m) => m.usuario_id === eu.id && m.papel === 'mestre');
-  const recarregarMembros = useCallback(() => api.listarMembros(campanhaId).then(setMembros).catch(() => {}), [campanhaId]);
   const recarregarCanais = useCallback(() => api.listarCanais(campanhaId).then(setCanais).catch(() => {}), [campanhaId]);
 
   // 1. Carga inicial
-  useEffect(() => {
-    Promise.all([api.obterCampanha(campanhaId), api.listarMembros(campanhaId), api.listarCanais(campanhaId)])
-      .then(([c, m, k]) => {
-        setCampanha(c); setMembros(m); setCanais(k);
-        if (!c) return;
-        // Guarda as regras da campanha no aparelho, para o Guia da ficha usar.
-        // (Se o mestre tem a versão da página Campanhas, a dele manda.)
-        const mestre = m.find((x) => x.papel === 'mestre');
-        const local = campanhaLocal(c.id);
-        if (!local || local.daNuvem) salvarCampanha(campanhaParaLocal(c, mestre?.perfis?.apelido || ''));
-      })
-      .catch((e) => { setErro(e.message); setCampanha(null); });
-  }, [campanhaId]);
+  useEffect(() => { api.listarCanais(campanhaId).then(setCanais).catch((e) => setErro(e.message)); }, [campanhaId]);
 
-  // No celular, a sala ocupa a tela toda: rola até ela ao abrir
+  // No celular, a sala ocupa a tela (só as abas ficam visíveis em cima): rola até elas ao abrir
   const raiz = useRef(null);
   useEffect(() => {
-    if (campanha && matchMedia('(max-width: 900px)').matches) raiz.current?.scrollIntoView({ block: 'start' });
-  }, [campanha?.id]);
+    if (visivel && matchMedia('(max-width: 900px)').matches) (raiz.current?.closest('.campanha')?.querySelector('.campanha-abas') || raiz.current)?.scrollIntoView({ block: 'start' });
+  }, [visivel]);
 
   // Canal inicial: o pedido no endereço, senão o #geral
   useEffect(() => {
@@ -68,7 +51,6 @@ export function Sala({ campanhaId, canalInicial, eu, ir }) {
 
   // 2. Tempo real
   useEffect(() => {
-    if (!campanha) return undefined;
     let sair = () => {};
     let ativo = true;
     api.ouvirSala(campanhaId, eu, {
@@ -81,19 +63,20 @@ export function Sala({ campanhaId, canalInicial, eu, ir }) {
       },
       aoMudarMembros: () => { recarregarMembros(); recarregarCanais(); },
       aoMudarPresenca: setOnline,
+      aoMudarCampanha: aoMudarCampanha,
     }).then((f) => { if (ativo) sair = f; else f(); });
     return () => { ativo = false; sair(); };
-  }, [campanha?.id]);
+  }, [campanhaId]);
 
   // Mensagens do canal aberto
   useEffect(() => {
-    if (!canalId) return;
+    if (!canalId || !visivel) return;
     setNaoLidas((n) => ({ ...n, [canalId]: 0 }));
     history.replaceState(null, '', `?c=${campanhaId}&canal=${canalId}`);
     api.listarMensagens(canalId)
       .then((lista) => setMensagens((t) => ({ ...t, [canalId]: juntarMensagens(t[canalId] || [], lista) })))
       .catch((e) => setErro(e.message));
-  }, [canalId]);
+  }, [canalId, visivel]);
 
   const canaisOrdenados = useMemo(() => ordenarCanais(canais, membros, eu.id), [canais, membros, eu.id]);
   const canal = canais.find((k) => k.id === canalId);
@@ -105,31 +88,11 @@ export function Sala({ campanhaId, canalInicial, eu, ir }) {
   };
   const enviar = async (texto, extra) => { await api.enviarMensagem(canalId, texto, extra); };
 
-  if (campanha === undefined) return <p className="vazio">Abrindo a sala…</p>;
-  if (!campanha) {
-    return (
-      <section className="cartao sala-aviso">
-        <h1>Sala não encontrada</h1>
-        <p>{erro || 'Esta campanha não existe ou você não faz parte dela.'}</p>
-        <button className="botao-sec" onClick={() => ir({ tela: 'lista' })}>Minhas campanhas</button>
-      </section>
-    );
-  }
-
   const rotulo = canal ? rotuloDoCanal(canal, membros, eu.id) : null;
   const donoDoCanal = canal?.dono_id ? membros.find((m) => m.usuario_id === canal.dono_id) : null;
 
   return (
-    <div ref={raiz} className="sala" data-tema={TEMA_DO_PACOTE[campanha.pacote]} data-gaveta={gaveta || ''}>
-      <header className="sala-topo">
-        <button className="botao-mini sala-so-celular" aria-label="Canais" onClick={() => setGaveta(gaveta === 'canais' ? null : 'canais')}>☰</button>
-        <div className="sala-titulo">
-          <button className="sala-voltar" onClick={() => ir({ tela: 'lista' })}>‹ Campanhas</button>
-          <h1>{campanha.nome}</h1>
-          <span className="texto-suave">{NOME_DO_PACOTE[campanha.pacote]}{souMestre ? ' · você é o mestre' : ''}</span>
-        </div>
-        <button className="botao-mini sala-so-celular" aria-label="Membros" onClick={() => setGaveta(gaveta === 'membros' ? null : 'membros')}>👥</button>
-      </header>
+    <div ref={raiz} className="sala" data-gaveta={gaveta || ''}>
 
       {erro && <p className="status" data-tipo="erro" role="alert" onClick={() => setErro('')}>{erro} (toque para fechar)</p>}
 
@@ -156,8 +119,12 @@ export function Sala({ campanhaId, canalInicial, eu, ir }) {
         {canal && (
           <>
             <header className="canal-topo">
-              <h2><span aria-hidden="true">{rotulo.icone}</span> {rotulo.nome}</h2>
-              <span className="texto-suave">{rotulo.dica}</span>
+              <button className="botao-mini sala-so-celular" aria-label="Canais" onClick={() => setGaveta(gaveta === 'canais' ? null : 'canais')}>☰</button>
+              <div className="canal-topo-texto">
+                <h2><span aria-hidden="true">{rotulo.icone}</span> {rotulo.nome}</h2>
+                <span className="texto-suave">{rotulo.dica}</span>
+              </div>
+              <button className="botao-mini sala-so-celular" aria-label="Membros" onClick={() => setGaveta(gaveta === 'membros' ? null : 'membros')}>👥</button>
             </header>
             {canal.tipo === 'voz'
               ? <Voz membros={membros} online={online} />
@@ -180,7 +147,7 @@ export function Sala({ campanhaId, canalInicial, eu, ir }) {
           aoRemover={async (uid) => { try { await api.removerMembro(campanhaId, uid); recarregarMembros(); recarregarCanais(); } catch (e) { setErro(e.message); } }}
           aoSair={async () => { try { await api.removerMembro(campanhaId, eu.id); ir({ tela: 'lista' }, { substituir: true }); } catch (e) { setErro(e.message); } }}
         />
-        {souMestre && <PainelMestre campanha={campanha} aoMudar={setCampanha} ir={ir} />}
+        {souMestre && <PainelMestre campanha={campanha} aoTrocarConvite={aoTrocarConvite} ir={ir} />}
       </aside>
       {gaveta && <button className="sala-veu" aria-label="Fechar" onClick={() => setGaveta(null)} />}
     </div>

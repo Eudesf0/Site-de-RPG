@@ -166,6 +166,19 @@ const linhaDaFicha = (bruta) => {
   };
 };
 
+/**
+ * Minhas campanhas (como mestre ou jogador), com o apelido do mestre.
+ * Quem filtra "só as minhas" é o banco: a regra só mostra campanhas de que sou membro.
+ */
+export async function listarCampanhasNuvem() {
+  const c = await cliente();
+  const { data, error } = await c.from('campanhas')
+    .select('id, nome, pacote, descricao, config, criada_em, atualizada_em, mestre_id, membros(usuario_id, papel, personagem_nome, perfis(apelido))')
+    .order('atualizada_em', { ascending: false });
+  if (error) throw traduzirErro(error);
+  return data || [];
+}
+
 export async function listarFichasNuvem() {
   const c = await cliente();
   const { data, error } = await c.from('fichas').select('dados');

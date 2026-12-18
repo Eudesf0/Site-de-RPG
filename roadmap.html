@@ -29,7 +29,6 @@
     <nav aria-label="Principal">
       <a href="fichas.html">Fichas</a>
       <a href="campanhas.html">Campanhas</a>
-      <a href="sala.html">Sala</a>
       <a href="dados.html">Dados</a>
       <a href="roadmap.html" aria-current="page">Plano vs Realidade</a>
       <a href="sobre.html">Estudo Aplicado</a>
@@ -249,10 +248,9 @@
       <ul class="lista-checagem">
         <li><span class="tag tag-feito">Feito</span> Camadas <strong>SRD → temática → campanha</strong>: o mestre renomeia classes e itens, libera classes e cria itens próprios vinculados à mecânica do SRD.</li>
         <li><span class="tag tag-feito">Feito</span> <strong>Guia de apoio</strong> na ficha, que muda conforme a classe, o nível e a campanha escolhidos.</li>
-        <li><span class="tag tag-parcial">Parcial</span> <strong>Levar a campanha aos jogadores</strong>: hoje é por arquivo (.campanha.json). Não há login nem “sala”.</li>
-        <li><span class="tag tag-futuro">Futuro</span> <strong>Sala da campanha</strong> em tempo real: mundo, mapa (tabletop), <strong>momentos</strong> abertos e fechados pelo mestre
-        (ex.: “Casa Abandonada”, com itens e batalhas), histórico de rolagens por momento e estatísticas (maior dano, mortes, dano causado).
-        Exige servidor com banco de dados e sincronização (ex.: Supabase/PostgreSQL + Realtime) — detalhes em <code>docs/CAMPANHAS.md</code>.</li>
+        <li><span class="tag tag-feito">Feito</span> <strong>Campanha na nuvem</strong> (Supabase/PostgreSQL): o jogador entra pelo <strong>código do convite</strong>, sem arquivo. Só o mestre altera regras e itens — a regra está no banco (RLS), testada.</li>
+        <li><span class="tag tag-feito">Feito</span> <strong>Sala da campanha</strong> em tempo real, dentro de cada campanha: #geral, voz (presença), privado com o mestre e a mesa de cada jogador para entregar a ficha.</li>
+        <li><span class="tag tag-futuro">Futuro</span> <strong>Sessões e momentos</strong> abertos e fechados pelo mestre, mapa (tabletop), histórico com contexto (combate × investigação × conversa) e voz de verdade — detalhes em <code>docs/FASE-2-MESA.md</code>.</li>
       </ul>
     </section>
 

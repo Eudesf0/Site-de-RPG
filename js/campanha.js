@@ -1,82 +1,83 @@
 // =====================================================================
-// campanha.js — Onde ficam as campanhas criadas pelo MESTRE.
+// campanha.js — ESPELHO local das campanhas da nuvem.
 //
-// ESTUDO APLICADO / REALIDADE TÉCNICA: assim como as fichas, nesta fase
-// a campanha fica no localStorage do navegador do mestre. Para levar a
-// campanha aos jogadores, o mestre EXPORTA um arquivo .campanha.json e
-// cada jogador IMPORTA no próprio navegador. A "sala" compartilhada em
-// tempo real (mapa, momentos, histórico de batalha) precisa de servidor:
-// ver docs/CAMPANHAS.md. O formato abaixo já foi pensado para virar a
-// tabela CAMPANHAS de um banco de dados sem mudar nada na tela.
+// ESTUDO APLICADO / REALIDADE TÉCNICA: a campanha "de verdade" mora no
+// banco (Supabase, tabela campanhas), e só o MESTRE consegue mudá-la — a
+// regra está no próprio banco (RLS), não na tela. Este arquivo guarda no
+// navegador uma CÓPIA DE LEITURA, para a Guia da ficha mostrar os nomes e
+// itens da campanha mesmo sem internet. A cópia é refeita a cada
+// sincronia; mexer nela não muda nada para ninguém.
 //
-// Formato:
-// {
-//   id, nome, pacote: 'fantasia'|'noir80'|'cyber', descricao, mestre,
-//   classesLiberadas: [ids]            // vazio = todas liberadas
-//   overrides: { classes: { id: { nome, resumo } }, itens: { id: { nome, descricao } } },
-//   itensCustom: [ { id, nome, baseId, descricao } ],
-//   criadaEm, atualizadaEm
-// }
+// Campanhas antigas (de antes da nuvem, criadas só neste aparelho) ficam
+// marcadas sem `daNuvem` até o mestre levá-las para a nuvem.
+//
+// Formato (o mesmo que o catálogo usa):
+// { id, nome, pacote: 'fantasia'|'noir80'|'cyber', descricao, mestre,
+//   classesLiberadas: [ids], overrides: { classes: {}, itens: {} },
+//   itensCustom: [ { id, nome, baseId, descricao } ], daNuvem, papel,
+//   criadaEm, atualizadaEm }
 // =====================================================================
 
 const CHAVE = 'toca.campanhas.v1';
-const agora = () => new Date().toISOString();
-const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : `c-${Date.now()}-${Math.random().toString(16).slice(2)}`);
 
-export function criarCampanha({ nome = 'Nova campanha', pacote = 'fantasia' } = {}) {
+/** Só a parte de "regras" (o que vai no campo config da nuvem). */
+export function configDaCampanha(c = {}) {
   return {
-    id: novoId(), formato: 1, tipo: 'campanha-toca', nome, pacote, descricao: '', mestre: '',
-    classesLiberadas: [], overrides: { classes: {}, itens: {} }, itensCustom: [],
-    criadaEm: agora(), atualizadaEm: agora(),
+    classesLiberadas: Array.isArray(c.classesLiberadas) ? c.classesLiberadas : [],
+    overrides: { classes: { ...(c.overrides?.classes || {}) }, itens: { ...(c.overrides?.itens || {}) } },
+    itensCustom: Array.isArray(c.itensCustom) ? c.itensCustom : [],
+  };
+}
+
+/** Linha da nuvem → formato local. `papel`: o meu papel nela (mestre | jogador). */
+export function campanhaParaLocal(nuvem, { mestre = '', papel = '' } = {}) {
+  return {
+    id: nuvem.id, formato: 1, tipo: 'campanha-toca', nome: nuvem.nome, pacote: nuvem.pacote,
+    descricao: nuvem.descricao || '', mestre, papel, ...configDaCampanha(nuvem.config || {}),
+    daNuvem: true, criadaEm: nuvem.criada_em || '', atualizadaEm: nuvem.atualizada_em || '',
   };
 }
 
 function normalizar(c) {
-  const base = criarCampanha();
   return {
-    ...base, ...c,
-    overrides: { classes: { ...(c.overrides?.classes || {}) }, itens: { ...(c.overrides?.itens || {}) } },
-    classesLiberadas: Array.isArray(c.classesLiberadas) ? c.classesLiberadas : [],
-    itensCustom: Array.isArray(c.itensCustom) ? c.itensCustom : [],
+    descricao: '', mestre: '', ...c, ...configDaCampanha(c),
+    criadaEm: c.criadaEm || '', atualizadaEm: c.atualizadaEm || '',
   };
 }
 
 function lerTodas() {
   try {
     const bruto = JSON.parse(localStorage.getItem(CHAVE) || '[]');
-    return Array.isArray(bruto) ? bruto.map(normalizar) : [];
+    return Array.isArray(bruto) ? bruto.filter((c) => c?.id).map(normalizar) : [];
   } catch { return []; }
 }
 const gravar = (lista) => localStorage.setItem(CHAVE, JSON.stringify(lista));
 
-export const listarCampanhas = () => lerTodas().sort((a, b) => b.atualizadaEm.localeCompare(a.atualizadaEm));
+export const listarCampanhas = () => lerTodas().sort((a, b) => String(b.atualizadaEm).localeCompare(String(a.atualizadaEm)));
 export const obterCampanha = (id) => (id ? lerTodas().find((c) => c.id === id) || null : null);
 
-export function salvarCampanha(c) {
+/** Campanhas de antes da nuvem (só neste aparelho), esperando ir para a nuvem. */
+export const campanhasAntigas = () => listarCampanhas().filter((c) => !c.daNuvem);
+
+/** Atualiza (ou cria) a cópia de UMA campanha da nuvem. */
+export function espelharCampanha(local) {
   const lista = lerTodas();
-  const atual = { ...normalizar(c), atualizadaEm: agora() };
-  const i = lista.findIndex((x) => x.id === c.id);
-  if (i >= 0) lista[i] = atual; else lista.push(atual);
+  const i = lista.findIndex((x) => x.id === local.id);
+  if (i >= 0) lista[i] = normalizar(local); else lista.push(normalizar(local));
   gravar(lista);
-  return atual;
+}
+
+/**
+ * Refaz o espelho com a lista COMPLETA da nuvem: atualiza as que vieram e
+ * apaga as cópias de campanhas das quais a pessoa saiu (ou que foram
+ * apagadas). As antigas, só do aparelho, ficam intocadas.
+ */
+export function espelharTodas(locais) {
+  const novas = new Map(locais.map((c) => [c.id, normalizar(c)]));
+  const antigas = lerTodas().filter((c) => !c.daNuvem && !novas.has(c.id));
+  gravar([...antigas, ...novas.values()]);
 }
 
 export function removerCampanha(id) {
   gravar(lerTodas().filter((c) => c.id !== id));
-}
-
-export function exportarCampanha(c) {
-  const blob = new Blob([JSON.stringify(c, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `${(c.nome || 'campanha').replace(/[^\w\-À-ú ]+/g, '').trim() || 'campanha'}.campanha.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-
-/** Importa um arquivo de campanha. Se já existir (mesmo id), atualiza. */
-export async function importarCampanha(arquivo) {
-  const dados = JSON.parse(await arquivo.text());
-  if (dados?.tipo !== 'campanha-toca' || !dados.id) throw new Error('Este arquivo não é uma campanha da Toca do Queijo.');
-  return salvarCampanha(dados);
 }

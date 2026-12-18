@@ -11,7 +11,7 @@ import { usuarioAtual, aoMudarConta, nuvemAtiva } from '../js/nuvem.js';
 import { lerRota, endereco } from './logica.js';
 import { Lista } from './telas/Lista.jsx';
 import { Convite } from './telas/Convite.jsx';
-import { Sala } from './telas/Sala.jsx';
+import { Campanha } from './telas/Campanha.jsx';
 
 export function App() {
   const [eu, setEu] = useState(undefined);          // undefined = ainda verificando
@@ -40,7 +40,7 @@ export function App() {
   if (eu === undefined) return <p className="vazio">Verificando sua conta…</p>;
   if (!eu) return <PrecisaDeConta rota={rota} />;
   if (rota.tela === 'convite') return <Convite codigo={rota.codigo} eu={eu} ir={ir} />;
-  if (rota.tela === 'sala') return <Sala key={rota.campanhaId} campanhaId={rota.campanhaId} canalInicial={rota.canal} eu={eu} ir={ir} />;
+  if (rota.tela === 'campanha') return <Campanha key={rota.campanhaId} rota={rota} eu={eu} ir={ir} />;
   return <Lista eu={eu} ir={ir} />;
 }
 
@@ -51,8 +51,10 @@ function PrecisaDeConta({ rota }) {
   }, [rota]);
   return (
     <section className="cartao sala-aviso">
-      <h1>Sala da Campanha</h1>
-      <p>A Sala junta mestre e jogadores: conversa geral, privado com o mestre e a mesa de cada jogador para entregar a ficha.</p>
+      <h1>Campanhas</h1>
+      <p>As campanhas ficam na nuvem: o mestre cria e ajusta as regras, os jogadores entram pelo código do convite.
+        Cada campanha tem a sua sala — conversa geral, privado com o mestre e a mesa de cada jogador para entregar a ficha.</p>
+      <p>Para isso é preciso uma conta (grátis). Suas fichas continuam funcionando sem conta.</p>
       {rota.tela === 'convite' && <p className="aviso">Você recebeu um convite! Entre (ou crie sua conta) e volte por este mesmo link — ou só abra a Sala depois de entrar, que o convite estará esperando.</p>}
       <p><a className="botao" href="conta.html">Entrar ou criar conta</a></p>
     </section>

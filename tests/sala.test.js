@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   lerRota, endereco, nomeDoMembro, ordenarMembros, rotuloDoCanal, ordenarCanais,
-  juntarMensagens, resumoDaFicha, configDaCampanhaLocal, campanhaParaLocal, linkDeConvite,
+  juntarMensagens, resumoDaFicha, configDaCampanha, campanhaParaLocal, linkDeConvite,
 } from '../app/logica.js';
 
 const ID = '11111111-0000-4000-8000-000000000000';
@@ -12,12 +12,15 @@ const semFicha = { usuario_id: 'j2', papel: 'jogador', personagem_nome: '', perf
 
 test('rota: lista, sala, convite e lixo', () => {
   assert.deepEqual(lerRota(''), { tela: 'lista' });
-  assert.deepEqual(lerRota(`?c=${ID}`), { tela: 'sala', campanhaId: ID, canal: '' });
+  assert.deepEqual(lerRota(`?c=${ID}`), { tela: 'campanha', campanhaId: ID, aba: 'sala', canal: '' });
+  assert.deepEqual(lerRota(`?c=${ID}&aba=regras`), { tela: 'campanha', campanhaId: ID, aba: 'regras', canal: '' });
+  assert.equal(lerRota(`?id=${ID}&aba=hack`).aba, 'sala', 'endereço antigo e aba inválida');
   assert.deepEqual(lerRota('?convite=abc123def0'), { tela: 'convite', codigo: 'abc123def0' });
   assert.deepEqual(lerRota('?c=<script>'), { tela: 'lista' });
   assert.deepEqual(lerRota('?convite=a b'), { tela: 'lista' });
-  assert.equal(endereco({ tela: 'sala', campanhaId: ID, canal: 'x' }), `?c=${ID}&canal=x`);
-  assert.equal(linkDeConvite('https://a.io', '/Site-de-RPG/sala.html', 'abc'), 'https://a.io/Site-de-RPG/sala.html?convite=abc');
+  assert.equal(endereco({ tela: 'campanha', campanhaId: ID, aba: 'sala', canal: 'x' }), `?c=${ID}&canal=x`);
+  assert.equal(endereco({ tela: 'campanha', campanhaId: ID, aba: 'regras' }), `?c=${ID}&aba=regras`);
+  assert.equal(linkDeConvite('https://a.io', '/Site-de-RPG/campanhas.html', 'abc'), 'https://a.io/Site-de-RPG/campanhas.html?convite=abc');
 });
 
 test('membro: personagem em destaque e apelido embaixo', () => {
@@ -58,10 +61,25 @@ test('resumo da ficha: aguenta ficha vazia e calcula modificadores', () => {
 
 test('campanha local ⇄ nuvem mantém as regras do mestre', () => {
   const local = { id: ID, nome: 'X', classesLiberadas: ['mago'], overrides: { classes: { mago: { nome: 'Hacker' } } }, itensCustom: [{ id: 'i' }], lixo: 1 };
-  const cfg = configDaCampanhaLocal(local);
+  const cfg = configDaCampanha(local);
   assert.deepEqual(Object.keys(cfg).sort(), ['classesLiberadas', 'itensCustom', 'overrides']);
-  const volta = campanhaParaLocal({ id: ID, nome: 'X', pacote: 'cyber', config: cfg }, 'mestra');
+  const volta = campanhaParaLocal({ id: ID, nome: 'X', pacote: 'cyber', config: cfg }, { mestre: 'mestra', papel: 'jogador' });
+  assert.equal(volta.daNuvem, true);
+  assert.equal(volta.papel, 'jogador');
   assert.equal(volta.overrides.classes.mago.nome, 'Hacker');
   assert.equal(volta.tipo, 'campanha-toca');
   assert.equal(volta.mestre, 'mestra');
+});
+
+test('espelho de campanhas: refaz as da nuvem e preserva as antigas do aparelho', async () => {
+  const dados = new Map();
+  globalThis.localStorage = { getItem: (k) => dados.get(k) ?? null, setItem: (k, v) => dados.set(k, String(v)), removeItem: (k) => dados.delete(k) };
+  const { espelharTodas, espelharCampanha, listarCampanhas, campanhasAntigas, obterCampanha } = await import('../js/campanha.js');
+  dados.set('toca.campanhas.v1', JSON.stringify([{ id: 'velha', nome: 'Antiga' }, { id: 'saiu', nome: 'Saí dela', daNuvem: true }]));
+  espelharTodas([campanhaParaLocal({ id: ID, nome: 'Nuvem', pacote: 'noir80', config: { itensCustom: [{ id: 'x' }] } }, { papel: 'jogador' })]);
+  assert.deepEqual(listarCampanhas().map((c) => c.id).sort(), [ID, 'velha'].sort(), 'apaga a cópia da campanha da qual saí');
+  assert.deepEqual(campanhasAntigas().map((c) => c.id), ['velha']);
+  espelharCampanha({ ...obterCampanha(ID), nome: 'Renomeada' });
+  assert.equal(obterCampanha(ID).nome, 'Renomeada');
+  assert.equal(obterCampanha(ID).itensCustom.length, 1);
 });

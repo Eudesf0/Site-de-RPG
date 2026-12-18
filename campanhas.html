@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/icone-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/icone-180.png">
-  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="manifest" href="manifest.webmanifest" vite-ignore>
   <meta name="theme-color" content="#1A1A1A">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Toca do Queijo">
@@ -29,41 +29,15 @@
     <nav aria-label="Principal">
       <a href="fichas.html">Fichas</a>
       <a href="campanhas.html" aria-current="page">Campanhas</a>
-      <a href="sala.html">Sala</a>
       <a href="dados.html">Dados</a>
       <a href="roadmap.html">Plano vs Realidade</a>
       <a href="sobre.html">Estudo Aplicado</a>
       <a href="conta.html" class="link-conta">Conta</a>
     </nav>
   </header>
-  <main id="conteudo" class="pagina">
-    <h1>Campanhas <small class="selo-beta">mestre</small></h1>
-    <p class="intro">Aqui o mestre prepara a mesa: escolhe a <b>temática</b>, libera as <b>classes</b> que existem no mundo,
-    renomeia <b>itens</b> e cria <b>itens próprios</b>. As fichas criadas na campanha usam esses nomes na Guia de apoio —
-    por baixo, a mecânica continua a do SRD 5.1.</p>
-    <p class="aviso">🧪 <strong>Realidade técnica:</strong> por enquanto a campanha fica salva <strong>neste navegador</strong>.
-    Para levar aos jogadores, use <em>Exportar para os jogadores</em> e cada um importa o arquivo aqui.
-    A “sala” compartilhada em tempo real (mapa, momentos, histórico de batalha) precisa de servidor — veja o
-    <a href="roadmap.html">Plano vs Realidade</a>.</p>
-
-    <div class="grade-2 campanha-topo">
-      <form id="form-nova" class="cartao">
-        <h2 class="subtitulo">Nova campanha</h2>
-        <div class="campo"><label for="nova-nome">Nome</label><input id="nova-nome" placeholder="Ex.: A Casa da Rua Augusta"></div>
-        <div class="campo"><label for="nova-pacote">Temática</label><select id="nova-pacote"></select></div>
-        <button class="botao" type="submit">Criar campanha</button>
-      </form>
-      <div class="cartao">
-        <h2 class="subtitulo">Recebeu do mestre?</h2>
-        <p>Importe o arquivo <code>.campanha.json</code>. Depois, na ficha, escolha a campanha na aba <b>Classe</b> da Guia.</p>
-        <label class="botao-sec">Importar campanha
-          <input id="importar-campanha" type="file" accept=".json,application/json" hidden></label>
-      </div>
-    </div>
-
-    <h2 class="subtitulo">Minhas campanhas</h2>
-    <div id="lista-campanhas" class="grade-3"></div>
-    <section id="editor" class="editor-campanha" hidden></section>
+  <main id="conteudo" class="pagina pagina-sala">
+    <div id="raiz-sala"><p class="vazio">Abrindo as campanhas…</p></div>
+    <noscript><p class="aviso">As campanhas precisam de JavaScript ligado.</p></noscript>
   </main>
   <footer class="rodape" data-tema="toca">
     <p><strong>A Toca do Queijo</strong> — estudo aplicado de desenvolvimento web para RPG de mesa.
@@ -71,6 +45,6 @@
     <p class="atribuicao" lang="en">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
   </footer>
 
-  <script type="module" src="js/campanhas.js"></script>
+  <script type="module" src="app/main.jsx"></script>
 </body>
 </html>

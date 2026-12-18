@@ -23,8 +23,8 @@
 .sala {
   display: grid;
   grid-template-columns: 15rem minmax(0, 1fr) 16rem;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  grid-template-areas: "topo topo topo" "erro erro erro" "canais centro membros";
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "erro erro erro" "canais centro membros";
   height: calc(100dvh - 9rem);
   min-height: 30rem;
   background: var(--fundo);
@@ -144,7 +144,7 @@ button.membro-botao:hover { background: var(--cartao); }
 /* ---------- Celular: gavetas ---------- */
 @media (max-width: 900px) {
   .pagina-sala { padding-left: .5rem; padding-right: .5rem; padding-top: .5rem; }
-  .sala { grid-template-columns: minmax(0, 1fr); grid-template-areas: "topo" "erro" "centro"; height: calc(100dvh - 1rem); min-height: 26rem; }
+  .sala { grid-template-columns: minmax(0, 1fr); grid-template-areas: "erro" "centro"; height: calc(100dvh - 1rem); min-height: 26rem; }
   .sala-so-celular { display: inline-flex; }
   .sala-canais, .sala-membros {
     position: absolute; top: 0; bottom: 0; z-index: 3; width: min(18rem, 85%);
@@ -158,3 +158,42 @@ button.membro-botao:hover { background: var(--cartao); }
   .sala-titulo h1 { font-size: 1.1rem; }
 }
 @media (prefers-reduced-motion: reduce) { .sala-canais, .sala-membros { transition: none; } }
+
+/* ---------- Campanha: cabeçalho + abas (Sala | Regras e itens) ---------- */
+.campanha { display: grid; gap: .8rem; color: var(--texto); }
+.campanha-topo { display: flex; align-items: center; gap: .4rem 1rem; flex-wrap: wrap; padding: .8rem 1rem; background: var(--fundo-2); border: 1px solid var(--borda); border-radius: var(--raio); }
+.campanha-topo .sala-voltar { flex-basis: 100%; text-align: left; }
+.campanha-titulo { flex: 1; min-width: 12rem; display: grid; }
+.campanha-titulo h1 { font: 700 1.5rem var(--fonte-titulo); margin: 0; color: var(--texto); }
+.campanha-abas { display: flex; gap: .3rem; border-bottom: 2px solid var(--borda); background: var(--fundo-2); border-radius: var(--raio) var(--raio) 0 0; padding: 0 .3rem; }
+.campanha-abas [role="tab"] {
+  background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px;
+  padding: .55rem 1rem; font: 600 .95rem var(--fonte-texto); color: var(--texto-suave); cursor: pointer;
+}
+.campanha-abas [role="tab"][aria-selected="true"] { color: var(--primaria); border-bottom-color: var(--primaria); }
+.campanha .sala { height: calc(100dvh - 14rem); }
+
+/* Mobile: os botões ☰ e 👥 ficam no topo do canal */
+.canal-topo { align-items: center; }
+.canal-topo-texto { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; flex: 1; min-width: 0; }
+
+/* Regras e itens */
+.regras { display: grid; gap: 1rem; }
+.regras .cartao { margin: 0; background: var(--cartao); }
+.regras-status { position: sticky; top: 0; z-index: 1; background: var(--fundo); padding: .3rem .6rem; border-radius: var(--raio); justify-self: start; }
+.lista-regras { margin: .3rem 0 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
+.lista-regras small { color: var(--texto-suave); }
+.descricao-longa { white-space: pre-line; margin: 0; }
+
+/* Convite */
+.convite-codigo { font: 700 1.4rem ui-monospace, 'Courier New', monospace; letter-spacing: .12em; text-align: center; padding: .4rem; border: 2px dashed var(--primaria); border-radius: var(--raio); color: var(--primaria); background: var(--fundo); user-select: all; }
+
+/* Campanhas antigas */
+.campanhas-antigas ul { list-style: none; padding: 0; display: grid; gap: .5rem; }
+.campanhas-antigas li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; padding: .6rem .8rem; border: 1px dashed var(--borda); border-radius: var(--raio); }
+.campanhas-antigas li .acoes { margin-left: auto; }
+
+@media (max-width: 900px) {
+  .campanha .sala { height: calc(100dvh - 3.6rem); }
+  .campanha-titulo h1 { font-size: 1.2rem; }
+}

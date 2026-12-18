@@ -74,9 +74,26 @@ do $$ begin
   begin update public.membros set papel = 'mestre' where usuario_id = auth.uid(); raise exception 'virou mestre';
   exception when insufficient_privilege then null; end;
 end $$;
--- jogador não edita a campanha
-update public.campanhas set nome = 'hackeada';
-do $$ begin assert (select nome from public.campanhas) = 'A Casa Abandonada', 'jogador editou a campanha'; end $$;
+-- jogador não edita a campanha: nome, temática, descrição, regras (classes, itens)
+update public.campanhas set nome = 'hackeada', pacote = 'cyber', descricao = 'x',
+  config = '{"itensCustom": [], "classesLiberadas": ["mago"], "overrides": {"classes": {"mago": {"nome": "Hacker"}}}}';
+do $$ begin
+  assert (select nome from public.campanhas) = 'A Casa Abandonada', 'jogador editou o nome';
+  assert (select pacote from public.campanhas) = 'noir80', 'jogador trocou a temática';
+  assert (select config from public.campanhas) = '{}'::jsonb, 'jogador mexeu nas regras/itens';
+end $$;
+-- nem apagar a campanha, nem mudar o mestre, nem criar canais
+delete from public.campanhas;
+do $$ begin
+  assert (select count(*) from public.campanhas) = 1, 'jogador apagou a campanha';
+  begin update public.campanhas set mestre_id = auth.uid(); raise exception 'jogador virou dono';
+  exception when insufficient_privilege then null; end;
+  begin insert into public.canais (campanha_id, tipo, nome) values ('11111111-0000-4000-8000-000000000000', 'geral', 'outro');
+        raise exception 'jogador criou canal';
+  exception when insufficient_privilege then null; end;
+  begin update public.membros set papel = 'mestre'; raise exception 'jogador mexeu no papel';
+  exception when insufficient_privilege then null; end;
+end $$;
 -- jogador não troca o convite
 do $$ begin
   begin perform public.novo_convite('11111111-0000-4000-8000-000000000000'); raise exception 'jogador trocou o convite';
@@ -142,6 +159,9 @@ do $$ begin
   assert length(public.novo_convite('11111111-0000-4000-8000-000000000000')) = 10, 'novo convite';
   assert (select count(*) from public.ver_convite('convite123')) = 0, 'convite antigo morreu';
 end $$;
+-- mestra edita as regras (o que o jogador não conseguiu)
+update public.campanhas set config = '{"classesLiberadas": ["ladino"]}' where id = '11111111-0000-4000-8000-000000000000';
+do $$ begin assert (select config->'classesLiberadas'->>0 from public.campanhas where id = '11111111-0000-4000-8000-000000000000') = 'ladino', 'mestra não editou'; end $$;
 -- mestra não altera a ficha do jogador
 update public.fichas set nome = 'mudado';
 do $$ begin

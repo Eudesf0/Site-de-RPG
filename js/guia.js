@@ -89,7 +89,7 @@ export function criarGuia({ obterFicha, tpl, gaveta, obterCatalogo, listarCampan
       </label>
       <p class="gu-nota">${atual
     ? `Temática da mesa: <b>${esc(cat.pacote.nome)}</b>. O mestre ${atual.classesLiberadas.length ? `liberou <b>${atual.classesLiberadas.length}</b> de 12 classes` : 'liberou todas as classes'}.`
-    : `Temática: <b>${esc(cat.pacote.nome)}</b>. ${lista.length ? '' : 'Recebeu um arquivo de campanha do mestre? Importe em <a href="campanhas.html">Campanhas</a>.'}`}</p>
+    : `Temática: <b>${esc(cat.pacote.nome)}</b>. ${lista.length ? '' : 'Recebeu um convite do mestre? Entre na campanha em <a href="campanhas.html">Campanhas</a> e depois entregue a ficha na sua mesa.'}`}</p>
     </div>`;
   }
 

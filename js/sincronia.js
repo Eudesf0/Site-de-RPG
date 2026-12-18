@@ -8,13 +8,15 @@
 //      o que for mais novo aqui;
 //   2. a cada "toca:ficha-salva" (armazenamento.js): envia aquela ficha
 //      depois de 2 s sem mudanças (debounce, para não mandar a cada tecla);
-//   3. a cada "toca:ficha-removida": apaga também na nuvem.
+//   3. a cada "toca:ficha-removida": apaga também na nuvem;
+//   4. refaz a cópia de leitura das campanhas (campanha.js).
 // Um indicador ☁ no menu mostra o estado.
 // =====================================================================
 
-import { nuvemAtiva, usuarioAtual, listarFichasNuvem, enviarFichas, apagarFichasNuvem, obterPerfil } from './nuvem.js';
+import { nuvemAtiva, usuarioAtual, listarFichasNuvem, enviarFichas, apagarFichasNuvem, obterPerfil, listarCampanhasNuvem } from './nuvem.js';
 import { listarFichas, gravarDaNuvem, fichasExcluidas, esquecerExcluidas } from './armazenamento.js';
 import { mesclarFichas, idValidoNaNuvem } from './mesclagem.js';
+import { espelharTodas, campanhaParaLocal } from './campanha.js';
 
 const linkConta = () => document.querySelector('nav a[href="conta.html"]');
 function indicar(estado, titulo) {
@@ -25,6 +27,16 @@ function indicar(estado, titulo) {
 }
 
 /** Sincroniza tudo agora. Devolve um resumo ou null se não estiver logado. */
+/** Cópia de leitura das campanhas no aparelho (a Guia da ficha usa). */
+export async function atualizarEspelhoDeCampanhas(meuId) {
+  const lista = await listarCampanhasNuvem();
+  espelharTodas(lista.map((c) => campanhaParaLocal(c, {
+    mestre: c.membros?.find((m) => m.papel === 'mestre')?.perfis?.apelido || '',
+    papel: c.membros?.find((m) => m.usuario_id === meuId)?.papel || 'jogador',
+  })));
+  return lista;
+}
+
 export async function sincronizarAgora() {
   const u = await usuarioAtual();
   if (!u) { indicar('off', 'Sem conta: fichas só neste navegador'); return null; }
@@ -40,6 +52,7 @@ export async function sincronizarAgora() {
       for (const f of r.enviar) { try { await enviarFichas([f]); } catch (e) { falhas.push({ nome: f.nome || 'Sem nome', erro: e.message }); } }
     }
     for (const f of r.baixar) gravarDaNuvem(f);
+    await atualizarEspelhoDeCampanhas(u.id).catch(() => { /* sem a 002 ainda: segue só com as fichas */ });
     const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     if (falhas.length) indicar('erro', `${falhas.length} ficha(s) não subiram: ${falhas[0].erro}`);
     else indicar('ok', `Sincronizado às ${hora}`);

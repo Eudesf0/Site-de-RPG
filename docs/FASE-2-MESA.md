@@ -222,3 +222,32 @@ condições de cada um ao lado do nome.
 
 **Ainda não:** voz de verdade (a sala de voz mostra quem está presente),
 editar regras da campanha dentro da Sala, sessões/cenários/momentos.
+
+## 12. Campanhas e Sala juntas (revisão de permissões)
+
+**O problema encontrado no teste:** a página Campanhas ainda era a antiga,
+que salvava a campanha só no navegador. A Sala guardava ali uma cópia da
+campanha da nuvem — e qualquer jogador conseguia abrir essa cópia e
+renomear classes ou apagar itens do mestre. No banco nada mudava (a regra
+RLS já barrava), mas a Guia da ficha do jogador passava a usar a cópia
+alterada.
+
+**O que mudou:**
+- Uma página só: **Campanhas** (`campanhas.html`, React). Cada campanha tem
+  as abas **Sala** e **Regras e itens**. `sala.html` virou um
+  redirecionamento (os convites já enviados continuam valendo).
+- A campanha mora **só na nuvem**. Mestre edita as regras ali mesmo (salva
+  sozinho); o jogador vê um **resumo de leitura**, sem nenhum campo.
+- `js/campanha.js` virou um **espelho de leitura**: a cada sincronia, refaz
+  a cópia com o que está no banco (e apaga a de campanhas das quais a
+  pessoa saiu). Mexer na cópia não muda nada para ninguém.
+- **Sem arquivo de campanha.** Entrar = código (ou link) do convite.
+  Campanhas antigas, só do aparelho, ganham o botão “Levar para a nuvem”
+  (mantém o mesmo id, então as fichas continuam ligadas).
+- Migração **003**: as mudanças de regras chegam em tempo real para quem
+  está com a campanha aberta.
+
+**Testes de permissão** (`supabase/testes/10_testa_sala.sql` e o teste no
+navegador): o jogador NÃO consegue mudar nome, temática, descrição, regras,
+itens; não apaga a campanha; não vira dono; não cria canal; não muda o
+próprio papel — nem pela tela, nem chamando a API direto.
