@@ -1,0 +1,160 @@
+/* =====================================================================
+   sala.css — Visual da Sala da Campanha (usa as MESMAS variáveis do
+   style.css; o tema muda pela temática da campanha: data-tema na .sala).
+   Layout: grade de 3 colunas no computador; no celular, só a conversa
+   aparece e canais/membros viram gavetas laterais.
+   ===================================================================== */
+.pagina-sala { width: min(1400px, 100%); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.texto-suave { color: var(--texto-suave); }
+.link-botao { background: none; border: 0; padding: 0; color: var(--primaria); font: inherit; text-decoration: underline; cursor: pointer; }
+.link-botao.perigo { color: #e0674f; margin-top: .8rem; font-size: .85rem; }
+.status[data-tipo="ok"] { color: var(--neutro); }
+.sala-aviso { max-width: 40rem; margin: 2rem auto; }
+.descricao-curta { white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.sala-duas-colunas { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 1rem; }
+.sala-duas-colunas .form-conta { max-width: none; }
+.cartao-campanha-sala .botao { margin-top: auto; align-self: flex-start; }
+.cartao-campanha-sala h3 { margin: .2rem 0; }
+.selo-papel { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--texto-suave); }
+.selo-papel[data-papel="mestre"] { color: var(--primaria); }
+
+/* ---------- A sala ---------- */
+.sala {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) 16rem;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "topo topo topo" "erro erro erro" "canais centro membros";
+  height: calc(100dvh - 9rem);
+  min-height: 30rem;
+  background: var(--fundo);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  overflow: hidden;
+  position: relative;
+  font-family: var(--fonte-texto);
+}
+.sala-topo { grid-area: topo; display: flex; align-items: center; gap: .6rem; padding: .6rem 1rem; border-bottom: 1px solid var(--borda); background: var(--fundo-2); }
+.sala-titulo { display: flex; align-items: baseline; gap: .2rem .8rem; flex-wrap: wrap; flex: 1; min-width: 0; }
+.sala-titulo h1 { font: 700 1.3rem var(--fonte-titulo); margin: 0; color: var(--texto); }
+.sala-voltar { background: none; border: 0; color: var(--texto-suave); cursor: pointer; font: inherit; font-size: .85rem; padding: 0; }
+.sala-voltar:hover { color: var(--primaria); }
+.sala > .status { grid-area: erro; margin: 0; padding: .4rem 1rem; cursor: pointer; }
+.sala-so-celular { display: none; }
+
+.sala-canais, .sala-membros { overflow-y: auto; padding: .8rem; background: var(--fundo-2); }
+.sala-canais { grid-area: canais; border-right: 1px solid var(--borda); }
+.sala-membros { grid-area: membros; border-left: 1px solid var(--borda); display: flex; flex-direction: column; gap: 1rem; }
+.sala-canais h2, .sala-membros h2 { font: 700 .75rem var(--fonte-texto); text-transform: uppercase; letter-spacing: .1em; color: var(--texto-suave); margin: 0 0 .5rem; }
+.sala-canais ul, .membros ul { list-style: none; margin: 0 0 .8rem; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .15rem; }
+.sala-canais, .sala-membros { overflow-x: hidden; }
+
+.canal {
+  display: flex; align-items: center; gap: .5rem; width: 100%;
+  background: none; border: 0; border-radius: calc(var(--raio) / 1.5);
+  padding: .45rem .55rem; color: var(--texto-suave); font: inherit; text-align: left; cursor: pointer;
+}
+.canal:hover { background: var(--cartao); color: var(--texto); }
+.canal[aria-current="true"] { background: var(--cartao); color: var(--texto); box-shadow: inset 3px 0 0 var(--primaria); }
+.canal-icone { width: 1.3rem; text-align: center; flex: none; }
+.canal-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.canal-novas { background: var(--primaria); color: var(--primaria-texto); border-radius: 99px; font-size: .72rem; font-weight: 700; padding: 0 .45rem; }
+
+/* ---------- Centro: canal aberto ---------- */
+.sala-centro { grid-area: centro; display: flex; flex-direction: column; min-height: 0; background: var(--cartao); }
+.canal-topo { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; padding: .6rem 1rem; border-bottom: 1px solid var(--borda); }
+.canal-topo h2 { margin: 0; font: 700 1.05rem var(--fonte-titulo); }
+.canal-topo .texto-suave { font-size: .82rem; }
+
+.chat { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.chat-lista { list-style: none; margin: 0; padding: .8rem 1rem; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: .15rem; }
+.msg { padding: .35rem .5rem; border-radius: calc(var(--raio) / 1.5); margin-top: .5rem; }
+.msg:hover { background: var(--fundo-2); }
+.msg-seguida { margin-top: 0; }
+.msg-cabeca { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.msg-autor { color: var(--texto); }
+.msg-autor[data-papel="mestre"] { color: var(--primaria); }
+.msg-autor[data-papel="mestre"]::before { content: '👑 '; }
+.msg-conta { font-size: .75rem; color: var(--texto-suave); }
+.msg time { font-size: .72rem; color: var(--texto-suave); }
+.msg-texto { margin: .1rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.msg-sistema { text-align: center; color: var(--texto-suave); font-size: .82rem; font-style: italic; }
+.msg-sistema:hover { background: none; }
+
+.ficha-entregue { display: inline-grid; gap: .1rem; margin-top: .3rem; padding: .5rem .8rem; border: 1px solid var(--borda); border-left: 4px solid var(--primaria); border-radius: var(--raio); background: var(--fundo); }
+.ficha-entregue-selo { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--primaria); font-weight: 700; }
+
+.chat-escrever { display: flex; gap: .5rem; padding: .7rem 1rem; border-top: 1px solid var(--borda); align-items: flex-end; }
+.chat-escrever textarea {
+  flex: 1; resize: none; max-height: 8rem; field-sizing: content; min-height: 2.6rem;
+  font: inherit; color: var(--texto); background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--raio); padding: .55rem .7rem;
+}
+.chat-escrever textarea:focus { outline: 2px solid var(--primaria); outline-offset: 1px; }
+.chat > .status { padding: 0 1rem .5rem; margin: 0; }
+
+/* ---------- Mesa do jogador ---------- */
+.painel-mesa { padding: .8rem 1rem; border-bottom: 1px solid var(--borda); background: var(--fundo-2); display: grid; gap: .5rem; }
+.painel-mesa p { margin: 0; }
+.painel-mesa select { font: inherit; padding: .4rem; border-radius: var(--raio); border: 1px solid var(--borda); background: var(--fundo); color: var(--texto); max-width: 100%; }
+
+.cartao-ficha-mestre { display: grid; gap: .6rem; max-width: 34rem; }
+.cartao-ficha-mestre header { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+.cartao-ficha-mestre h3 { margin: 0; font: 700 1.2rem var(--fonte-titulo); }
+.cfm-ca { display: grid; place-items: center; min-width: 3.2rem; padding: .2rem .4rem; border: 2px solid var(--escudo); border-radius: .6rem .6rem 1.4rem 1.4rem; }
+.cfm-ca small { font-size: .65rem; color: var(--texto-suave); }
+.cfm-ca strong { font-size: 1.3rem; line-height: 1; }
+.cfm-pv { display: grid; gap: .2rem; font-size: .85rem; }
+.cfm-barra { height: .5rem; background: var(--fundo); border: 1px solid var(--borda); border-radius: 99px; overflow: hidden; }
+.cfm-barra span { display: block; height: 100%; background: var(--vida); }
+.cfm-atributos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: .3rem; }
+.cfm-atributos li { display: grid; place-items: center; padding: .3rem 0; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--cartao); }
+.cfm-atributos small { font-size: .62rem; color: var(--texto-suave); letter-spacing: .06em; }
+.cfm-atributos strong { font-size: 1.05rem; }
+.cfm-atributos span { font-size: .7rem; color: var(--texto-suave); }
+.cartao-ficha-mestre footer { font-size: .78rem; }
+
+/* ---------- Membros ---------- */
+.membro { display: flex; align-items: center; gap: .2rem; }
+.membro-botao { display: flex; align-items: center; gap: .55rem; flex: 1; min-width: 0; padding: .35rem .45rem; background: none; border: 0; border-radius: calc(var(--raio) / 1.5); color: var(--texto); font: inherit; text-align: left; }
+button.membro-botao { cursor: pointer; }
+button.membro-botao:hover { background: var(--cartao); }
+.membro-nomes { display: grid; min-width: 0; }
+.membro-nomes strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }
+.membro-nomes small { color: var(--texto-suave); font-size: .75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.membro[data-papel="mestre"] .membro-nomes strong { color: var(--primaria); }
+.membro-ponto { width: .6rem; height: .6rem; border-radius: 50%; background: var(--borda); flex: none; }
+.membro-ponto[data-online="true"] { background: var(--neutro); box-shadow: 0 0 6px var(--neutro); }
+.membro-remover { min-width: 1.8rem !important; min-height: 1.8rem !important; padding: 0; font-size: 1rem; opacity: .5; }
+.membro-remover:hover { opacity: 1; color: #e0674f; }
+
+.painel-mestre { border-top: 1px solid var(--borda); padding-top: .8rem; display: grid; gap: .5rem; }
+.painel-mestre p { margin: 0; font-size: .82rem; }
+.convite { display: grid; gap: .2rem; font-size: .8rem; color: var(--texto-suave); }
+.convite input { font: .8rem var(--fonte-texto); padding: .4rem; border-radius: var(--raio); border: 1px solid var(--borda); background: var(--fundo); color: var(--texto); width: 100%; }
+
+/* ---------- Voz ---------- */
+.voz { padding: 1rem; display: grid; gap: 1rem; align-content: start; overflow-y: auto; }
+.voz-palco { display: flex; flex-wrap: wrap; gap: 1rem; min-height: 8rem; align-items: flex-start; }
+.voz-pessoa { display: grid; justify-items: center; gap: .2rem; width: 7rem; text-align: center; }
+.voz-pessoa small { color: var(--texto-suave); font-size: .72rem; }
+.voz-avatar { width: 4rem; height: 4rem; border-radius: 50%; display: grid; place-items: center; font: 700 1.6rem var(--fonte-titulo); background: var(--fundo-2); border: 2px solid var(--borda); }
+.voz-pessoa[data-papel="mestre"] .voz-avatar { border-color: var(--primaria); }
+
+/* ---------- Celular: gavetas ---------- */
+@media (max-width: 900px) {
+  .pagina-sala { padding-left: .5rem; padding-right: .5rem; padding-top: .5rem; }
+  .sala { grid-template-columns: minmax(0, 1fr); grid-template-areas: "topo" "erro" "centro"; height: calc(100dvh - 1rem); min-height: 26rem; }
+  .sala-so-celular { display: inline-flex; }
+  .sala-canais, .sala-membros {
+    position: absolute; top: 0; bottom: 0; z-index: 3; width: min(18rem, 85%);
+    transition: transform .2s; box-shadow: var(--sombra);
+  }
+  .sala-canais { left: 0; transform: translateX(-105%); }
+  .sala-membros { right: 0; transform: translateX(105%); }
+  .sala[data-gaveta="canais"] .sala-canais, .sala[data-gaveta="membros"] .sala-membros { transform: none; }
+  .sala-veu { position: absolute; inset: 0; z-index: 2; background: rgba(0, 0, 0, .45); border: 0; }
+  .cfm-atributos { grid-template-columns: repeat(3, 1fr); }
+  .sala-titulo h1 { font-size: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .sala-canais, .sala-membros { transition: none; } }

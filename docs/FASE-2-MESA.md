@@ -183,3 +183,42 @@ condições de cada um ao lado do nome.
 4. **Tabletop 2D** + névoa + iniciativa → luz dinâmica → dados 3D.
 5. **Voz** (P2P primeiro).
 6. **Minijogos** (Quadro de pistas e Mergulho na Rede primeiro).
+
+## 11. Sala da Campanha — o que foi feito (passo 1)
+
+**Banco** (`supabase/migrations/002_sala_da_campanha.sql`):
+
+| Tabela | Para quê | Quem vê |
+|---|---|---|
+| `campanhas` | nome, temática, descrição, regras (`config`), código do convite | só membros |
+| `membros` | quem está na campanha, papel (mestre/jogador), ficha ligada, nome do personagem | membros da mesma campanha |
+| `canais` | `geral`, `voz`, `privado` (jogador ↔ mestre), `mesa` (entrega da ficha) | mestre vê todos; jogador vê geral, voz e os próprios |
+| `mensagens` | texto, ficha entregue, aviso do sistema | quem vê o canal |
+
+- Entrar só pelo **convite** (`entrar_na_campanha(codigo)`); trocar o convite
+  (`novo_convite`) mata o link antigo. Ninguém se promove a mestre: a coluna
+  `papel` não pode ser alterada pelo site.
+- O mestre **lê** as fichas ligadas à campanha, mas não altera.
+- **Lição aprendida (testada):** `insert ... returning` em `campanhas` falha,
+  porque a regra de leitura é checada antes do gatilho tornar o criador
+  membro. Por isso o site gera o id no navegador e cria sem pedir retorno.
+- **Testes de segurança:** `supabase/testes/rodar.sh` sobe as migrações num
+  PostgreSQL local (com um "mini-Supabase" simulado) e testa mestra, jogador e
+  intrusa. Também confere que cada migração pode rodar duas vezes.
+
+**Tela** (`sala.html` + `app/`, React + Vite):
+
+- `app/logica.js` — regras puras (rotas, nomes de canal, ordem, resumo da
+  ficha), testadas em `tests/sala.test.js`.
+- `app/api.js` — conversa com o Supabase usando o **mesmo cliente** de
+  `js/nuvem.js` (quem entrou na conta já está logado na Sala).
+- `app/telas/` (Lista, Convite, Sala) e `app/componentes/` (Chat, Membros,
+  Voz, PainelMesa, PainelMestre).
+- **Tempo real:** mensagens novas e mudanças de membros chegam sozinhas
+  (Supabase Realtime, respeitando as regras); a **presença** mostra quem está
+  com a sala aberta (bolinha verde).
+- O resto do site continua sem build. Só a Sala passa pelo Vite; o robô de
+  publicação roda `npm ci && npm run build` e copia `_build/` por cima.
+
+**Ainda não:** voz de verdade (a sala de voz mostra quem está presente),
+editar regras da campanha dentro da Sala, sessões/cenários/momentos.

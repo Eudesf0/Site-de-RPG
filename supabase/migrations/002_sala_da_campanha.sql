@@ -46,6 +46,14 @@ create table if not exists public.membros (
   primary key (campanha_id, usuario_id)
 );
 create index if not exists membros_usuario_idx on public.membros (usuario_id);
+-- Segundo vínculo, com o PERFIL: permite pedir "membros com o apelido" numa
+-- consulta só (o PostgREST junta tabelas seguindo chaves estrangeiras).
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'membros_perfil_fk') then
+    alter table public.membros add constraint membros_perfil_fk
+      foreign key (usuario_id) references public.perfis (id) on delete cascade;
+  end if;
+end $$;
 
 create table if not exists public.canais (
   id          uuid primary key default gen_random_uuid(),
@@ -151,7 +159,6 @@ create or replace function public.entrar_na_campanha(codigo text) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare
   c_id uuid;
-  apelido text;
 begin
   if auth.uid() is null then raise exception 'É preciso entrar na conta.'; end if;
   select id into c_id from public.campanhas where codigo_convite = codigo;
@@ -160,11 +167,10 @@ begin
     return c_id;   -- já é membro: só devolve
   end if;
   insert into public.membros (campanha_id, usuario_id, papel) values (c_id, auth.uid(), 'jogador');
-  select coalesce(nullif(p.apelido, ''), 'Alguém') into apelido from public.perfis p where p.id = auth.uid();
   insert into public.canais (campanha_id, tipo, nome, dono_id)
     values (c_id, 'mesa', 'mesa', auth.uid()) on conflict do nothing;
   insert into public.mensagens (canal_id, autor_id, tipo, texto)
-    select k.id, auth.uid(), 'sistema', coalesce(apelido, 'Alguém') || ' entrou na campanha.'
+    select k.id, auth.uid(), 'sistema', 'entrou na campanha.'   -- a tela mostra "<nome> entrou na campanha." 
     from public.canais k where k.campanha_id = c_id and k.tipo = 'geral';
   return c_id;
 end;
@@ -177,9 +183,14 @@ declare k uuid;
 begin
   if not public.eh_membro(campanha) then raise exception 'Você não está nesta campanha.'; end if;
   if public.eh_mestre(campanha) then raise exception 'O mestre já vê todos os privados.'; end if;
-  insert into public.canais (campanha_id, tipo, nome, dono_id)
-    values (campanha, 'privado', 'privado', auth.uid()) on conflict do nothing;
   select id into k from public.canais where campanha_id = campanha and tipo = 'privado' and dono_id = auth.uid();
+  if k is null then
+    insert into public.canais (campanha_id, tipo, nome, dono_id)
+      values (campanha, 'privado', 'privado', auth.uid()) returning id into k;
+    -- O aviso chega ao mestre em tempo real (e faz o canal novo aparecer para ele)
+    insert into public.mensagens (canal_id, autor_id, tipo, texto)
+      values (k, auth.uid(), 'sistema', 'pediu uma conversa privada com o mestre.');
+  end if;
   return k;
 end;
 $$;
@@ -268,13 +279,10 @@ drop policy if exists "ficha: mestre ve as da campanha" on public.fichas;
 create policy "ficha: mestre ve as da campanha" on public.fichas for select to authenticated
   using (campanha_id is not null and public.eh_mestre(campanha_id));
 
--- Agora que campanhas existe, ficha.campanha_id vira chave estrangeira.
--- (Se a ficha apontar para uma campanha que não está na nuvem, o vínculo é limpo.)
-update public.fichas f set campanha_id = null
-  where campanha_id is not null and not exists (select 1 from public.campanhas c where c.id = f.campanha_id);
-alter table public.fichas drop constraint if exists fichas_campanha_fk;
-alter table public.fichas add constraint fichas_campanha_fk
-  foreign key (campanha_id) references public.campanhas (id) on delete set null;
+-- Obs.: fichas.campanha_id NÃO vira chave estrangeira de propósito: a ficha
+-- pode apontar para uma campanha que só existe no aparelho do mestre (a
+-- página Campanhas), e a sincronia não pode quebrar por isso. Se a campanha
+-- for apagada na nuvem, a ficha só deixa de aparecer para o mestre.
 
 revoke all on public.campanhas, public.membros, public.canais, public.mensagens from anon;
 

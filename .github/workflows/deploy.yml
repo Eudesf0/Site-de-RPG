@@ -3,7 +3,8 @@
 #
 # ESTUDO APLICADO: a cada push, o GitHub liga uma máquina virtual,
 # baixa o código e executa os passos abaixo.
-#   1. job "testes": roda `npm test` em QUALQUER branch e pull request.
+#   1. job "testes": roda `npm test` e monta a Sala (Vite) em QUALQUER
+#      branch e pull request — se o React não compilar, nada sobe.
 #   2. job "publicar": só na branch main, e só se os testes passarem,
 #      envia os arquivos para o GitHub Pages (o site no ar).
 # Se um teste falhar, o site antigo continua no ar — nada quebrado sobe.
@@ -30,7 +31,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npm test
+      - run: npm run build
 
   publicar:
     needs: testes
@@ -44,10 +48,19 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Montar a Sala da Campanha (React → JS comum)
+        run: npm run build
       - name: Separar só os arquivos do site
         run: |
           mkdir _site
           cp -r *.html manifest.webmanifest css js assets fonts _site/
+          # a sala.html "de verdade" é a montada pelo Vite (substitui a de código-fonte)
+          cp -r _build/* _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

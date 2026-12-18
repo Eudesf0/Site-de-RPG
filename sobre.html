@@ -29,6 +29,7 @@
     <nav aria-label="Principal">
       <a href="fichas.html">Fichas</a>
       <a href="campanhas.html">Campanhas</a>
+      <a href="sala.html">Sala</a>
       <a href="dados.html">Dados</a>
       <a href="roadmap.html">Plano vs Realidade</a>
       <a href="sobre.html" aria-current="page">Estudo Aplicado</a>
@@ -68,6 +69,7 @@
         <li><code>js/catalogo.js</code> — junta as camadas SRD → temática → campanha numa função pura e testada.</li>
         <li><code>js/guia.js</code> — a Guia de apoio da criação da ficha. <code>js/campanha.js</code> e <code>js/campanhas.js</code> — as campanhas do mestre.</li>
         <li><code>js/nuvem.js</code>, <code>js/sincronia.js</code>, <code>js/mesclagem.js</code>, <code>js/conta.js</code> — conta e fichas na nuvem (Supabase). <code>supabase/migrations/</code> — o SQL do banco, comentado.</li>
+        <li><code>sala.html</code> + <code>app/</code> — a Sala da Campanha, em <strong>React</strong> (montada pelo Vite): canais, conversa em tempo real, membros, entrega de ficha ao mestre. <code>supabase/testes/</code> — testes das regras de segurança num PostgreSQL local.</li>
         <li><code>js/armazenamento.js</code> — salvar, listar, duplicar, exportar e importar fichas.</li>
         <li><code>js/dados-ui.js</code>, <code>js/rolador.js</code>, <code>js/fichas.js</code> — rolador e lista de fichas.</li>
         <li><code>css/style.css</code> — visual e os três temas (variáveis CSS).</li>

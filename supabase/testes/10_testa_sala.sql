@@ -106,6 +106,8 @@ update public.membros set ficha_id = 'dddddddd-0000-4000-8000-000000000004', per
   where usuario_id = auth.uid();
 do $$ begin
   assert (select count(*) from public.canais) = 4, 'geral, voz, mesa e privado';
+  assert (select count(*) from public.mensagens m join public.canais k on k.id = m.canal_id
+          where k.tipo = 'privado' and m.tipo = 'sistema') = 1, 'um aviso só no privado (abrir 2x não repete)';
   assert (select personagem_nome from public.membros where usuario_id = auth.uid()) = 'Rita Valente', 'nome do personagem';
 end $$;
 
@@ -150,12 +152,29 @@ end $$;
 -- mestra expulsa o jogador
 delete from public.membros where usuario_id = 'bbbbbbbb-0000-4000-8000-000000000002';
 do $$ begin assert (select count(*) from public.membros) = 1, 'mestra expulsou'; end $$;
--- apagar a campanha solta a ficha (campanha_id vira nulo)
+-- membros com apelido numa consulta só (como o site pede)
+do $$ begin
+  assert (select p.apelido from public.membros m join public.perfis p on p.id = m.usuario_id) = 'mestra', 'apelido';
+end $$;
+-- apagar a campanha: canais e mensagens vão junto; a ficha continua do jogador
 delete from public.campanhas;
 reset role;
 do $$ begin
-  assert (select campanha_id from public.fichas) is null, 'ficha ficou presa à campanha apagada';
+  assert (select count(*) from public.fichas) = 1, 'a ficha do jogador sumiu';
   assert (select count(*) from public.canais) = 0 and (select count(*) from public.mensagens) = 0, 'cascata';
 end $$;
+
+-- LIÇÃO: insert ... RETURNING (o .select() do supabase-js) FALHA aqui, porque a
+-- regra de leitura é conferida antes do gatilho tornar a pessoa membro.
+-- Por isso o site gera o id no navegador e cria SEM pedir a linha de volta.
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-4000-8000-000000000001', false); set role authenticated;
+do $$ declare x uuid; begin
+  begin insert into public.campanhas (nome) values ('Com retorno') returning id into x;
+        raise exception 'returning passou (a lição mudou?)';
+  exception when insufficient_privilege then null; end;
+end $$;
+insert into public.campanhas (id, nome) values ('22222222-0000-4000-8000-000000000000', 'Sem retorno');
+do $$ begin assert (select nome from public.campanhas where id = '22222222-0000-4000-8000-000000000000') = 'Sem retorno', 'criar sem retorno'; end $$;
+reset role;
 
 select 'TODOS OS TESTES DA SALA PASSARAM' as resultado;

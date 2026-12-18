@@ -18,9 +18,13 @@ create table auth.users (
 );
 
 -- No Supabase, auth.uid() lê o "sub" do token de quem fez o pedido.
--- Aqui lemos uma variável de sessão que os testes definem.
-create function auth.uid() returns uuid language sql stable as $$
-  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+-- Aqui serve dos dois jeitos: a variável que os testes SQL definem, ou o
+-- token inteiro que o PostgREST coloca em request.jwt.claims.
+create or replace function auth.uid() returns uuid language sql stable as $$
+  select coalesce(
+    nullif(current_setting('request.jwt.claim.sub', true), ''),
+    nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'
+  )::uuid
 $$;
 
 create publication supabase_realtime;

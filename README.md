@@ -18,7 +18,9 @@ Recursos: criar / editar / duplicar / excluir fichas, salvamento automático, ex
 
 ```bash
 npm test      # testes das regras (Node 18+)
-npm run dev   # servidor em http://localhost:8080
+npm install   # uma vez: baixa React e Vite (só a Sala usa)
+npm run dev   # servidor em http://localhost:5173 (site inteiro + Sala)
+npm run build # monta a Sala em _build/ (o robô faz isso ao publicar)
 ```
 
 ## Publicação (GitHub Pages)
