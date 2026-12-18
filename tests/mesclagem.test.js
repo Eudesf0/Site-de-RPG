@@ -1,6 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mesclarFichas, idValidoNaNuvem } from '../js/mesclagem.js';
+import { mesclarFichas, idValidoNaNuvem, prepararParaNuvem } from '../js/mesclagem.js';
+
+test('ficha antiga sem datas ganha datas antes de subir (bug da sincronia)', () => {
+  const agora = '2026-12-18T12:00:00.000Z';
+  const r = prepararParaNuvem({ id: 'x', templateId: 'fantasia-5e' }, agora);
+  assert.equal(r.criadaEm, agora);
+  assert.equal(r.atualizadaEm, agora);
+  assert.equal(r.nome, '');
+  const s = prepararParaNuvem({ id: 'y', criadaEm: '2026-01-01T00:00:00Z' }, agora);
+  assert.equal(s.atualizadaEm, '2026-01-01T00:00:00Z');
+});
 
 const A = '11111111-1111-4111-8111-111111111111';
 const B = '22222222-2222-4222-8222-222222222222';

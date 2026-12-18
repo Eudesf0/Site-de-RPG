@@ -33,10 +33,17 @@ export async function sincronizarAgora() {
     const r = mesclarFichas(listarFichas(), await listarFichasNuvem(), fichasExcluidas());
     await apagarFichasNuvem(r.apagarNaNuvem);
     esquecerExcluidas(r.apagarNaNuvem);
-    await enviarFichas(r.enviar);
+    // Envia em lote; se o lote falhar, tenta uma por uma — assim UMA ficha
+    // com problema não impede as outras de subirem.
+    const falhas = [];
+    try { await enviarFichas(r.enviar); } catch {
+      for (const f of r.enviar) { try { await enviarFichas([f]); } catch (e) { falhas.push({ nome: f.nome || 'Sem nome', erro: e.message }); } }
+    }
     for (const f of r.baixar) gravarDaNuvem(f);
-    indicar('ok', `Sincronizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`);
-    return { enviadas: r.enviar.length, baixadas: r.baixar.length, ignoradas: r.ignoradas.length };
+    const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    if (falhas.length) indicar('erro', `${falhas.length} ficha(s) não subiram: ${falhas[0].erro}`);
+    else indicar('ok', `Sincronizado às ${hora}`);
+    return { enviadas: r.enviar.length - falhas.length, baixadas: r.baixar.length, ignoradas: r.ignoradas.length, falhas };
   } catch (e) {
     indicar('erro', e.message);
     throw e;

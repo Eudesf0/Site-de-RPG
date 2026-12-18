@@ -988,3 +988,17 @@ body[data-tema="toca"] {
 .form-conta .botao, .form-conta .botao-sec { justify-self: start; }
 #form-perfil { display: grid; gap: .6rem; }
 @media (prefers-reduced-motion: reduce) { .link-conta[data-nuvem="sincronizando"]::before { animation: none; } }
+.botao-github { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; background: #24292f; border-color: #24292f; color: #fff; min-height: 2.8rem; }
+.botao-github:hover { background: #32383f; }
+.ou { display: flex; align-items: center; gap: .6rem; color: var(--texto-suave); font-size: .8rem; margin: .2rem 0; }
+.ou::before, .ou::after { content: ''; flex: 1; border-top: 1px solid var(--borda); }
+.form-conta .abas { margin-bottom: .3rem; }
+.form-conta [role="tabpanel"] form { display: grid; gap: .7rem; }
+.form-conta .botao-link { justify-self: start; font-size: .85rem; }
+.status[data-tipo="erro"] { color: #e0674f; }
+.placar-nuvem { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.placar-nuvem div { border: 1px solid var(--borda); border-radius: var(--raio); padding: .6rem; text-align: center; display: grid; }
+.placar-nuvem strong { font: 700 2rem var(--fonte-titulo); color: var(--primaria); line-height: 1.1; }
+.placar-nuvem span { font-size: .8rem; color: var(--texto-suave); }
+.falhas-sinc { margin: 0; padding-left: 1.1rem; font-size: .85rem; color: #e0674f; }
+.form-conta .abas { flex-wrap: nowrap; overflow-x: auto; }

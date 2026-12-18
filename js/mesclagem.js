@@ -18,6 +18,16 @@ export const idValidoNaNuvem = (id) => UUID.test(String(id || ''));
 const quando = (f) => Date.parse(f?.atualizadaEm || 0) || 0;
 
 /**
+ * Completa o que o banco exige antes de enviar. Fichas criadas em
+ * versões antigas do site podem não ter as datas — e UMA ficha sem data
+ * fazia o banco recusar o pacote inteiro (era o bug da sincronia).
+ */
+export function prepararParaNuvem(ficha, agora = new Date().toISOString()) {
+  const atualizadaEm = ficha.atualizadaEm || ficha.criadaEm || agora;
+  return { ...ficha, nome: String(ficha.nome ?? ''), criadaEm: ficha.criadaEm || atualizadaEm, atualizadaEm };
+}
+
+/**
  * @param {object[]} locais     fichas do navegador
  * @param {object[]} nuvem      fichas da nuvem (o objeto `dados` de cada linha)
  * @param {string[]} excluidas  ids apagados neste navegador desde a última sincronia

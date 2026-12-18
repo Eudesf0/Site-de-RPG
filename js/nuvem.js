@@ -14,6 +14,8 @@
 //   clica e volta logada. Sem senha para esquecer ou vazar.
 // =====================================================================
 
+import { prepararParaNuvem } from './mesclagem.js';
+
 export const SUPABASE_URL = 'https://wcrtufljrvotoonftmfk.supabase.co';
 export const SUPABASE_CHAVE_PUBLICA = 'sb_publishable_VB0_iSjgdURmUVZ3_iRTUQ_YIJUEnnQ';
 const BIBLIOTECA = new URL('./vendor/supabase-2.120.1.js', import.meta.url).href;
@@ -59,17 +61,69 @@ export async function usuarioAtual() {
   return data.session?.user || null;
 }
 
+/** Avisa mudanças de conta. `evento` inclui PASSWORD_RECOVERY (link de nova senha). */
 export async function aoMudarConta(callback) {
   const c = await cliente();
-  c.auth.onAuthStateChange((_evento, sessao) => callback(sessao?.user || null));
+  c.auth.onAuthStateChange((evento, sessao) => callback(sessao?.user || null, evento));
 }
+
+const paginaDeVolta = () => `${location.origin}${location.pathname}`;
 
 /** Envia o link mágico. Volta para a página atual depois do clique. */
 export async function entrarComEmail(email) {
   const c = await cliente();
-  const volta = `${location.origin}${location.pathname}`;
-  const { error } = await c.auth.signInWithOtp({ email, options: { emailRedirectTo: volta } });
+  const { error } = await c.auth.signInWithOtp({ email, options: { emailRedirectTo: paginaDeVolta() } });
   if (error) throw traduzirErro(error);
+}
+
+/** Login do dia a dia: e-mail e senha. A sessão fica guardada no aparelho. */
+export async function entrarComSenha(email, senha) {
+  const c = await cliente();
+  const { error } = await c.auth.signInWithPassword({ email, password: senha });
+  if (error) throw traduzirErro(error);
+}
+
+/**
+ * Cria a conta com senha. Se o Supabase exigir confirmação de e-mail,
+ * devolve { confirmar: true } (a pessoa confirma UMA vez e depois só usa a senha).
+ */
+export async function criarConta(email, senha) {
+  const c = await cliente();
+  const { data, error } = await c.auth.signUp({ email, password: senha, options: { emailRedirectTo: paginaDeVolta(), data: { tem_senha: true } } });
+  if (error) throw traduzirErro(error);
+  // E-mail já cadastrado: o Supabase devolve um usuário sem "identities" (por segurança, sem erro)
+  if (data.user && data.user.identities?.length === 0) throw new Error('Este e-mail já tem conta. Use “Entrar” — ou “Esqueci a senha”, se a conta foi criada pelo link.');
+  return { confirmar: !data.session };
+}
+
+/** Manda o link para criar uma senha nova. */
+export async function recuperarSenha(email) {
+  const c = await cliente();
+  const { error } = await c.auth.resetPasswordForEmail(email, { redirectTo: paginaDeVolta() });
+  if (error) throw traduzirErro(error);
+}
+
+/** Define (ou troca) a senha de quem já está logado — inclusive quem entrou pelo link. */
+export async function definirSenha(senha) {
+  const c = await cliente();
+  const { error } = await c.auth.updateUser({ password: senha, data: { tem_senha: true } });
+  if (error) throw traduzirErro(error);
+}
+
+/** Login com um clique pelo GitHub (precisa ser ativado no painel do Supabase). */
+export async function entrarComGitHub() {
+  const c = await cliente();
+  const { error } = await c.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: paginaDeVolta() } });
+  if (error) throw traduzirErro(error);
+}
+
+/** Quais formas de login estão ligadas no projeto (lido do próprio Supabase). */
+export async function formasDeLogin() {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_CHAVE_PUBLICA } });
+    const j = await r.json();
+    return { github: !!j.external?.github, google: !!j.external?.google };
+  } catch { return { github: false, google: false }; }
 }
 
 export async function sair() {
@@ -99,15 +153,18 @@ export async function salvarPerfil({ apelido }) {
 // ---------------------------------------------------------------------
 // Fichas
 // ---------------------------------------------------------------------
-const linhaDaFicha = (f) => ({
-  id: f.id,
-  nome: String(f.nome || '').slice(0, 120),
-  template_id: f.templateId,
-  campanha_id: /^[0-9a-f-]{36}$/i.test(f.campanhaId || '') ? f.campanhaId : null,
-  dados: f,
-  criada_em: f.criadaEm,
-  atualizada_em: f.atualizadaEm,
-});
+const linhaDaFicha = (bruta) => {
+  const f = prepararParaNuvem(bruta);
+  return {
+    id: f.id,
+    nome: f.nome.slice(0, 120),
+    template_id: f.templateId,
+    campanha_id: /^[0-9a-f-]{36}$/i.test(f.campanhaId || '') ? f.campanhaId : null,
+    dados: f,
+    criada_em: f.criadaEm,
+    atualizada_em: f.atualizadaEm,
+  };
+};
 
 export async function listarFichasNuvem() {
   const c = await cliente();
@@ -119,7 +176,8 @@ export async function listarFichasNuvem() {
 export async function enviarFichas(fichas) {
   if (!fichas.length) return;
   const c = await cliente();
-  const { error } = await c.from('fichas').upsert(fichas.map(linhaDaFicha));
+  // defaultToNull: false → campo ausente usa o PADRÃO da coluna (ex.: dono_id = auth.uid())
+  const { error } = await c.from('fichas').upsert(fichas.map(linhaDaFicha), { defaultToNull: false });
   if (error) throw traduzirErro(error);
 }
 
@@ -138,6 +196,14 @@ function traduzirErro(e) {
   if (/rate limit|too many|seconds/i.test(m)) return new Error('Muitos pedidos seguidos. Espere um pouco e tente de novo (o e-mail grátis do Supabase tem limite por hora).');
   if (/invalid.*email|email.*invalid/i.test(m)) return new Error('Esse e-mail não parece válido.');
   if (/schema cache|does not exist|PGRST205/i.test(m)) return new Error('O banco ainda não foi preparado (falta rodar o SQL da migração 001).');
+  if (/invalid login credentials/i.test(m)) return new Error('E-mail ou senha incorretos. Se a conta foi criada pelo link, use “Esqueci a senha” para criar uma.');
+  if (/email not confirmed/i.test(m)) return new Error('Falta confirmar o e-mail: abra o link que enviamos no cadastro.');
+  if (/already registered|already been registered/i.test(m)) return new Error('Este e-mail já tem conta. Use “Entrar”.');
+  if (/password.*(at least|characters|weak)/i.test(m)) return new Error('Senha fraca: use pelo menos 8 caracteres, misturando letras e números.');
+  if (/provider is not enabled|unsupported provider/i.test(m)) return new Error('O login pelo GitHub ainda não foi ativado no Supabase.');
+  if (/same.*password|different from the old/i.test(m)) return new Error('A nova senha precisa ser diferente da atual.');
+  if (/not-null|null value/i.test(m)) return new Error(`O banco recusou uma ficha incompleta (${m}).`);
+  if (/row-level security|permission denied/i.test(m)) return new Error('O banco recusou por permissão. Saia e entre de novo na conta.');
   if (/fetch|network/i.test(m)) return new Error('Sem conexão com a nuvem agora. Suas fichas continuam salvas neste navegador.');
   return new Error(m);
 }
