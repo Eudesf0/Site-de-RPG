@@ -1,6 +1,6 @@
 // =====================================================================
 // dados-ui.js — Bandeja de dados reutilizável (histórico de rolagens).
-// Usada na página da ficha e na página do rolador.
+// Usada na página da ficha (o rolador avulso saiu: os dados ficam na ficha).
 // =====================================================================
 
 import { rolar, comSinal } from './regras.js';

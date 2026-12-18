@@ -45,7 +45,7 @@ export function cliente() {
     });
     c.auth.onAuthStateChange((_evento, sessao) => {
       if (sessao) localStorage.setItem(CHAVE_ATIVA, '1');
-      else localStorage.removeItem(CHAVE_ATIVA);
+      else { localStorage.removeItem(CHAVE_ATIVA); localStorage.removeItem('toca.apelido'); }
     });
     return c;
   });

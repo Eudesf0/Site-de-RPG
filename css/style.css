@@ -1002,3 +1002,55 @@ body[data-tema="toca"] {
 .placar-nuvem span { font-size: .8rem; color: var(--texto-suave); }
 .falhas-sinc { margin: 0; padding-left: 1.1rem; font-size: .85rem; color: #e0674f; }
 .form-conta .abas { flex-wrap: nowrap; overflow-x: auto; }
+
+/* =====================================================================
+   v6 — Menu reorganizado: Minhas fichas · Campanhas · Sobre · [conta ▾]
+   O menu da conta é um <details>: abre e fecha sem JavaScript.
+   ===================================================================== */
+.topo { position: relative; z-index: 30; }   /* o menu da conta abre por cima do conteúdo */
+.topo nav { align-items: center; }
+.menu-conta { position: relative; }
+.menu-conta > summary {
+  list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: .1rem;
+  padding: .3rem .7rem; border: 1px solid var(--borda); border-radius: 99px;
+  font-size: .92rem; font-weight: 600; color: var(--texto); max-width: 14rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.menu-conta > summary::-webkit-details-marker { display: none; }
+.menu-conta > summary::after { content: '▾'; margin-left: .35rem; font-size: .75rem; opacity: .7; }
+.menu-conta > summary:hover, .menu-conta[open] > summary, .menu-conta > summary[aria-current="page"] { border-color: var(--primaria); color: var(--primaria); }
+.menu-conta[data-logado="nao"] > summary::before { content: none; }
+.menu-conta-lista {
+  position: absolute; right: 0; top: calc(100% + .4rem); z-index: 20; min-width: 14rem;
+  display: grid; padding: .35rem; background: var(--cartao); border: 1px solid var(--borda);
+  border-radius: var(--raio); box-shadow: var(--sombra);
+}
+.topo nav .menu-conta-lista a { padding: .55rem .7rem; border: 0; border-radius: calc(var(--raio) / 1.5); color: var(--texto); font-size: .92rem; }
+.topo nav .menu-conta-lista a:hover { background: var(--fundo-2); color: var(--primaria); }
+.menu-conta[data-logado="nao"] .so-logado, .menu-conta[data-logado="sim"] .so-visitante,
+.menu-conta:not([data-logado]) .so-logado { display: none; }
+
+/* Abas de página (Conta, Sobre) */
+.abas-pagina { display: flex; flex-wrap: wrap; gap: .3rem; border-bottom: 2px solid var(--borda); margin: 1rem 0 1.2rem; }
+.abas-pagina [role="tab"] {
+  background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer;
+  padding: .6rem 1rem; font: 600 1rem var(--fonte-texto); color: var(--texto-suave);
+}
+.abas-pagina [role="tab"][aria-selected="true"] { color: var(--primaria); border-bottom-color: var(--primaria); }
+.abas-pagina [role="tab"]:hover { color: var(--texto); }
+
+/* Meu perfil */
+.perfil-topo { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.perfil-avatar { width: 4rem; height: 4rem; border-radius: 50%; display: grid; place-items: center; font: 700 1.8rem var(--fonte-titulo); background: var(--fundo-2); border: 2px solid var(--primaria); color: var(--primaria); flex: none; }
+.perfil-topo h2 { margin: 0; }
+.lista-perfil { list-style: none; padding: 0; margin: .4rem 0; display: grid; gap: .35rem; }
+.lista-perfil li { display: flex; justify-content: space-between; gap: .8rem; padding: .45rem .6rem; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--fundo-2); }
+.lista-perfil small { color: var(--texto-suave); white-space: nowrap; }
+.dados-conta { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1rem; margin: 0; }
+.dados-conta dt { color: var(--texto-suave); }
+.dados-conta dd { margin: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .menu-conta > summary { font-size: .85rem; max-width: 10rem; }
+  .menu-conta-lista { right: auto; left: 0; }
+}

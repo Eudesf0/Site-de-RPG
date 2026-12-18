@@ -8,13 +8,15 @@
 //   • Link por e-mail → sem senha (o "link mágico");
 //   • GitHub          → um clique (o botão só aparece se o mestre do
 //                       projeto ativar o GitHub no painel do Supabase).
-// Logado: apelido, definir/trocar senha, placar das fichas e sincronia.
+// Logado: abas Meu perfil (apelido, dados, fichas, campanhas) e
+// Configurações (senha, sincronia, sair).
 // =====================================================================
 
 import {
   entrarComEmail, entrarComSenha, criarConta, recuperarSenha, definirSenha, entrarComGitHub, formasDeLogin,
-  sair, usuarioAtual, obterPerfil, salvarPerfil, aoMudarConta, listarFichasNuvem,
+  sair, usuarioAtual, obterPerfil, salvarPerfil, aoMudarConta, listarFichasNuvem, listarCampanhasNuvem,
 } from './nuvem.js';
+import { lembrarApelido } from './menu.js';
 import { iniciarSincronia, sincronizarAgora } from './sincronia.js';
 import { listarFichas } from './armazenamento.js';
 
@@ -123,51 +125,122 @@ async function telaVisitante(aba = 'entrar', aviso = '') {
 }
 
 // ---------------------------------------------------------------------
-// Logado: perfil, senha, placar de fichas
+// Logado: duas abas (endereço conta.html#perfil e conta.html#configuracoes)
+//   • Meu perfil: apelido, meus dados, minhas fichas e campanhas;
+//   • Configurações: senha, sincronia das fichas, sair.
 // ---------------------------------------------------------------------
+const ABAS_LOGADO = { perfil: '👤 Meu perfil', configuracoes: '⚙ Configurações' };
+const abaDoEndereco = () => (location.hash.slice(1) in ABAS_LOGADO ? location.hash.slice(1) : 'perfil');
+const TEMA_CSS = { fantasia: 'fantasia', noir80: 'oitentista', cyber: 'cyberpunk' };
+const PROVEDOR = { email: 'e-mail', github: 'GitHub' };
+const dataCurta = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }) : '—');
+
 async function telaLogado(u, { recuperando = false } = {}) {
   let perfil = null;
   let erroPerfil = '';
   try { perfil = await obterPerfil(); } catch (e) { erroPerfil = e.message; }
   const temSenha = !!u.app_metadata?.providers?.includes('email') && !!u.user_metadata?.tem_senha;
+  const aba = recuperando ? 'configuracoes' : abaDoEndereco();
+  const apelido = perfil?.apelido || '';
+  const fichas = listarFichas().sort((a, b) => String(b.atualizadaEm).localeCompare(String(a.atualizadaEm)));
+
   area.innerHTML = `
-    ${recuperando ? '<p class="aviso">🔑 Você entrou pelo link de recuperação. Crie sua senha nova abaixo.</p>' : ''}
-    <div class="grade-2">
-      <section class="cartao form-conta">
-        <h2 class="subtitulo">Seu perfil</h2>
-        <p class="pequeno">Conectado como <strong>${esc(u.email)}</strong>. Neste aparelho você continua logado(a) até tocar em “Sair”.</p>
-        ${erroPerfil ? `<p class="aviso">${esc(erroPerfil)}</p>` : ''}
-        <form id="form-perfil" class="form-conta">
-          <div class="campo"><label for="apelido">Apelido na mesa</label>
-            <input id="apelido" maxlength="40" value="${esc(perfil?.apelido)}" placeholder="Como os outros vão te ver"></div>
-          <button class="botao" type="submit" ${perfil ? '' : 'disabled'}>Salvar apelido</button>
-          <span class="status" id="msg-perfil" aria-live="polite"></span>
-        </form>
-        <form id="form-senha" class="form-conta">
-          <h3 class="gu-sub">🔑 ${temSenha && !recuperando ? 'Trocar senha' : 'Definir uma senha'}</h3>
-          <p class="pequeno">Com senha, nos outros aparelhos você entra com e-mail + senha, sem esperar link.</p>
-          <div class="campo"><label for="nova-senha">Nova senha</label>
-            <input id="nova-senha" type="password" minlength="8" required autocomplete="new-password" placeholder="Pelo menos 8 caracteres"></div>
-          <button class="botao-sec" type="submit">Salvar senha</button>
-          <span class="status" id="msg-senha" aria-live="polite"></span>
-        </form>
-        <p class="pequeno">O papel de <b>mestre</b> ou <b>jogador</b> não fica no perfil: ele é definido em cada campanha.</p>
-        <button type="button" class="botao-sec perigo" id="sair">Sair desta conta</button>
-      </section>
-      <section class="cartao form-conta">
-        <h2 class="subtitulo">☁ Fichas na nuvem</h2>
-        <div class="placar-nuvem">
-          <div><strong id="n-local">${listarFichas().length}</strong><span>neste aparelho</span></div>
-          <div><strong id="n-nuvem">…</strong><span>na nuvem</span></div>
+    <div class="abas-pagina" role="tablist" aria-label="Minha conta">
+      ${Object.entries(ABAS_LOGADO).map(([id, nome]) => `<button role="tab" id="aba-${id}" aria-controls="painel-${id}" aria-selected="${id === aba}" data-aba="${id}">${nome}</button>`).join('')}
+    </div>
+
+    <div role="tabpanel" id="painel-perfil" aria-labelledby="aba-perfil" ${aba === 'perfil' ? '' : 'hidden'}>
+      ${erroPerfil ? `<p class="aviso">${esc(erroPerfil)}</p>` : ''}
+      <div class="grade-2">
+        <section class="cartao form-conta">
+          <div class="perfil-topo">
+            <span class="perfil-avatar" aria-hidden="true">${esc((apelido || u.email || '?').slice(0, 1).toUpperCase())}</span>
+            <div><h2 id="nome-perfil">${esc(apelido || 'Sem apelido')}</h2><span class="pequeno">É assim que os outros te veem nas campanhas.</span></div>
+          </div>
+          <form id="form-perfil">
+            <div class="campo"><label for="apelido">Apelido na mesa</label>
+              <input id="apelido" maxlength="40" value="${esc(apelido)}" placeholder="Como os outros vão te ver"></div>
+            <button class="botao" type="submit" ${perfil ? '' : 'disabled'}>Salvar apelido</button>
+            <span class="status" id="msg-perfil" aria-live="polite"></span>
+          </form>
+          <h3 class="gu-sub">Meus dados</h3>
+          <dl class="dados-conta">
+            <dt>E-mail</dt><dd>${esc(u.email)}</dd>
+            <dt>Conta criada em</dt><dd>${dataCurta(u.created_at)}</dd>
+            <dt>Entra com</dt><dd>${esc((u.app_metadata?.providers || ['email']).map((p) => PROVEDOR[p] || p).join(' e '))}${temSenha ? ' (com senha)' : ''}</dd>
+          </dl>
+          <p class="pequeno">O papel de <b>mestre</b> ou <b>jogador</b> não fica no perfil: ele é definido em cada campanha.</p>
+        </section>
+        <div>
+          <section class="cartao">
+            <div class="titulo-secao"><h2>📜 Minhas fichas <small class="pequeno">(${fichas.length})</small></h2><a class="botao-sec botao-pequeno" href="fichas.html">Ver todas</a></div>
+            ${fichas.length ? `<ul class="lista-perfil">${fichas.slice(0, 5).map((f) => `
+              <li><a href="ficha.html?id=${esc(f.id)}">${esc(f.nome || 'Sem nome')}</a><small>nível ${esc(f.nivel || 1)}</small></li>`).join('')}</ul>`
+    : '<p class="vazio">Nenhuma ficha ainda. <a href="fichas.html">Criar a primeira</a>.</p>'}
+          </section>
+          <section class="cartao">
+            <div class="titulo-secao"><h2>🎲 Minhas campanhas</h2><a class="botao-sec botao-pequeno" href="campanhas.html">Ver todas</a></div>
+            <div id="minhas-campanhas"><p class="pequeno">Carregando…</p></div>
+          </section>
         </div>
-        <button type="button" class="botao" id="sincronizar">Sincronizar agora</button>
-        <p class="status" id="msg-sinc" aria-live="polite"></p>
-        <ul class="falhas-sinc" id="falhas-sinc" hidden></ul>
-        <p class="pequeno">As fichas funcionam sem internet. Logado(a), cada alteração sobe sozinha em 2 segundos e,
-        ao abrir o site em outro aparelho, as versões mais novas descem. Se a mesma ficha for editada em dois aparelhos
-        ao mesmo tempo, vale a alteração mais recente.</p>
-      </section>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="painel-configuracoes" aria-labelledby="aba-configuracoes" ${aba === 'configuracoes' ? '' : 'hidden'}>
+      ${recuperando ? '<p class="aviso">🔑 Você entrou pelo link de recuperação. Crie sua senha nova abaixo.</p>' : ''}
+      <div class="grade-2">
+        <section class="cartao form-conta">
+          <form id="form-senha" class="form-conta">
+            <h2 class="subtitulo">🔑 ${temSenha && !recuperando ? 'Trocar senha' : 'Definir uma senha'}</h2>
+            <p class="pequeno">Com senha, nos outros aparelhos você entra com e-mail + senha, sem esperar link.</p>
+            <div class="campo"><label for="nova-senha">Nova senha</label>
+              <input id="nova-senha" type="password" minlength="8" required autocomplete="new-password" placeholder="Pelo menos 8 caracteres"></div>
+            <button class="botao-sec" type="submit">Salvar senha</button>
+            <span class="status" id="msg-senha" aria-live="polite"></span>
+          </form>
+          <h3 class="gu-sub">Sessão</h3>
+          <p class="pequeno">Conectado como <strong>${esc(u.email)}</strong>. Neste aparelho você continua logado(a) até tocar em “Sair”.</p>
+          <button type="button" class="botao-sec perigo" id="sair">Sair desta conta</button>
+        </section>
+        <section class="cartao form-conta">
+          <h2 class="subtitulo">☁ Fichas na nuvem</h2>
+          <div class="placar-nuvem">
+            <div><strong id="n-local">${fichas.length}</strong><span>neste aparelho</span></div>
+            <div><strong id="n-nuvem">…</strong><span>na nuvem</span></div>
+          </div>
+          <button type="button" class="botao" id="sincronizar">Sincronizar agora</button>
+          <p class="status" id="msg-sinc" aria-live="polite"></p>
+          <ul class="falhas-sinc" id="falhas-sinc" hidden></ul>
+          <p class="pequeno">As fichas funcionam sem internet. Logado(a), cada alteração sobe sozinha em 2 segundos e,
+          ao abrir o site em outro aparelho, as versões mais novas descem. Se a mesma ficha for editada em dois aparelhos
+          ao mesmo tempo, vale a alteração mais recente.</p>
+        </section>
+      </div>
     </div>`;
+
+  // Abas: trocam o painel e o endereço (#perfil / #configuracoes), sem recarregar
+  const mostrarAba = (id) => {
+    for (const b of area.querySelectorAll('[role="tab"]')) b.setAttribute('aria-selected', String(b.dataset.aba === id));
+    for (const k of Object.keys(ABAS_LOGADO)) $(`#painel-${k}`).hidden = k !== id;
+    if (location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
+  };
+  area.querySelector('[role="tablist"]').addEventListener('click', (e) => {
+    const b = e.target.closest('[role="tab"]');
+    if (b) mostrarAba(b.dataset.aba);
+  });
+  window.onhashchange = () => mostrarAba(abaDoEndereco());   // o menu do topo leva a #perfil ou #configuracoes
+
+  const mostrarCampanhas = async () => {
+    const alvo = $('#minhas-campanhas');
+    try {
+      const lista = await listarCampanhasNuvem();
+      alvo.innerHTML = lista.length ? `<ul class="lista-perfil">${lista.slice(0, 6).map((c) => {
+        const eu = c.membros?.find((m) => m.usuario_id === u.id);
+        const papel = eu?.papel === 'mestre' ? '👑 mestre' : `jogador${eu?.personagem_nome ? ` · ${esc(eu.personagem_nome)}` : ''}`;
+        return `<li data-tema="${TEMA_CSS[c.pacote] || ''}"><a href="campanhas.html?c=${esc(c.id)}">${esc(c.nome)}</a><small>${papel}</small></li>`;
+      }).join('')}</ul>` : '<p class="vazio">Nenhuma ainda. <a href="campanhas.html">Criar ou entrar com código</a>.</p>';
+    } catch (e) { alvo.innerHTML = `<p class="pequeno">${esc(e.message)}</p>`; }
+  };
 
   const atualizarPlacar = async () => {
     $('#n-local').textContent = listarFichas().length;
@@ -189,10 +262,11 @@ async function telaLogado(u, { recuperando = false } = {}) {
   $('#form-perfil').addEventListener('submit', (e) => {
     e.preventDefault();
     comBotao(e.submitter, $('#msg-perfil'), async () => {
-      await salvarPerfil({ apelido: $('#apelido').value.trim() });
+      const novo = $('#apelido').value.trim();
+      await salvarPerfil({ apelido: novo });
       $('#msg-perfil').textContent = '✓ Salvo';
-      const link = document.querySelector('nav a[href="conta.html"]');
-      if (link && $('#apelido').value.trim()) link.textContent = $('#apelido').value.trim();
+      $('#nome-perfil').textContent = novo || 'Sem apelido';
+      lembrarApelido(novo);
     });
   });
   $('#form-senha').addEventListener('submit', (e) => {
@@ -207,11 +281,12 @@ async function telaLogado(u, { recuperando = false } = {}) {
   $('#sair').addEventListener('click', async () => {
     if (!confirm('Sair da conta? As fichas continuam neste aparelho.')) return;
     await sair();
-    location.reload();
+    location.href = 'conta.html';
   });
   if (recuperando) $('#nova-senha').focus();
-  // Assim que entra, já sincroniza (antes dependia de tocar no botão)
+  // Assim que entra, já sincroniza; depois mostra as campanhas (a sincronia atualiza a cópia delas)
   await sincronizar();
+  await mostrarCampanhas();
 }
 
 let recuperando = false;
@@ -229,7 +304,7 @@ async function iniciar() {
     await iniciarSincronia({ forcar: true });
     const u = await usuarioAtual();
     // Limpa o #access_token da barra de endereço depois do login
-    if (/access_token|type=/.test(location.hash)) history.replaceState(null, '', location.pathname);
+    if (/access_token|type=/.test(location.hash)) history.replaceState(null, '', location.pathname + (recuperando ? '#configuracoes' : ''));
     if (u) await telaLogado(u, { recuperando }); else await telaVisitante();
   } catch (e) {
     await telaVisitante('entrar', e.message);

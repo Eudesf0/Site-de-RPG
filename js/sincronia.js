@@ -17,8 +17,9 @@ import { nuvemAtiva, usuarioAtual, listarFichasNuvem, enviarFichas, apagarFichas
 import { listarFichas, gravarDaNuvem, fichasExcluidas, esquecerExcluidas } from './armazenamento.js';
 import { mesclarFichas, idValidoNaNuvem } from './mesclagem.js';
 import { espelharTodas, campanhaParaLocal } from './campanha.js';
+import { lembrarApelido } from './menu.js';
 
-const linkConta = () => document.querySelector('nav a[href="conta.html"]');
+const linkConta = () => document.querySelector('.link-conta');
 function indicar(estado, titulo) {
   const a = linkConta();
   if (!a) return;
@@ -77,7 +78,7 @@ export async function iniciarSincronia({ aoBaixar, forcar = false } = {}) {
     const r = await sincronizarAgora();
     if (r?.baixadas && aoBaixar) aoBaixar();
     const perfil = r ? await obterPerfil().catch(() => null) : null;
-    if (perfil?.apelido && linkConta()) linkConta().textContent = perfil.apelido;
+    if (perfil) lembrarApelido(perfil.apelido || '');
   } catch { /* o indicador já mostra o erro; o site continua funcionando local */ }
 
   let timer;

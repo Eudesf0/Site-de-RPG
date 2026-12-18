@@ -27,12 +27,19 @@
       <span class="marca-texto"><span class="marca-pre">A Toca do</span><span class="marca-nome">Queijo</span></span>
     </a>
     <nav aria-label="Principal">
-      <a href="fichas.html">Fichas</a>
+      <a href="fichas.html">Minhas fichas</a>
       <a href="campanhas.html">Campanhas</a>
-      <a href="dados.html">Dados</a>
-      <a href="roadmap.html">Plano vs Realidade</a>
-      <a href="sobre.html">Estudo Aplicado</a>
-      <a href="conta.html" class="link-conta">Conta</a>
+      <a href="sobre.html">Sobre</a>
+      <details class="menu-conta">
+        <summary class="link-conta">Conta</summary>
+        <div class="menu-conta-lista">
+          <a class="so-visitante" href="conta.html">🔑 Entrar ou criar conta</a>
+          <a class="so-logado" href="conta.html#perfil">👤 Meu perfil</a>
+          <a href="fichas.html">📜 Minhas fichas</a>
+          <a href="campanhas.html">🎲 Minhas campanhas</a>
+          <a class="so-logado" href="conta.html#configuracoes">⚙ Configurações</a>
+        </div>
+      </details>
     </nav>
   </header>
   <main id="conteudo" class="pagina">
@@ -42,10 +49,10 @@
       <span class="heroi-pre">A Toca do</span>
       <h1 class="heroi-nome">Queijo</h1>
       <p class="heroi-lema">Mais que um site. <em>Um refúgio para suas aventuras.</em><br>
-      Crie, edite e role direto da ficha — 5ª edição com três temáticas prontas.</p>
+      Crie, edite e role os dados direto da ficha — 5ª edição com três temáticas prontas.</p>
       <div class="acoes">
         <a class="botao botao-grande" href="fichas.html">Criar minha ficha</a>
-        <a class="botao-sec botao-grande" href="dados.html">Rolar dados</a>
+        <a class="botao-sec botao-grande" href="campanhas.html">Campanhas</a>
       </div>
     </section>
 
@@ -73,7 +80,7 @@
       <h2>O que é a Toca?</h2>
       <p>Um <strong>estudo aplicado</strong> de desenvolvimento web para RPG de mesa: cada funcionalidade nasce quando é necessária,
       e cada alteração no código vem com um commit comentado explicando o que foi aprendido.
-      Veja <a href="roadmap.html">Plano vs Realidade</a> para saber o que já é real e o que ainda é projeto.</p>
+      Veja <a href="sobre.html#plano">Plano vs Realidade</a> para saber o que já é real e o que ainda é projeto.</p>
     </section>
   </main>
   <footer class="rodape" data-tema="toca">
@@ -81,5 +88,6 @@
     Projeto de fã, sem afiliação com a Wizards of the Coast. <a href="sobre.html#creditos">Créditos e licenças</a>.</p>
     <p class="atribuicao" lang="en">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
   </footer>
+  <script type="module" src="js/menu.js"></script>
 </body>
 </html>

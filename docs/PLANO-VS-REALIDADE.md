@@ -1,6 +1,6 @@
 # Plano vs Realidade
 
-Comparação entre o documento *“Arquitetura Geral e Trilha de Desenvolvimento da Plataforma de RPG”* e o código atual. Versão visual: `roadmap.html`.
+Comparação entre o documento *“Arquitetura Geral e Trilha de Desenvolvimento da Plataforma de RPG”* e o código atual. Versão visual: aba Plano vs Realidade em `sobre.html`.
 
 | Bloco | Tema | Status | Nota técnica |
 |---|---|---|---|
