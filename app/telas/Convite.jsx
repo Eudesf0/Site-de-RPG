@@ -21,7 +21,7 @@ export function Convite({ codigo, ir }) {
     setOcupado(true); setErro('');
     try {
       const id = await entrarNaCampanha(codigo, convite.pacto_versao ?? null);
-      ir({ tela: 'campanha', campanhaId: id, aba: 'sala' }, { substituir: true });
+      ir({ tela: 'campanha', campanhaId: id, aba: '' }, { substituir: true });
     } catch (e) { setErro(e.message); setOcupado(false); }
   };
 
@@ -55,7 +55,7 @@ export function Convite({ codigo, ir }) {
       {erro && <p className="status" data-tipo="erro" role="alert">{erro}</p>}
       <div className="acoes">
         {convite.ja_sou_membro
-          ? <button className="botao" onClick={() => ir({ tela: 'campanha', campanhaId: convite.campanha_id, aba: 'sala' }, { substituir: true })}>Você já está nela — abrir a sala</button>
+          ? <button className="botao" onClick={() => ir({ tela: 'campanha', campanhaId: convite.campanha_id, aba: '' }, { substituir: true })}>Você já está nela — abrir a sala</button>
           : <button className="botao" disabled={ocupado || (convite.pacto_versao !== undefined && !concordo)} aria-busy={ocupado} onClick={entrar}>{ocupado ? 'Entrando…' : 'Concordo e entrar como jogador'}</button>}
         <button className="botao-sec" onClick={() => ir({ tela: 'lista' })}>{convite.ja_sou_membro ? 'Agora não' : 'Não concordo / agora não'}</button>
       </div>

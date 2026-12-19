@@ -1,7 +1,7 @@
-# Fase 3 — Oficina do Mestre (proposta para combinar)
+# Fase 3 — Oficina do Mestre
 
-> Status: **proposta**. Nada disto foi implementado ainda no app.
-> O protótipo é estático, com dados de mentira: `docs/prototipos/oficina.html`. Abra no navegador e use a barra de cima para trocar de visão.
+> Status: **feito no app** (rodada 3), na branch `claude/confident-ritchie-jfrdbk`. **Precisa do SQL 007** no Supabase.
+> O protótipo estático continua em `docs/prototipos/oficina.html`, com dados de mentira, para comparar.
 
 ## O problema
 
@@ -61,26 +61,46 @@ No topo, o mestre tem uma chave **🛠 Oficina | 🎬 Mesa ao vivo**. Ao apertar
 - **Cenário**: um lugar que pode aparecer em várias cenas.
 - **Evento**: algo que acontece. **Dinâmica**: um teste com regra e recompensa.
 
-## O que muda no banco (futura migração 007, depois de combinar)
+## O banco: migração 007 (`supabase/migrations/007_oficina_do_mestre.sql`)
 
-- `cenas` (sessao_id, ordem, titulo, descricao, imagem, cenario_id, estado rascunho/pronta, visivel)
-- `npcs` (campanha, nome, papel, avatar, notas secretas, itens) e `cenas_npcs`
-- `itens_campanha`, `cenarios`, `eventos`
-- `dinamicas` (pericia, cd, tipo de recompensa, itens disponíveis, quantos itens dá para escolher)
-- `notas_mestre` (só o mestre lê: RLS `eh_mestre`)
-- Tudo nasce **escondido** para os jogadores. O mestre "mostra" na Mesa ao vivo, e isso vira registro.
+- **`conteudos`**: a biblioteca. Uma tabela só para NPCs, cenários, itens, eventos e dinâmicas (coluna `tipo`). O que muda de um tipo para outro fica em `dados` (jsonb). Os campos de cada tipo estão descritos em `TIPOS_DE_CONTEUDO`, no `app/logica.js`.
+- **`cenas`**: as cenas de cada sessão, em ordem. Cada uma tem título, ícone, descrição para ler à mesa, cenário, estado (rascunho/pronta) e momentos.
+- **`cenas_conteudos`**: o que está ligado a cada cena (NPCs, eventos, itens, dinâmicas).
+- **`notas_mestre`**: uma nota por sessão.
+- **Segurança (RLS):** as quatro tabelas são **só do mestre**. O jogador não lê nem uma linha delas.
+- **Funções da Mesa ao vivo:**
+  - `mostrar_cena(cena)`: vira momento da sessão e aviso na conversa geral.
+  - `lancar_na_mesa(evento ou dinâmica)`: a dinâmica aparece como "pediu um teste de Prestidigitação (CD 14)".
+  - `cena_atual(campanha)`: o jogador vê só título, ícone, descrição e cenário da cena; os segredos ficam com o mestre.
+- Testes: `supabase/testes/50_testa_oficina.sql`.
 
-## Ordem sugerida para construir
+## O que ficou combinado (rodada 3)
 
-1. Separar as visões: Mesa do jogador (barra embaixo) e chave Oficina/Mesa ao vivo do mestre, reaproveitando o que já existe.
-2. Visão geral com as cenas (migração 007, primeira parte).
-3. NPCs e itens, depois as dinâmicas de roubo.
-4. Eventos, cenários e notas.
+Na rodada 3 o mestre respondeu **"FAÇA"**, então valeram as propostas:
+- **Cena** em vez de "Seção";
+- **5 lugares** para o jogador;
+- o mapa grande na Mesa (na Oficina, a aba 🗺 Mapas serve para **preparar** os mapas);
+- **11 abas** na Oficina;
+- no celular, **uma coluna** só.
 
-## Para combinar
+### Como ficou no app
 
-1. "Cena" no lugar de "Seção"?
-2. As 5 abas do jogador (Mesa · Conversa · Personagem · Diário · Regras) bastam?
-3. Mapa grande só na Mesa ao vivo, e não na Oficina?
-4. A lista e a ordem das 11 abas da Oficina.
-5. No celular, a Oficina vira uma coluna só. Ou preparar é coisa só do computador?
+- **Ao entrar na campanha**, cada um cai num lugar:
+  - o **jogador** cai na Mesa;
+  - o **mestre** cai na Oficina, ou na Mesa se houver sessão ao vivo.
+  - Um link da Oficina aberto por um jogador leva à Mesa.
+- **A Oficina usa sempre o visual da Toca** (deserto à noite), seja qual for o tema da campanha. A Mesa e as telas do jogador seguem o tema da campanha.
+- **Começar a sessão**, na Visão geral, leva o mestre direto à Mesa ao vivo.
+- **Na Mesa ao vivo**, a faixa de controle tem:
+  - a cena da sessão;
+  - **Mostrar cena** e **Próxima ▸**;
+  - um botão para cada evento ou dinâmica ligado à cena.
+- **Todos os jogadores** veem o cartão da cena atual em cima do mapa.
+- A lista de campanhas tem **🛠 Oficina / 🎬 Mesa** para o mestre e **Entrar na mesa / 💬 Conversa** para o jogador.
+
+## Próximos passos (ideias)
+
+- **Dinâmica de roubo completa:** depois do teste, o mestre escolhe os itens do NPC e eles passam para a ficha do jogador, se o pacto permitir.
+- **Mostrar um NPC ou a imagem do cenário** para os jogadores durante a sessão.
+- **Ver em quantas cenas** cada NPC ou item aparece, na biblioteca.
+- **Arrastar as cenas** para mudar a ordem (hoje são os botões ↑ ↓).

@@ -12,13 +12,14 @@ const semFicha = { usuario_id: 'j2', papel: 'jogador', personagem_nome: '', perf
 
 test('rota: lista, sala, convite e lixo', () => {
   assert.deepEqual(lerRota(''), { tela: 'lista' });
-  assert.deepEqual(lerRota(`?c=${ID}`), { tela: 'campanha', campanhaId: ID, aba: 'sala', canal: '' });
+  assert.deepEqual(lerRota(`?c=${ID}`), { tela: 'campanha', campanhaId: ID, aba: '', canal: '' }, 'sem aba: cada papel tem a sua inicial');
   assert.deepEqual(lerRota(`?c=${ID}&aba=regras`), { tela: 'campanha', campanhaId: ID, aba: 'regras', canal: '' });
-  assert.equal(lerRota(`?id=${ID}&aba=hack`).aba, 'sala', 'endereço antigo e aba inválida');
+  assert.equal(lerRota(`?id=${ID}&aba=hack`).aba, '', 'endereço antigo e aba inválida');
   assert.deepEqual(lerRota('?convite=abc123def0'), { tela: 'convite', codigo: 'abc123def0' });
   assert.deepEqual(lerRota('?c=<script>'), { tela: 'lista' });
   assert.deepEqual(lerRota('?convite=a b'), { tela: 'lista' });
-  assert.equal(endereco({ tela: 'campanha', campanhaId: ID, aba: 'sala', canal: 'x' }), `?c=${ID}&canal=x`);
+  assert.equal(endereco({ tela: 'campanha', campanhaId: ID, aba: 'sala', canal: 'x' }), `?c=${ID}&aba=sala&canal=x`);
+  assert.equal(endereco({ tela: 'campanha', campanhaId: ID, aba: '' }), `?c=${ID}`);
   assert.equal(endereco({ tela: 'campanha', campanhaId: ID, aba: 'regras' }), `?c=${ID}&aba=regras`);
   assert.equal(linkDeConvite('https://a.io', '/Site-de-RPG/campanhas.html', 'abc'), 'https://a.io/Site-de-RPG/campanhas.html?convite=abc');
 });
@@ -86,7 +87,7 @@ test('espelho de campanhas: refaz as da nuvem e preserva as antigas do aparelho'
 
 test('divisões da campanha e "atualizada há…"', async () => {
   const { lerRota, haQuanto, mestrePreparando, ABAS } = await import('../app/logica.js');
-  assert.deepEqual(ABAS, ['sala', 'mesa', 'personagens', 'sessoes', 'npcs', 'regras']);
+  for (const a of ['sala', 'mesa', 'personagens', 'sessoes', 'npcs', 'regras', 'oficina', 'historico']) assert.ok(ABAS.includes(a), a);
   assert.equal(lerRota(`?c=${ID}&aba=personagens`).aba, 'personagens');
   const agora = new Date('2026-12-19T12:00:00Z');
   assert.equal(haQuanto('2026-12-19T11:59:30Z', agora), 'agora mesmo');
@@ -152,4 +153,49 @@ test('sessões e rolagens: expressão, detalhe, crítico, estatísticas e sessã
   assert.equal(L.sessaoPadraoParaMapa(sess), 'b', 'próxima em preparo');
   assert.equal(L.sessaoPadraoParaMapa([...sess, { id: 'v', numero: 4, estado: 'ao_vivo' }]), 'v', 'a ao vivo primeiro');
   assert.equal(L.tituloDaSessao({ numero: 2, titulo: 'A ponte' }), 'Sessão 2 — A ponte');
+});
+
+test('Oficina × Mesa: cada papel vê os seus lugares', async () => {
+  const L = await import('../app/logica.js');
+  // jogador: 5 lugares; link da Oficina não abre nada dela
+  assert.deepEqual(L.LUGARES_DO_JOGADOR.map((a) => a.nome), ['Mesa', 'Conversa', 'Personagem', 'Diário', 'Regras']);
+  assert.equal(L.abaDoPapel('', false), 'mesa');
+  assert.equal(L.abaDoPapel('npcs', false), 'mesa');
+  assert.equal(L.abaDoPapel('fichas', false), 'personagens');
+  assert.equal(L.abaDoPapel('sessoes', false), 'sessoes');
+  // mestre: Oficina se não há sessão ao vivo, Mesa se há
+  assert.equal(L.abaDoPapel('', true, false), 'oficina');
+  assert.equal(L.abaDoPapel('', true, true), 'mesa');
+  assert.equal(L.abaDoPapel('npcs', true, true), 'npcs');
+  assert.equal(L.ABAS_DA_OFICINA.length, 11);
+  assert.equal(L.modoDoMestre('mesa'), 'vivo');
+  assert.equal(L.modoDoMestre('fichas'), 'vivo');
+  assert.equal(L.modoDoMestre('personagens'), 'oficina');
+  assert.equal(L.modoDoMestre('dinamicas'), 'oficina');
+  // cada tipo da biblioteca tem a sua aba na Oficina
+  for (const [tipo, t] of Object.entries(L.TIPOS_DE_CONTEUDO)) {
+    assert.ok(L.ABAS_DA_OFICINA.some((a) => a.id === t.aba), tipo);
+    assert.equal(L.TIPO_DA_ABA[t.aba], tipo);
+  }
+});
+
+test('biblioteca, cenas e situação da mesa', async () => {
+  const L = await import('../app/logica.js');
+  assert.deepEqual(L.limparDados('dinamica', { pericia: ' Prestidigitação ', cd: 'CD 14!', lixo: 'x', recompensa: '' }),
+    { pericia: 'Prestidigitação', cd: '14' });
+  assert.equal(L.resumoDoConteudo({ tipo: 'dinamica', dados: { pericia: 'Persuasão', cd: '12', recompensa: 'informação' } }),
+    'Persuasão CD 12 · Recompensa: informação');
+  assert.equal(L.resumoDoConteudo({ tipo: 'npc', dados: { papel: 'Comerciante', atitude: 'desconfiada', segredo: 'x' } }), 'Comerciante · desconfiada');
+  assert.equal(L.resumoDoConteudo({ tipo: 'npc' }), '');
+  const cenas = [{ id: 'a', ordem: 1 }, { id: 'b', ordem: 2 }, { id: 'c', ordem: 5 }];
+  assert.deepEqual(L.trocaDeOrdem(cenas, 'c', -1), [['c', 2], ['b', 5]]);
+  assert.deepEqual(L.trocaDeOrdem(cenas, 'a', -1), [], 'a primeira não sobe');
+  assert.deepEqual(L.lerMomentos([{ texto: ' Roubo ', feito: 1 }, { texto: '' }, null, 'x']), [{ texto: 'Roubo', feito: true }]);
+  const membros = [{ papel: 'mestre' }, { papel: 'jogador', pacto_aceito: 2, ficha_id: 'f' }, { papel: 'jogador', pacto_aceito: 1 }];
+  assert.deepEqual(L.situacaoDaMesa(membros, { pacto_versao: 2 }, [{ estado: 'pendente' }, { estado: 'aceito' }]),
+    { jogadores: 2, comPersonagem: 1, aceitaram: 1, versao: 2, pedidos: 1 });
+  const sess = [{ id: 'e', numero: 1, estado: 'encerrada' }, { id: 'p2', numero: 3, estado: 'preparo' }, { id: 'p1', numero: 2, estado: 'preparo' }];
+  assert.equal(L.sessaoParaPreparar(sess).id, 'p1');
+  assert.equal(L.sessaoParaPreparar([...sess, { id: 'v', numero: 4, estado: 'ao_vivo' }]).id, 'v');
+  assert.equal(L.sessaoParaPreparar([]), null);
 });

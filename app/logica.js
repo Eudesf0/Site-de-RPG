@@ -10,7 +10,8 @@
 export const TEMA_DO_PACOTE = { fantasia: 'fantasia', noir80: 'oitentista', cyber: 'cyberpunk' };
 export const NOME_DO_PACOTE = { fantasia: 'Fantasia medieval', noir80: 'Arquivo 1985', cyber: 'Neon 2099' };
 
-export const ABAS = ['sala', 'mesa', 'personagens', 'sessoes', 'npcs', 'regras'];
+export const ABAS = ['sala', 'mesa', 'personagens', 'sessoes', 'regras', 'fichas',
+  'oficina', 'npcs', 'cenarios', 'itens', 'eventos', 'dinamicas', 'mapas', 'historico', 'campanha'];
 
 /** Lê a "rota" do endereço: campanhas.html, ?c=<id>[&aba=regras] ou ?convite=<código>. */
 export function lerRota(busca = '') {
@@ -18,14 +19,14 @@ export function lerRota(busca = '') {
   const convite = (p.get('convite') || '').trim();
   if (/^[0-9a-z]{4,40}$/i.test(convite)) return { tela: 'convite', codigo: convite };
   const c = p.get('c') || p.get('id') || '';   // ?id= era o endereço antigo da página Campanhas
-  const aba = ABAS.includes(p.get('aba')) ? p.get('aba') : 'sala';
+  const aba = ABAS.includes(p.get('aba')) ? p.get('aba') : '';   // '' = a aba inicial de cada papel
   if (/^[0-9a-f-]{36}$/i.test(c)) return { tela: 'campanha', campanhaId: c, aba, canal: p.get('canal') || '' };
   return { tela: 'lista' };
 }
 
 export function endereco(rota) {
   if (rota.tela === 'campanha') {
-    return `?c=${rota.campanhaId}${rota.aba && rota.aba !== 'sala' ? `&aba=${rota.aba}` : ''}${rota.canal ? `&canal=${rota.canal}` : ''}`;
+    return `?c=${rota.campanhaId}${rota.aba ? `&aba=${rota.aba}` : ''}${rota.canal ? `&canal=${rota.canal}` : ''}`;
   }
   if (rota.tela === 'convite') return `?convite=${rota.codigo}`;
   return '?';
@@ -313,4 +314,143 @@ export function estatisticasDeRolagens(lista = []) {
     falhas: d20s.filter((v) => v === 1).length,
     maiorTotal: lista.length ? Math.max(...lista.map((r) => r.total)) : null,
   };
+}
+
+
+// =====================================================================
+// Oficina do Mestre × Mesa (docs/FASE-3-OFICINA-DO-MESTRE.md)
+//   Jogador: 5 lugares simples.
+//   Mestre: 🛠 Oficina (preparo, só ele vê) | 🎬 Mesa ao vivo (a mesa de todos + controles).
+// =====================================================================
+export const LUGARES_DO_JOGADOR = [
+  { id: 'mesa', icone: '🗺', nome: 'Mesa' },
+  { id: 'sala', icone: '💬', nome: 'Conversa' },
+  { id: 'personagens', icone: '🧙', nome: 'Personagem' },
+  { id: 'sessoes', icone: '📔', nome: 'Diário' },
+  { id: 'regras', icone: '📖', nome: 'Regras' },
+];
+export const ABAS_DA_MESA_AO_VIVO = [
+  { id: 'mesa', icone: '🗺', nome: 'Mesa' },
+  { id: 'sala', icone: '💬', nome: 'Conversa' },
+  { id: 'fichas', icone: '🧙', nome: 'Fichas' },
+  { id: 'regras', icone: '📖', nome: 'Regras' },
+];
+export const ABAS_DA_OFICINA = [
+  { id: 'oficina', icone: '🏠', nome: 'Visão geral' },
+  { id: 'sessoes', icone: '📅', nome: 'Sessões' },
+  { id: 'personagens', icone: '🧙', nome: 'Jogadores' },
+  { id: 'npcs', icone: '👹', nome: 'NPCs' },
+  { id: 'cenarios', icone: '🏞', nome: 'Cenários' },
+  { id: 'itens', icone: '🎒', nome: 'Itens' },
+  { id: 'eventos', icone: '⚡', nome: 'Eventos' },
+  { id: 'dinamicas', icone: '🎲', nome: 'Dinâmicas' },
+  { id: 'mapas', icone: '🗺', nome: 'Mapas' },
+  { id: 'historico', icone: '📔', nome: 'Histórico' },
+  { id: 'campanha', icone: '⚙', nome: 'Campanha' },
+];
+
+/** Em que modo o mestre está, pela aba aberta. */
+export const modoDoMestre = (aba) => (ABAS_DA_MESA_AO_VIVO.some((a) => a.id === aba) ? 'vivo' : 'oficina');
+
+/**
+ * A aba que vale de verdade para este papel. Sem aba no endereço: o jogador
+ * cai na Mesa; o mestre cai na Mesa se tem sessão ao vivo, senão na Oficina.
+ * Aba que não é do papel (jogador com link da Oficina) vira a inicial.
+ */
+export function abaDoPapel(aba, souMestre, temAoVivo = false) {
+  if (souMestre) {
+    const valida = [...ABAS_DA_OFICINA, ...ABAS_DA_MESA_AO_VIVO].some((a) => a.id === aba);
+    return valida ? aba : (temAoVivo ? 'mesa' : 'oficina');
+  }
+  if (aba === 'fichas') return 'personagens';
+  return LUGARES_DO_JOGADOR.some((a) => a.id === aba) ? aba : 'mesa';
+}
+
+/** O que cada tipo da biblioteca guarda em "dados" (o formulário é montado a partir daqui). */
+export const TIPOS_DE_CONTEUDO = {
+  npc: { aba: 'npcs', nome: 'NPCs', um: 'NPC', icone: '👹', exemplo: 'Duarte, o Mercador', campos: [
+    { chave: 'papel', rotulo: 'Papel', dica: 'Comerciante, guarda, vilã…' },
+    { chave: 'atitude', rotulo: 'Atitude com o grupo', opcoes: ['amigável', 'neutra', 'desconfiada', 'hostil'] },
+    { chave: 'itens', rotulo: 'Itens que carrega (um por linha)', longo: true, dica: 'Bolsa de moedas\nChave de metal' },
+    { chave: 'segredo', rotulo: 'Segredo', longo: true, dica: 'Só você vê.' },
+  ] },
+  cenario: { aba: 'cenarios', nome: 'Cenários', um: 'cenário', icone: '🏞', exemplo: 'Mercado de Arthen', campos: [
+    { chave: 'clima', rotulo: 'Clima e cheiro do lugar', dica: 'Quente, poeira, cheiro de especiarias' },
+    { chave: 'perigos', rotulo: 'Perigos', longo: true },
+  ] },
+  item: { aba: 'itens', nome: 'Itens', um: 'item', icone: '🎒', exemplo: 'Chave de metal', campos: [
+    { chave: 'raridade', rotulo: 'Raridade', opcoes: ['comum', 'incomum', 'raro', 'muito raro', 'lendário'] },
+    { chave: 'valor', rotulo: 'Valor', dica: '15 po' },
+    { chave: 'efeito', rotulo: 'Efeito', longo: true },
+  ] },
+  evento: { aba: 'eventos', nome: 'Eventos', um: 'evento', icone: '⚡', exemplo: 'Tempestade de areia', campos: [
+    { chave: 'gatilho', rotulo: 'Quando acontece', dica: 'Se o grupo demorar no mercado' },
+    { chave: 'consequencia', rotulo: 'O que muda', longo: true },
+  ] },
+  dinamica: { aba: 'dinamicas', nome: 'Dinâmicas', um: 'dinâmica', icone: '🎲', exemplo: 'Roubo ao mercador', campos: [
+    { chave: 'pericia', rotulo: 'Teste de', dica: 'Prestidigitação, Persuasão, Combate…' },
+    { chave: 'cd', rotulo: 'CD (dificuldade)', numero: true, dica: '14' },
+    { chave: 'recompensa', rotulo: 'Recompensa', dica: 'Itens do Duarte, informação…' },
+    { chave: 'sucesso', rotulo: 'Se der certo', longo: true },
+    { chave: 'falha', rotulo: 'Se der errado', longo: true },
+  ] },
+};
+export const TIPO_DA_ABA = Object.fromEntries(Object.entries(TIPOS_DE_CONTEUDO).map(([tipo, t]) => [t.aba, tipo]));
+
+/** Uma linha curta para a lista: "Comerciante · desconfiada", "Prestidigitação CD 14 · Recompensa: itens". */
+export function resumoDoConteudo(k) {
+  const d = k?.dados || {};
+  const partes = {
+    npc: [d.papel, d.atitude],
+    cenario: [d.clima],
+    item: [d.raridade, d.valor],
+    evento: [d.gatilho && `Quando: ${d.gatilho}`],
+    dinamica: [[d.pericia, d.cd && `CD ${d.cd}`].filter(Boolean).join(' '), d.recompensa && `Recompensa: ${d.recompensa}`],
+  }[k?.tipo] || [];
+  return partes.filter((p) => p && String(p).trim()).join(' · ');
+}
+
+/** Limpa o que veio do formulário: só as chaves do tipo, sem espaços sobrando; CD só número. */
+export function limparDados(tipo, dados = {}) {
+  const limpo = {};
+  for (const c of TIPOS_DE_CONTEUDO[tipo]?.campos || []) {
+    let v = String(dados[c.chave] ?? '').trim();
+    if (c.numero) v = v.replace(/\D/g, '').slice(0, 3);
+    if (v) limpo[c.chave] = v;
+  }
+  return limpo;
+}
+
+/** Subir/descer uma cena: as duas trocam de "ordem". Devolve [[id, novaOrdem], …] ou [] se não dá. */
+export function trocaDeOrdem(cenas, id, passo) {
+  const lista = [...cenas].sort((a, b) => a.ordem - b.ordem);
+  const i = lista.findIndex((c) => c.id === id);
+  const j = i + passo;
+  if (i < 0 || j < 0 || j >= lista.length) return [];
+  return [[lista[i].id, lista[j].ordem], [lista[j].id, lista[i].ordem]];
+}
+
+/** Os "momentos que podem acontecer" de uma cena: [{texto, feito}]. */
+export const lerMomentos = (m) => (Array.isArray(m) ? m : [])
+  .filter((x) => x && typeof x.texto === 'string' && x.texto.trim())
+  .map((x) => ({ texto: x.texto.trim().slice(0, 200), feito: !!x.feito }));
+
+/** O resumo do cartão "Situação da mesa". */
+export function situacaoDaMesa(membros = [], campanha = {}, pedidos = []) {
+  const jogadores = membros.filter((m) => m.papel !== 'mestre');
+  const versao = campanha.pacto_versao ?? 1;
+  return {
+    jogadores: jogadores.length,
+    comPersonagem: jogadores.filter((m) => m.ficha_id).length,
+    aceitaram: jogadores.filter((m) => (m.pacto_aceito ?? 0) >= versao).length,
+    versao,
+    pedidos: pedidos.filter((p) => p.estado === 'pendente').length,
+  };
+}
+
+/** A sessão que a Visão geral abre primeiro: a ao vivo; senão a próxima em preparo; senão a mais nova. */
+export function sessaoParaPreparar(sessoes = []) {
+  return sessoes.find((s) => s.estado === 'ao_vivo')
+    || [...sessoes].filter((s) => s.estado === 'preparo').sort((a, b) => a.numero - b.numero)[0]
+    || sessoes[0] || null;
 }

@@ -155,6 +155,8 @@ export function MapaCanvas({ imagemUrl, grade, gradeVisivel, metros, ferramenta,
   useEffect(() => {
     const caixa = caixaRef.current;
     const ob = new ResizeObserver(() => {
+      // o aviso de tamanho pode chegar logo depois do mapa sair da tela: aí não há mais canvas
+      if (!canvasRef.current) return;
       const r = caixa.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
       const antes = tela.current;

@@ -18,6 +18,8 @@ testa e aprova; a IA escreve, explica e testa antes de entregar.
    - **Rodada do pacto:** rode também `supabase/migrations/005_pacto_e_fichas.sql`
      **antes** de publicar (o site novo precisa dela para o jogador entrar na campanha).
    - **Rodada das sessões:** depois da 005, rode `supabase/migrations/006_sessoes_diario_rolagens.sql`.
+   - **Rodada da Oficina:** depois da 006, rode `supabase/migrations/007_oficina_do_mestre.sql` (cenas, NPCs, cenários, itens, eventos, dinâmicas e notas do mestre).
+     Sem ela, as abas da Oficina avisam que falta rodar a migração 007.
 2. **Dizer “pode publicar”** na conversa com o Claude. Ele junta a branch
    `claude/confident-ritchie-jfrdbk` na `main`, o GitHub Actions testa e publica.
 3. **Testar no site** (https://eudesf0.github.io/Site-de-RPG/), de preferência com mais uma pessoa:
@@ -38,6 +40,8 @@ testa e aprova; a IA escreve, explica e testa antes de entregar.
 | Permissões + Campanhas e Sala juntas | Só o mestre mexe em regras/itens (na tela **e** no banco). Campanhas e Sala viraram uma página só (abas 💬 Sala / Regras e itens). Entrar só por código online, sem importar arquivo. Campanhas antigas do aparelho ganham “Levar para a nuvem”. |
 | Menu reorganizado | Minha conta com abas **Meu perfil** (dados, fichas, campanhas) e **Configurações** (senha, sessão, sincronizar). Sobre com abas **Estudo Aplicado** e **Plano vs Realidade**. Página Dados removida (a rolagem já está na ficha). |
 | Mesa de Batalha 3.1 | Aba 🗺 Mesa: mapas por arquivo JPEG (Storage, até Full HD), grade ajustável (ou "marcar um quadrado"), mapas escondidos, pôr na mesa, zoom/pinça, régua toque-toque, tela cheia, gaveta do mestre no celular. Precisa do SQL 004. |
+| Oficina do Mestre × Mesa (**precisa do SQL 007**) | Jogador com 5 lugares simples (Mesa · Conversa · Personagem · Diário · Regras; no celular, barra embaixo). Mestre com a chave 🛠 Oficina / 🎬 Mesa ao vivo. Oficina com 11 abas (Visão geral da sessão com cenas, NPCs, cenários, itens, eventos, dinâmicas, mapas, histórico, campanha), no visual de deserto com o ratinho. Na Mesa ao vivo o mestre mostra a cena e lança eventos e dinâmicas. Detalhes em `docs/FASE-3-OFICINA-DO-MESTRE.md`. |
+| Kit da Toca | Carregamento padrão (ratinho pulando, esqueleto de areia, botão esperando, cortina). Guia em `docs/KIT-DA-TOCA.md`. |
 | Sessões, rolagens e diário (**precisa do SQL 006**) | Aba Sessões: preparo (não registrado) → ao vivo → encerrada com resumo; registros em abas (momentos, mapas, alterações, rolagens). Botão 🎲: o banco rola; "para a mesa" = oficial; o mestre rola em segredo e revela quando quiser. Diário do personagem com anotações e números (base do ranking). Mapas ligados a sessões. |
 | Pacto da mesa e fichas (**precisa do SQL 005**) | Na criação da campanha o mestre escolhe o que pode mexer nas fichas (vida, equipamento, atributos) e escreve os combinados; o jogador só entra concordando, e aceita de novo se o pacto mudar. O mestre vê a ficha completa e edita só o que o pacto deixa (o banco confere). Mais de uma ficha: o jogador pede, o mestre libera. Histórico de alterações. Detalhes em `docs/FASE-3-SALA-DA-CAMPANHA.md`. |
 | Sala em divisões (sem SQL novo) | Abas 💬 Sala · 🗺 Mesa · 🧙 Personagens · 📅 Sessões · 👹 NPCs · 📖 Regras e itens (grade 3×2 no celular). Personagens: o mestre vê o cartão de cada personagem entregue, atualizando sozinho a cada 15 s. Mesa: o jogador vê "o mestre está preparando o mapa…" e avisos de abriu/fechou. Sessões e NPCs ainda "em construção" — proposta em `docs/FASE-3-SALA-DA-CAMPANHA.md`. Abertura: clicar no logo sempre toca a cena; o site passou a forçar o navegador a baixar o CSS/JS novos a cada publicação. |
@@ -45,7 +49,7 @@ testa e aprova; a IA escreve, explica e testa antes de entregar.
 
 ## Testes feitos esta noite (todos passaram)
 
-- `npm test` — 49 testes das regras e da lógica.
+- `npm test` — 51 testes das regras e da lógica.
 - `npm run build` — o React monta sem erro.
 - Testes de segurança do banco (`supabase/testes/`, num PostgreSQL **local**, nunca no seu Supabase).
 - Navegador simulado: 13 checagens de campanhas/permissões, 12 do menu e das abas,

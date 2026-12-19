@@ -427,3 +427,77 @@ export async function ouvirMesa(campanhaId, aoMudar, aoEstadoDoMestre = () => {}
     contarEstado: (estado) => canal.send({ type: 'broadcast', event: 'estado-do-mestre', payload: estado }),
   };
 }
+
+// ---------- Oficina do Mestre (migração 007) ----------
+// Tudo aqui é só do mestre: o banco não entrega nada disto aos jogadores.
+export async function listarConteudos(campanhaId) {
+  const c = await cliente();
+  const { data, error } = await c.from('conteudos').select('*').eq('campanha_id', campanhaId).order('nome');
+  falhou(error);
+  return data || [];
+}
+export async function criarConteudo(campanhaId, { tipo, nome, icone = '', descricao = '', dados = {} }) {
+  const c = await cliente();
+  const id = novoId();
+  const { error } = await c.from('conteudos').insert({ id, campanha_id: campanhaId, tipo, nome, icone, descricao, dados });
+  falhou(error);
+  return id;
+}
+export async function atualizarConteudo(id, mudancas) {
+  const c = await cliente();
+  const { error } = await c.from('conteudos').update(mudancas).eq('id', id);
+  falhou(error);
+}
+export async function apagarConteudo(id) {
+  const c = await cliente();
+  const { error } = await c.from('conteudos').delete().eq('id', id);
+  falhou(error);
+}
+
+/** Cenas da sessão, em ordem, com a lista do que está ligado a cada uma. */
+export async function listarCenas(sessaoId) {
+  const c = await cliente();
+  const { data, error } = await c.from('cenas').select('*, cenas_conteudos(conteudo_id)').eq('sessao_id', sessaoId).order('ordem');
+  falhou(error);
+  return (data || []).map(({ cenas_conteudos: ligados, ...cena }) => ({ ...cena, ligados: (ligados || []).map((l) => l.conteudo_id) }));
+}
+export async function criarCena(campanhaId, sessaoId, { titulo, icone = '', descricao = '' }) {
+  const c = await cliente();
+  const id = novoId();
+  const { error } = await c.from('cenas').insert({ id, campanha_id: campanhaId, sessao_id: sessaoId, titulo, icone, descricao });
+  falhou(error);
+  return id;
+}
+export async function atualizarCena(id, mudancas) {
+  const c = await cliente();
+  const { error } = await c.from('cenas').update(mudancas).eq('id', id);
+  falhou(error);
+}
+export async function apagarCena(id) {
+  const c = await cliente();
+  const { error } = await c.from('cenas').delete().eq('id', id);
+  falhou(error);
+}
+export async function ligarNaCena(cenaId, conteudoId, ligar) {
+  const c = await cliente();
+  const { error } = ligar
+    ? await c.from('cenas_conteudos').upsert({ cena_id: cenaId, conteudo_id: conteudoId }, { ignoreDuplicates: true })
+    : await c.from('cenas_conteudos').delete().eq('cena_id', cenaId).eq('conteudo_id', conteudoId);
+  falhou(error);
+}
+
+export async function lerNotaDoMestre(sessaoId) {
+  const c = await cliente();
+  const { data, error } = await c.from('notas_mestre').select('texto').eq('sessao_id', sessaoId).maybeSingle();
+  falhou(error);
+  return data?.texto || '';
+}
+export async function salvarNotaDoMestre(campanhaId, sessaoId, texto) {
+  const c = await cliente();
+  const { error } = await c.from('notas_mestre').upsert({ sessao_id: sessaoId, campanha_id: campanhaId, texto });
+  falhou(error);
+}
+
+export const mostrarCena = (id) => rpc('mostrar_cena', { cena: id });
+export const cenaAtual = (campanhaId) => rpc('cena_atual', { c: campanhaId });
+export const lancarNaMesa = (conteudoId) => rpc('lancar_na_mesa', { conteudo: conteudoId });

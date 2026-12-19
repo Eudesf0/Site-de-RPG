@@ -49,7 +49,7 @@ export function Lista({ eu, ir }) {
 
       <div className="sala-duas-colunas">
         <EntrarComCodigo ir={ir} />
-        <NovaCampanha aoCriar={(id) => ir({ tela: 'campanha', campanhaId: id, aba: 'regras' })} />
+        <NovaCampanha aoCriar={(id) => ir({ tela: 'campanha', campanhaId: id, aba: 'oficina' })} />
       </div>
 
       <h2 className="subtitulo">Minhas campanhas</h2>
@@ -63,8 +63,15 @@ export function Lista({ eu, ir }) {
             <p className="texto-suave">{NOME_DO_PACOTE[c.pacote]} · {c.total} {c.total === 1 ? 'pessoa' : 'pessoas'}{c.meuPapel !== 'mestre' && c.mestre ? ` · mestre: ${c.mestre}` : ''}</p>
             {c.descricao && <p className="descricao-curta">{c.descricao}</p>}
             <div className="acoes">
-              <button className="botao" onClick={() => ir({ tela: 'campanha', campanhaId: c.id, aba: 'sala' })}>Abrir a sala</button>
-              <button className="botao-sec" onClick={() => ir({ tela: 'campanha', campanhaId: c.id, aba: 'regras' })}>{c.meuPapel === 'mestre' ? 'Regras e itens' : 'Ver regras'}</button>
+              {c.meuPapel === 'mestre'
+                ? <>
+                  <button className="botao" onClick={() => ir({ tela: 'campanha', campanhaId: c.id, aba: 'oficina' })}>🛠 Oficina</button>
+                  <button className="botao-sec" onClick={() => ir({ tela: 'campanha', campanhaId: c.id, aba: 'mesa' })}>🎬 Mesa</button>
+                </>
+                : <>
+                  <button className="botao" onClick={() => ir({ tela: 'campanha', campanhaId: c.id, aba: '' })}>Entrar na mesa</button>
+                  <button className="botao-sec" onClick={() => ir({ tela: 'campanha', campanhaId: c.id, aba: 'sala' })}>💬 Conversa</button>
+                </>}
             </div>
           </article>
         ))}
@@ -131,7 +138,7 @@ function CampanhasAntigas({ antigas, jaNaNuvem, aoMudar, ir }) {
     if (!confirm(`Levar “${c.nome}” para a nuvem? Você vira o mestre dela, ganha a sala e o convite. Se esta campanha veio de um arquivo de OUTRO mestre, não faça isso: peça o código do convite a ele.`)) return;
     try {
       const id = await criarCampanha({ id: c.id, nome: (c.nome || 'Campanha').slice(0, 80), pacote: c.pacote, descricao: c.descricao || '', config: configDaCampanha(c) });
-      ir({ tela: 'campanha', campanhaId: id, aba: 'regras' });
+      ir({ tela: 'campanha', campanhaId: id, aba: 'campanha' });
     } catch (e) { setMsg(/duplicate|already exists|23505/i.test(e.message) ? 'Esta campanha já está na nuvem (talvez criada por outra pessoa). Peça o convite ao mestre.' : e.message); }
   };
   const apagar = (c) => {
