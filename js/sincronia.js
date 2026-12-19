@@ -14,7 +14,7 @@
 // =====================================================================
 
 import { nuvemAtiva, usuarioAtual, listarFichasNuvem, enviarFichas, apagarFichasNuvem, obterPerfil, listarCampanhasNuvem } from './nuvem.js';
-import { listarFichas, gravarDaNuvem, fichasExcluidas, esquecerExcluidas } from './armazenamento.js';
+import { listarFichas, gravarDaNuvem, fichasExcluidas, esquecerExcluidas, esquecerFichasAlheias } from './armazenamento.js';
 import { mesclarFichas, idValidoNaNuvem } from './mesclagem.js';
 import { espelharTodas, campanhaParaLocal } from './campanha.js';
 import { lembrarApelido } from './menu.js';
@@ -43,7 +43,9 @@ export async function sincronizarAgora() {
   if (!u) { indicar('off', 'Sem conta: fichas só neste navegador'); return null; }
   indicar('sincronizando', 'Sincronizando…');
   try {
-    const r = mesclarFichas(listarFichas(), await listarFichasNuvem(), fichasExcluidas());
+    const nuvem = await listarFichasNuvem(u.id);
+    esquecerFichasAlheias(nuvem.alheias);   // cópias antigas das fichas dos jogadores (no aparelho do mestre)
+    const r = mesclarFichas(listarFichas(), nuvem, fichasExcluidas().filter((id) => !nuvem.alheias.includes(id)));
     await apagarFichasNuvem(r.apagarNaNuvem);
     esquecerExcluidas(r.apagarNaNuvem);
     // Envia em lote; se o lote falhar, tenta uma por uma — assim UMA ficha

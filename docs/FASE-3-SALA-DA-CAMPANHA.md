@@ -36,55 +36,73 @@ Como funciona por baixo, sem mudar o banco:
 
 No celular as abas viram uma grade 3×2 (botões grandes).
 
-## 🧭 Proposta para a migração 005
+## ✅ Pronto na rodada 2 — Pacto da mesa e fichas (migração 005)
 
-### Sessões (o "intervalo" entre os encontros)
+Decisões do DM MASTERS (19/12):
+- **Mais de uma ficha:** quem libera é o mestre. O jogador **pede** (com um
+  motivo) e o mestre **libera ou recusa**. O mestre também pode mudar o limite
+  direto (− / +). Cada jogador começa com 1.
+- **O mestre vê tudo** da ficha. O que ele pode **mudar** é combinado num
+  **pacto**, escolhido na criação da campanha: vida (PV), equipamento e/ou
+  atributos, mais "outros combinados" escritos.
+- **Consentimento:** o jogador lê o pacto no convite e só entra se marcar
+  "Li e concordo". Se o mestre mudar o pacto depois, a versão sobe e o jogador
+  vê um aviso: **Concordo** ou **Não concordo — sair da campanha**. Até aceitar,
+  o mestre só vê a ficha dele.
+
+| Parte | Como ficou |
+|---|---|
+| Criar campanha | seção "🤝 Pacto da mesa" com as 3 permissões + combinados |
+| Convite | o pacto aparece (pode / não pode / combinados) + caixa "Li e concordo" |
+| Personagens (mestre) | pacto (ver, mudar, quantos aceitaram) · pedidos 🙋 · por jogador: "X de Y fichas" com − / +, fichas ⭐ em jogo e 🗃 na reserva, **📖 Ver ficha completa** (identidade, atributos, combate, recursos, perícias, ataques, equipamento, grimório, textos) com edição só do que o pacto deixa · 📜 histórico |
+| Personagens (jogador) | meus personagens (⭐ em jogo / 🗃 reserva, "Pôr em jogo"), ver como o mestre vê, entregar/trocar, pedir mais uma ficha, o que o mestre mudou |
+| Banco (005) | o **gatilho** confere cada edição do mestre: fora do pacto, recusa — mesmo pela API. Toda edição vira uma linha no histórico ("O mestre mudou Rita: PV 21/21→16/21; equipamento: 2→1 item(ns)") |
+| Sincronia | corrigido: o aparelho do mestre baixava as fichas dos jogadores como se fossem dele |
+
+Base para o futuro (o "roubo com a perícia de ladino"): o mestre já consegue
+tirar um item da ficha do jogador quando o pacto permite. Falta o **momento**:
+o jogador rola a perícia → o mestre abre a "janela de roubo" → mostra o que pode
+ser levado → o item muda de ficha (e vice-versa com NPCs). Isso depende dos
+NPCs com ficha (próximas rodadas).
+
+## 🧭 Próxima rodada — Sessões e Diário (migração 006)
+
+Decisões do DM MASTERS:
+- **Mapa preso à sessão:** ao criar o mapa, o mestre escolhe a sessão. Se não
+  escolher, vai para a sessão atual (ou a próxima). Dá para ligar o mesmo mapa a
+  mais de uma sessão.
+- **O diário é da CAMPANHA**, não só de mapa/PV/rolagem. Ele é repartido em abas:
 
 ```
-sessoes: id, campanha_id, numero, titulo, estado ('preparo'|'ao_vivo'|'encerrada'),
-         data_marcada, comecou_em, terminou_em, notas_do_mestre (só mestre),
-         resumo (todos veem)
+📔 Diário da campanha
+├─ 🛠 Criações do mestre      (NPCs, itens, mapas e cenários criados ou alterados)
+└─ 📅 Sessões
+   └─ Sessão 3 — "A ponte"   (preparo → ao vivo → encerrada + resumo)
+      ├─ 🗺 Mapas             (quais foram usados, abriu/fechou)
+      ├─ 🛠 Criações e alterações durante a sessão
+      ├─ 🎭 Cenários e momentos (o mestre registra para os jogadores reverem depois)
+      └─ 🎲 Rolagens          (as rolagens da sessão)
 ```
-- Ciclo: **Preparo** (mestre monta mapas, NPCs, notas) → **Ao vivo** (botão
-  "Começar sessão") → **Encerrada** (mestre escreve o resumo = interlúdio).
-- Mapas passam a pertencer a uma sessão (ou ficam na "biblioteca" da campanha
-  para reusar). Isso resolve o "um cenário só".
-- Linha do tempo: lista de sessões passadas com resumo, mapas usados e eventos.
 
-### Diário (histórico de acontecimentos)
-
-```
-eventos: id, campanha_id, sessao_id, tipo, texto, dados jsonb, criado_em
-```
-- Automático: "mestre abriu o mapa X", "Rita caiu para 0 PV", "sessão começou".
-- Manual: o mestre anota "o grupo encontrou a espada".
-- Isso torna os avisos da Mesa permanentes.
-
-### NPCs e itens
+Rascunho das tabelas:
 
 ```
-npcs:  id, campanha_id, nome, papel, notas, ficha jsonb (resumida), visivel_aos_jogadores
-itens: id, campanha_id, nome, descricao, com_quem (personagem/npc/ninguém), visivel
+sessoes:        id, campanha_id, numero, titulo, estado ('preparo'|'ao_vivo'|'encerrada'),
+                data_marcada, comecou_em, terminou_em, notas_do_mestre (só mestre), resumo (todos)
+mapas_sessoes:  mapa_id, sessao_id                       (um mapa em várias sessões)
+diario:         id, campanha_id, sessao_id (ou nulo = da campanha), aba
+                ('criacoes'|'mapas'|'momentos'|'rolagens'), tipo, texto, dados jsonb,
+                visivel_aos_jogadores, autor_id, criado_em
 ```
-- O mestre cria escondido e **revela** quando quiser (como "Mostrar imagem").
-- Mais tarde viram tokens na Mesa (fase 3.2).
 
-### Fichas em tempo real
-- Hoje: atualiza a cada 15 s. Com a 005 dá para pôr `fichas` no realtime e
-  ficar instantâneo — custo baixo no plano grátis.
+- O que já é anotado hoje (alterações de ficha, pedidos) passa a aparecer no
+  diário, na sessão em que aconteceu.
+- "Mestre abriu/fechou o mapa" deixa de ser só um aviso e fica guardado.
 
-## Perguntas para a gente decidir
-
-1. **Mais de uma ficha por jogador:** hoje é **um personagem por jogador por
-   campanha**. Quer permitir reserva/backup (ex.: personagem morreu)? Sugestão:
-   1 "ativo" + outros "na reserva", o mestre vê os dois.
-2. **O que o mestre vê da ficha:** hoje é resumido (nome, classe, nível, PV, CA,
-   atributos). Quer incluir perícias, magias, inventário? Ou um botão "ver ficha
-   completa" só de leitura?
-3. **Notas do mestre por personagem** (ex.: "segredo do passado da Rita") — só
-   o mestre vê. Vale?
-4. **Sessões:** o mapa fica preso a uma sessão, ou numa biblioteca que qualquer
-   sessão usa? (Sugestão: biblioteca + "mapas desta sessão".)
-5. **Diário automático:** o que deve entrar sozinho? (mapas, início/fim de
-   sessão, PV a zero, rolagens críticas…)
-6. Ordem: **Sessões + Diário** primeiro, depois **NPCs/itens**, depois tokens?
+### Perguntas para a próxima conversa
+1. O "resumo" da sessão é só do mestre, ou os jogadores também escrevem
+   (cada um o seu "diário do personagem")?
+2. "Cenários e momentos": texto + imagem? (imagem gasta Storage: dá para
+   reaproveitar o limite dos mapas — JPEG até Full HD.)
+3. As rolagens da ficha vão para a sessão sozinhas (quando há sessão ao vivo),
+   ou o jogador escolhe "rolar para a mesa"?

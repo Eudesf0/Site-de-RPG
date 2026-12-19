@@ -100,3 +100,32 @@ test('divisões da campanha e "atualizada há…"', async () => {
   assert.equal(mestrePreparando({ preparando: false, quando: 1000 }, 2000), false);
   assert.equal(mestrePreparando(null), false);
 });
+
+test('pacto: lê com padrão, sabe quando falta aceitar e aplica só o que é permitido', async () => {
+  const { lerPacto, pactoVazio, pactoPendente, aplicarEdicaoDoMestre, fichasDoJogador } = await import('../app/logica.js');
+  assert.deepEqual(lerPacto(null), { atributos: false, vida: false, itens: false, acordos: '' });
+  assert.equal(pactoVazio({ vida: false, acordos: '  ' }), true);
+  assert.equal(pactoVazio({ acordos: 'Roubos valem' }), false);
+  assert.equal(pactoPendente({ papel: 'jogador', pacto_aceito: 1 }, { pacto_versao: 2 }), true);
+  assert.equal(pactoPendente({ papel: 'jogador', pacto_aceito: 2 }, { pacto_versao: 2 }), false);
+  assert.equal(pactoPendente({ papel: 'mestre', pacto_aceito: 0 }, { pacto_versao: 2 }), false);
+  assert.equal(pactoPendente({ papel: 'jogador' }, {}), false, 'banco sem a 005');
+
+  const ficha = { nome: 'Rita', atributos: { for: 16 }, recursos: { pv: { atual: 28, max: 28 }, pvTemp: { atual: 0 } },
+    tabelas: { inventario: [{ item: 'Espada', qtd: 1 }], ataques: [] }, atualizadaEm: 'antes' };
+  const mud = { atributos: { for: 20 }, pv: { atual: 11 }, inventario: [] };
+  const so_vida = aplicarEdicaoDoMestre(ficha, mud, { vida: true }, 'agora');
+  assert.equal(so_vida.recursos.pv.atual, 11);
+  assert.equal(so_vida.atributos.for, 16, 'atributo não muda sem permissão');
+  assert.equal(so_vida.tabelas.inventario.length, 1, 'item não muda sem permissão');
+  assert.equal(so_vida.atualizadaEm, 'agora');
+  assert.equal(ficha.recursos.pv.atual, 28, 'não mexe no original');
+  const tudo = aplicarEdicaoDoMestre(ficha, mud, { vida: true, itens: true, atributos: true });
+  assert.equal(tudo.atributos.for, 20);
+  assert.deepEqual(tudo.tabelas.inventario, []);
+  assert.equal(aplicarEdicaoDoMestre(ficha, { pv: { atual: 28, max: 28 } }, { vida: true }), null, 'nada mudou');
+  assert.equal(aplicarEdicaoDoMestre(ficha, { pv: { atual: 99, max: 30 } }, { vida: true }).recursos.pv.atual, 30, 'PV não passa do máximo');
+
+  const lista = fichasDoJogador([{ id: 'a', dono_id: 'j' }, { id: 'b', dono_id: 'j' }, { id: 'c', dono_id: 'x' }], { usuario_id: 'j', ficha_id: 'b' });
+  assert.deepEqual(lista.map((f) => f.id), ['b', 'a'], 'ativa primeiro, sem as de outros');
+});

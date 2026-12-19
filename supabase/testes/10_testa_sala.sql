@@ -46,7 +46,7 @@ do $$ begin
   assert (select count(*) from public.campanhas) = 0, 'intrusa viu campanha';
   assert (select count(*) from public.canais) = 0, 'intrusa viu canais';
   assert (select count(*) from public.ver_convite('errado')) = 0, 'convite errado mostrou algo';
-  begin perform public.entrar_na_campanha('errado'); raise exception 'entrou com código errado';
+  begin perform public.entrar_na_campanha('errado', 1); raise exception 'entrou com código errado';
   exception when raise_exception then
     if sqlerrm not like 'Convite%' then raise; end if;
   end;
@@ -61,8 +61,8 @@ reset role; select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-4000-8000-
 do $$ declare r record; begin
   select * into r from public.ver_convite('convite123');
   assert r.nome = 'A Casa Abandonada' and r.mestre = 'mestra' and not r.ja_sou_membro, 'prévia do convite';
-  assert public.entrar_na_campanha('convite123') = '11111111-0000-4000-8000-000000000000', 'entrada';
-  assert public.entrar_na_campanha('convite123') = '11111111-0000-4000-8000-000000000000', 'entrar 2x não quebra';
+  assert public.entrar_na_campanha('convite123', 1) = '11111111-0000-4000-8000-000000000000', 'entrada';
+  assert public.entrar_na_campanha('convite123', 1) = '11111111-0000-4000-8000-000000000000', 'entrar 2x não quebra';
   assert (select count(*) from public.membros) = 2, 'jogador vê os 2 membros';
   assert (select papel from public.membros where usuario_id = auth.uid()) = 'jogador', 'entra como jogador';
   assert (select count(*) from public.canais) = 3, 'jogador vê geral, voz e a própria mesa';
@@ -130,7 +130,7 @@ end $$;
 
 -- ---------- de volta à INTRUSA: entra, mas não vê o privado do jogador ----------
 reset role; select set_config('request.jwt.claim.sub', 'cccccccc-0000-4000-8000-000000000003', false); set role authenticated;
-select public.entrar_na_campanha('convite123');
+select public.entrar_na_campanha('convite123', 1);
 do $$ begin
   assert (select count(*) from public.canais) = 3, 'intrusa só vê geral, voz e a própria mesa';
   assert not exists (select 1 from public.mensagens where texto like '%lobisomem%'), 'intrusa leu o privado';
@@ -162,9 +162,10 @@ end $$;
 -- mestra edita as regras (o que o jogador não conseguiu)
 update public.campanhas set config = '{"classesLiberadas": ["ladino"]}' where id = '11111111-0000-4000-8000-000000000000';
 do $$ begin assert (select config->'classesLiberadas'->>0 from public.campanhas where id = '11111111-0000-4000-8000-000000000000') = 'ladino', 'mestra não editou'; end $$;
--- mestra não altera a ficha do jogador
-update public.fichas set nome = 'mudado';
+-- mestra não altera a ficha do jogador fora do pacto (migração 005: o banco recusa)
 do $$ begin
+  begin update public.fichas set nome = 'mudado'; raise exception 'mestra mudou o nome da ficha';
+  exception when raise_exception then if sqlerrm not like 'O mestre não pode%' then raise; end if; end;
   assert (select nome from public.fichas) = 'Rita Valente', 'mestra alterou ficha alheia';
   begin delete from public.membros where usuario_id = auth.uid(); exception when others then null; end;
   assert exists (select 1 from public.membros where usuario_id = auth.uid()), 'mestra não pode sair (apagaria a campanha órfã)';

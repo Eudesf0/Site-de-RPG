@@ -131,6 +131,20 @@ export function removerFicha(id) {
   avisar('ficha-removida', { id });
 }
 
+/**
+ * Tira do aparelho cópias de fichas que NÃO são minhas (versões antigas
+ * baixavam as fichas dos jogadores para o mestre). Não marca para apagar
+ * na nuvem: a ficha continua do jogador.
+ */
+export function esquecerFichasAlheias(ids) {
+  if (!ids?.length) return 0;
+  const fora = new Set(ids);
+  const lista = lerTodas();
+  const ficam = lista.filter((x) => !fora.has(x.id));
+  if (ficam.length !== lista.length) gravarTodas(ficam);
+  return lista.length - ficam.length;
+}
+
 export function fichasExcluidas() {
   try { return JSON.parse(localStorage.getItem(CHAVE_EXCLUIDAS) || '[]'); } catch { return []; }
 }

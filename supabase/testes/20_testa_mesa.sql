@@ -43,7 +43,7 @@ reset role; update public.campanhas set codigo_convite = 'mesa123456';
 
 -- ---------- JOGADOR entra: vê só o mapa da mesa, não mexe em nada ----------
 select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-4000-8000-000000000002', false); set role authenticated;
-select public.entrar_na_campanha('mesa123456');
+select public.entrar_na_campanha('mesa123456', 1);
 do $$ begin
   assert (select count(*) from public.mapas) = 1, 'jogador deveria ver só o mapa da mesa';
   assert (select nome from public.mapas) = 'Taverna', 'mapa errado';

@@ -17,10 +17,12 @@ const novoId = () => crypto.randomUUID();
  * só torna o criador membro depois do insert (ver lição no teste 10).
  * Se vier de uma campanha da página Campanhas, usa o MESMO id dela.
  */
-export async function criarCampanha({ id, nome, pacote, descricao = '', config = {} }) {
+export async function criarCampanha({ id, nome, pacote, descricao = '', config = {}, pacto = null }) {
   const c = await cliente();
   const novo = id || novoId();
-  const { error } = await c.from('campanhas').insert({ id: novo, nome, pacote, descricao, config });
+  const linha = { id: novo, nome, pacote, descricao, config };
+  if (pacto) linha.pacto = pacto;   // migração 005
+  const { error } = await c.from('campanhas').insert(linha);
   falhou(error);
   return novo;
 }
@@ -63,9 +65,10 @@ export async function verConvite(codigo) {
   return data?.[0] || null;
 }
 
-export async function entrarNaCampanha(codigo) {
+/** Entrar exige dizer QUAL versão do pacto a pessoa leu e aceitou (migração 005). */
+export async function entrarNaCampanha(codigo, pactoLido) {
   const c = await cliente();
-  const { data, error } = await c.rpc('entrar_na_campanha', { codigo });
+  const { data, error } = await c.rpc('entrar_na_campanha', { codigo, pacto_lido: pactoLido });
   falhou(error);
   return data;
 }
@@ -74,7 +77,7 @@ export async function entrarNaCampanha(codigo) {
 export async function listarMembros(campanhaId) {
   const c = await cliente();
   const { data, error } = await c.from('membros')
-    .select('usuario_id, papel, ficha_id, personagem_nome, entrou_em, perfis(apelido, avatar_url)')
+    .select('*, perfis(apelido, avatar_url)')
     .eq('campanha_id', campanhaId);
   falhou(error);
   return data || [];
@@ -162,25 +165,70 @@ export async function obterFichasNuvem(ids) {
 }
 
 /**
- * Liga a ficha à campanha: marca a ficha (na nuvem), atualiza o meu
- * "membro" (nome do personagem) e entrega um cartão na minha mesa.
- * Devolve a ficha atualizada, para a cópia do aparelho ficar igual.
+ * Liga a ficha à campanha pela função do banco entregar_ficha (que confere
+ * o limite de fichas liberadas) e entrega um cartão na minha mesa.
+ * Devolve os dados novos da ficha, para a cópia do aparelho ficar igual.
  */
-export async function vincularFicha({ campanhaId, ficha, meuId, canalMesaId, resumo }) {
-  const c = await cliente();
-  const agora = new Date().toISOString();
-  const dados = { ...ficha.dados, campanhaId, atualizadaEm: agora };
-  let r = await c.from('fichas').update({ campanha_id: campanhaId, dados, atualizada_em: agora }).eq('id', ficha.id);
-  falhou(r.error);
-  r = await c.from('membros').update({ ficha_id: ficha.id, personagem_nome: (dados.nome || '').slice(0, 120) })
-    .eq('campanha_id', campanhaId).eq('usuario_id', meuId);
-  falhou(r.error);
+export async function vincularFicha({ campanhaId, ficha, canalMesaId, resumo, tirar = null }) {
+  const dados = await entregarFicha(campanhaId, ficha.id, tirar);
   if (canalMesaId) {
     await enviarMensagem(canalMesaId, `Entregou a ficha de ${dados.nome || 'um personagem'}.`, {
       tipo: 'ficha', dados: { fichaId: ficha.id, ...resumo, atributos: undefined },
-    });
+    }).catch(() => {});
   }
   return dados;
+}
+
+// ---------- Pacto e fichas por jogador (migração 005) ----------
+const rpc = async (nome, args) => {
+  const c = await cliente();
+  const { data, error } = await c.rpc(nome, args);
+  falhou(error);
+  return data;
+};
+export const aceitarPacto = (campanhaId, versao) => rpc('aceitar_pacto', { campanha: campanhaId, versao });
+export const atualizarPacto = (campanhaId, pacto) => atualizarCampanha(campanhaId, { pacto });
+/** Entrega (e, se `tirar`, tira outra ficha para abrir vaga). Devolve os dados novos da ficha. */
+export const entregarFicha = (campanhaId, fichaId, tirar = null) =>
+  rpc('entregar_ficha', { campanha: campanhaId, ficha: fichaId, tirar });
+export const escolherPersonagem = (campanhaId, fichaId) => rpc('escolher_personagem', { campanha: campanhaId, ficha: fichaId });
+export const pedirFichaExtra = (campanhaId, motivo) => rpc('pedir_ficha_extra', { campanha: campanhaId, motivo });
+export const responderPedido = (pedidoId, aceitar) => rpc('responder_pedido_ficha', { pedido: pedidoId, aceitar });
+export const definirFichasLiberadas = (campanhaId, jogadorId, quantas) =>
+  rpc('definir_fichas_liberadas', { campanha: campanhaId, jogador: jogadorId, quantas });
+
+/** Fichas ligadas à campanha. O mestre recebe as de todos; o jogador, só as dele (o banco filtra). */
+export async function fichasDaCampanha(campanhaId) {
+  const c = await cliente();
+  const { data, error } = await c.from('fichas').select('id, dono_id, nome, template_id, dados, atualizada_em')
+    .eq('campanha_id', campanhaId).order('criada_em');
+  falhou(error);
+  return data || [];
+}
+
+export async function listarPedidos(campanhaId) {
+  const c = await cliente();
+  const { data, error } = await c.from('pedidos_ficha').select('*').eq('campanha_id', campanhaId)
+    .order('criado_em', { ascending: false }).limit(50);
+  falhou(error);
+  return data || [];
+}
+
+export async function listarAlteracoes(campanhaId, limite = 60) {
+  const c = await cliente();
+  const { data, error } = await c.from('alteracoes_ficha').select('*').eq('campanha_id', campanhaId)
+    .order('id', { ascending: false }).limit(limite);
+  falhou(error);
+  return data || [];
+}
+
+/** O mestre grava a ficha de um jogador. O banco confere se o pacto deixa (gatilho da 005). */
+export async function salvarFichaComoMestre(fichaId, dados) {
+  const c = await cliente();
+  const { data, error } = await c.from('fichas').update({ dados, atualizada_em: dados.atualizadaEm })
+    .eq('id', fichaId).select('id');
+  falhou(error);
+  if (!data?.length) throw new Error('O banco não deixou salvar (a ficha saiu da campanha?).');
 }
 
 // ---------- Mesa de Batalha: mapas (migração 004) ----------

@@ -244,7 +244,7 @@ async function telaLogado(u, { recuperando = false } = {}) {
 
   const atualizarPlacar = async () => {
     $('#n-local').textContent = listarFichas().length;
-    try { $('#n-nuvem').textContent = (await listarFichasNuvem()).length; } catch { $('#n-nuvem').textContent = '?'; }
+    try { $('#n-nuvem').textContent = (await listarFichasNuvem((await usuarioAtual())?.id)).length; } catch { $('#n-nuvem').textContent = '?'; }
   };
   const sincronizar = async () => {
     const msg = $('#msg-sinc');

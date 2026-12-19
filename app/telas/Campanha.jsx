@@ -2,7 +2,8 @@
 // Campanha.jsx — A campanha aberta: cabeçalho + seis divisões.
 //   💬 Sala        — canais, conversa, membros.
 //   🗺 Mesa        — o mapa de batalha (Fase 3).
-//   🧙 Personagens — o mestre vê os personagens de todos; o jogador, o dele.
+//   🧙 Personagens — pacto da mesa, fichas de cada jogador (completas),
+//                    pedidos de ficha extra e histórico de alterações.
 //   📅 Sessões     — (em construção) preparo, sessões separadas, histórico.
 //   👹 NPCs        — (em construção) NPCs e inimigos do mestre.
 //   📖 Regras      — o mestre edita classes e itens; jogadores leem.
@@ -14,13 +15,14 @@
 // =====================================================================
 import { useCallback, useEffect, useState } from 'react';
 import * as api from '../api.js';
-import { TEMA_DO_PACOTE, NOME_DO_PACOTE, campanhaParaLocal } from '../logica.js';
+import { TEMA_DO_PACOTE, NOME_DO_PACOTE, campanhaParaLocal, pactoPendente } from '../logica.js';
 import { espelharCampanha, removerCampanha } from '../../js/campanha.js';
 import { Sala } from './Sala.jsx';
 import { Regras } from './Regras.jsx';
 import { Mesa } from './Mesa.jsx';
 import { Personagens } from './Personagens.jsx';
 import { EmBreve } from './EmBreve.jsx';
+import { AvisoDePacto } from '../componentes/Pacto.jsx';
 
 const DIVISOES = [
   { id: 'sala', icone: '💬', nome: 'Sala' },
@@ -63,6 +65,7 @@ export function Campanha({ rota, eu, ir }) {
   }, [campanhaId]);
 
   const souMestre = membros.some((m) => m.usuario_id === eu.id && m.papel === 'mestre');
+  const euMembro = membros.find((m) => m.usuario_id === eu.id);
   const nomeMestre = membros.find((m) => m.papel === 'mestre')?.perfis?.apelido || '';
 
   // Mantém a cópia de leitura do aparelho igual à nuvem (a Guia da ficha usa)
@@ -93,7 +96,9 @@ export function Campanha({ rota, eu, ir }) {
             {NOME_DO_PACOTE[campanha.pacote]} · {souMestre ? 'você é o mestre' : `mestre: ${nomeMestre || 'sem apelido'}`}
           </span>
         </div>
-        <a className="botao-sec botao-pequeno" href={`ficha.html?novo=${TEMPLATE_DO_PACOTE[campanha.pacote]}&campanha=${campanha.id}`}>+ Ficha nesta campanha</a>
+        {souMestre
+          ? <a className="botao-sec botao-pequeno" href={`ficha.html?novo=${TEMPLATE_DO_PACOTE[campanha.pacote]}&campanha=${campanha.id}`}>+ Ficha nesta campanha</a>
+          : <button className="botao-sec botao-pequeno" onClick={() => trocarAba('personagens')}>🧙 Meus personagens</button>}
       </header>
 
       <div className="campanha-abas" role="tablist" aria-label="Partes da campanha">
@@ -104,6 +109,11 @@ export function Campanha({ rota, eu, ir }) {
           </button>
         ))}
       </div>
+
+      {pactoPendente(euMembro, campanha) && (
+        <AvisoDePacto campanha={campanha} eu={eu} aoAceitar={recarregarMembros}
+          aoSair={() => { removerCampanha(campanhaId); ir({ tela: 'lista' }); }} />
+      )}
 
       {aviso && <p className="campanha-aviso" role="status" onClick={() => setAviso('')}>{aviso}</p>}
 
@@ -116,7 +126,8 @@ export function Campanha({ rota, eu, ir }) {
       <div hidden={aba !== 'mesa'}>
         <Mesa campanha={campanha} souMestre={souMestre} visivel={aba === 'mesa'} aoAviso={avisar} />
       </div>
-      {aba === 'personagens' && <Personagens campanha={campanha} membros={membros} souMestre={souMestre} eu={eu} visivel recarregarMembros={recarregarMembros} />}
+      {aba === 'personagens' && <Personagens campanha={campanha} membros={membros} souMestre={souMestre} eu={eu} visivel recarregarMembros={recarregarMembros}
+        aoMudarCampanha={(nova) => setCampanha((c) => ({ ...c, ...nova }))} />}
       {(aba === 'sessoes' || aba === 'npcs') && <EmBreve qual={aba} souMestre={souMestre} />}
       {aba === 'regras' && <Regras campanha={campanha} souMestre={souMestre} aoMudar={setCampanha} />}
     </div>

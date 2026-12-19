@@ -152,3 +152,90 @@ export const SINAL_DO_MESTRE_MS = 10000;
 export function mestrePreparando(estado, agora = Date.now()) {
   return Boolean(estado?.preparando && estado.quando && agora - estado.quando < 25000);
 }
+
+// ---------------------------------------------------------------------
+// Pacto da campanha (migração 005)
+// O mestre combina, ANTES de o jogador entrar, o que ele pode mexer nas
+// fichas. O banco confere de novo (gatilho conferir_edicao_do_mestre):
+// esta parte só serve para a tela mostrar e montar a edição certa.
+// ---------------------------------------------------------------------
+export const PACTO_PADRAO = Object.freeze({ atributos: false, vida: false, itens: false, acordos: '' });
+
+export const PERMISSOES_DO_PACTO = [
+  { id: 'vida', titulo: 'Vida (PV)', icone: '❤️', texto: 'O mestre pode aplicar dano e cura direto na sua ficha.' },
+  { id: 'itens', titulo: 'Equipamento', icone: '🎒', texto: 'O mestre pode dar, tirar ou trocar itens do seu equipamento (ex.: um roubo que deu certo).' },
+  { id: 'atributos', titulo: 'Atributos', icone: '💪', texto: 'O mestre pode mudar seus atributos (FOR, DES, CON…), por exemplo por uma maldição ou bênção.' },
+];
+
+/** Pacto vindo do banco (ou de nada) → sempre com os 4 campos. */
+export function lerPacto(p) {
+  const o = p && typeof p === 'object' ? p : {};
+  return {
+    atributos: o.atributos === true,
+    vida: o.vida === true,
+    itens: o.itens === true,
+    acordos: typeof o.acordos === 'string' ? o.acordos.slice(0, 2000) : '',
+  };
+}
+
+/** O pacto não deixa o mestre mexer em nada e não tem combinados escritos? */
+export const pactoVazio = (p) => {
+  const x = lerPacto(p);
+  return !x.atributos && !x.vida && !x.itens && !x.acordos.trim();
+};
+
+/** O jogador precisa aceitar de novo (o mestre mudou o pacto depois que ele entrou)? */
+export function pactoPendente(membro, campanha) {
+  if (!membro || membro.papel !== 'jogador') return false;
+  if (membro.pacto_aceito === undefined) return false;   // banco sem a 005: nada a aceitar
+  return (Number(membro.pacto_aceito) || 0) < (Number(campanha?.pacto_versao) || 1);
+}
+
+/**
+ * Monta a ficha nova depois da edição do mestre, aplicando SÓ o que o
+ * pacto permite. `mudancas` = { atributos?: {for: 14}, pv?: {atual, max}, inventario?: [...] }.
+ * Devolve null se nada mudou.
+ */
+export function aplicarEdicaoDoMestre(dados, mudancas, pacto, agora = new Date().toISOString()) {
+  const p = lerPacto(pacto);
+  const nova = structuredClone(dados);
+  let mudou = false;
+  if (p.atributos && mudancas.atributos) {
+    for (const [k, v] of Object.entries(mudancas.atributos)) {
+      const n = Math.max(1, Math.min(30, Math.round(Number(v))));
+      if (Number.isFinite(n) && nova.atributos?.[k] !== n) { nova.atributos = { ...nova.atributos, [k]: n }; mudou = true; }
+    }
+  }
+  if (p.vida && mudancas.pv) {
+    const antes = nova.recursos?.pv || {};
+    const max = Math.max(0, Math.round(Number(mudancas.pv.max ?? antes.max) || 0));
+    const atual = Math.max(-max, Math.min(max, Math.round(Number(mudancas.pv.atual ?? antes.atual) || 0)));
+    if (atual !== antes.atual || max !== antes.max) {
+      nova.recursos = { ...nova.recursos, pv: { ...antes, atual, max } };
+      mudou = true;
+    }
+  }
+  if (p.itens && Array.isArray(mudancas.inventario)) {
+    const limpar = (lista) => lista
+      .map((l) => ({ ...l, item: String(l.item ?? '').trim().slice(0, 120), ...(l.qtd !== undefined && l.qtd !== '' ? { qtd: Number(l.qtd) || 0 } : {}) }))
+      .filter((l) => l.item);
+    const limpo = limpar(mudancas.inventario);
+    if (JSON.stringify(limpo) !== JSON.stringify(limpar(nova.tabelas?.inventario || []))) {
+      nova.tabelas = { ...nova.tabelas, inventario: limpo };
+      mudou = true;
+    }
+  }
+  if (!mudou) return null;
+  nova.atualizadaEm = agora;
+  return nova;
+}
+
+/** Fichas de um jogador na campanha: a ativa primeiro, depois a reserva. */
+export function fichasDoJogador(fichas = [], membro) {
+  const minhas = fichas.filter((f) => f.dono_id === membro?.usuario_id);
+  return minhas.sort((a, b) => (b.id === membro?.ficha_id) - (a.id === membro?.ficha_id));
+}
+
+export const TEXTO_DA_ALTERACAO = {
+  mestre_editou: '✏️', entregou: '📜', trocou: '🔁', tirou: '📤', pedido: '🙋', liberou: '✅', recusou: '✖️', pacto: '🤝',
+};

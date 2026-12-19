@@ -10,7 +10,8 @@ import { useEffect, useState } from 'react';
 import { criarCampanha } from '../api.js';
 import { atualizarEspelhoDeCampanhas } from '../../js/sincronia.js';
 import { campanhasAntigas, removerCampanha } from '../../js/campanha.js';
-import { NOME_DO_PACOTE, TEMA_DO_PACOTE, configDaCampanha } from '../logica.js';
+import { NOME_DO_PACOTE, TEMA_DO_PACOTE, configDaCampanha, PACTO_PADRAO } from '../logica.js';
+import { EditorDoPacto } from '../componentes/Pacto.jsx';
 
 export function Lista({ eu, ir }) {
   const [campanhas, setCampanhas] = useState(null);
@@ -93,13 +94,14 @@ function EntrarComCodigo({ ir }) {
 function NovaCampanha({ aoCriar }) {
   const [nome, setNome] = useState('');
   const [pacote, setPacote] = useState('fantasia');
+  const [pacto, setPacto] = useState(PACTO_PADRAO);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState('');
 
   const enviar = async (e) => {
     e.preventDefault();
     setOcupado(true); setErro('');
-    try { aoCriar(await criarCampanha({ nome: nome.trim(), pacote })); } catch (err) { setErro(err.message); setOcupado(false); }
+    try { aoCriar(await criarCampanha({ nome: nome.trim(), pacote, pacto: { ...pacto, acordos: pacto.acordos.trim() } })); } catch (err) { setErro(err.message); setOcupado(false); }
   };
 
   return (
@@ -111,7 +113,11 @@ function NovaCampanha({ aoCriar }) {
           {Object.entries(NOME_DO_PACOTE).map(([id, n]) => <option key={id} value={id}>{n}</option>)}
         </select>
       </label>
-      <p className="texto-suave">Depois você ajusta classes, nomes e itens na aba <strong>Regras e itens</strong>.</p>
+      <details className="pacto-na-criacao">
+        <summary><strong>🤝 Pacto da mesa</strong> <span className="texto-suave">— o que você pode mexer nas fichas (o jogador concorda ao entrar)</span></summary>
+        <EditorDoPacto valor={pacto} aoMudar={setPacto} id="pacto-novo" />
+      </details>
+      <p className="texto-suave">Depois você ajusta classes, nomes e itens na aba <strong>Regras e itens</strong>, e o pacto na aba <strong>Personagens</strong>.</p>
       {erro && <p className="status" data-tipo="erro" role="alert">{erro}</p>}
       <button className="botao-sec" disabled={ocupado || !nome.trim()}>{ocupado ? 'Criando…' : 'Criar campanha'}</button>
     </form>

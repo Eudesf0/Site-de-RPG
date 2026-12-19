@@ -179,11 +179,19 @@ export async function listarCampanhasNuvem() {
   return data || [];
 }
 
-export async function listarFichasNuvem() {
+/**
+ * Fichas da nuvem que este navegador sincroniza: só as MINHAS.
+ * (O mestre também consegue LER as fichas dos jogadores da campanha dele,
+ * mas elas não são dele: não podem virar cópia local nem subir de volta.)
+ * `alheias` = ids das fichas de outras pessoas que a consulta devolveu.
+ */
+export async function listarFichasNuvem(meuId) {
   const c = await cliente();
-  const { data, error } = await c.from('fichas').select('dados');
+  const { data, error } = await c.from('fichas').select('dados, dono_id');
   if (error) throw traduzirErro(error);
-  return data.map((l) => l.dados);
+  const minhas = data.filter((l) => !meuId || l.dono_id === meuId).map((l) => l.dados);
+  const alheias = data.filter((l) => meuId && l.dono_id !== meuId).map((l) => l.dados?.id).filter(Boolean);
+  return Object.assign(minhas, { alheias });
 }
 
 export async function enviarFichas(fichas) {
@@ -210,6 +218,9 @@ export function traduzirErro(e) {
   if (/invalid.*email|email.*invalid/i.test(m)) return new Error('Esse e-mail não parece válido.');
   if (/bucket not found/i.test(m) || (/mapas|por_mapa_na_mesa/i.test(m) && /schema cache|does not exist|could not find|PGRST20[25]/i.test(m))) {
     return new Error('A Mesa de Batalha ainda não foi preparada no banco (falta rodar o SQL da migração 004).');
+  }
+  if (/pacto|pedidos_ficha|alteracoes_ficha|entregar_ficha|aceitar_pacto|escolher_personagem|pedir_ficha_extra|responder_pedido_ficha|definir_fichas_liberadas|pacto_lido/i.test(m) && /schema cache|does not exist|could not find|PGRST20[025]/i.test(m)) {
+    return new Error('Falta rodar no Supabase o SQL da migração 005 (pacto da campanha e fichas por jogador).');
   }
   if (/campanhas|membros|canais|mensagens|entrar_na_campanha|ver_convite|abrir_privado|novo_convite/i.test(m) && /schema cache|does not exist|could not find|PGRST20[25]/i.test(m)) {
     return new Error('A Sala ainda não foi preparada no banco (falta rodar o SQL da migração 002).');
