@@ -13,7 +13,7 @@ testa e aprova; a IA escreve, explica e testa antes de entregar.
    - O que ele faz: deixa as mudanças de regras do mestre (classes, itens) chegarem
      **na hora** para os jogadores que estão na campanha. Sem ele tudo funciona, só que
      o jogador precisa recarregar a página para ver a mudança.
-   - Faça o mesmo com `supabase/migrations/004_mesa_de_batalha.sql` (cria os **mapas** da Mesa de Batalha).
+   - Faça o mesmo com `supabase/migrations/004_mesa_de_batalha.sql` (cria os **mapas** da Mesa de Batalha e o balde privado "mapas" no Storage, para as imagens).
      Sem ele, a aba 🗺 Mesa avisa que falta rodar a migração 004.
 2. **Dizer “pode publicar”** na conversa com o Claude. Ele junta a branch
    `claude/confident-ritchie-jfrdbk` na `main`, o GitHub Actions testa e publica.
@@ -24,7 +24,7 @@ testa e aprova; a IA escreve, explica e testa antes de entregar.
    - [ ] O amigo **não** consegue mudar classes nem itens; o mestre muda e o amigo vê (sem recarregar, se o SQL 003 rodou).
    - [ ] Conversa da Sala, privado com o mestre e entrega de ficha.
    - [ ] Sobre → Plano vs Realidade com o texto novo.
-   - [ ] Campanha → aba 🗺 Mesa: o mestre cola o link de uma imagem de mapa, marca um quadrado
+   - [ ] Campanha → aba 🗺 Mesa: o mestre envia uma imagem JPEG do mapa (de 900×700 até Full HD), marca um quadrado
          (🎯) para a grade encaixar, põe na mesa; o jogador vê, dá zoom com a pinça e mede com a régua.
    - Se algo estranhar, mande print — dá para voltar qualquer versão pelo histórico do GitHub.
 
@@ -34,7 +34,7 @@ testa e aprova; a IA escreve, explica e testa antes de entregar.
 | --- | --- |
 | Permissões + Campanhas e Sala juntas | Só o mestre mexe em regras/itens (na tela **e** no banco). Campanhas e Sala viraram uma página só (abas 💬 Sala / Regras e itens). Entrar só por código online, sem importar arquivo. Campanhas antigas do aparelho ganham “Levar para a nuvem”. |
 | Menu reorganizado | Minha conta com abas **Meu perfil** (dados, fichas, campanhas) e **Configurações** (senha, sessão, sincronizar). Sobre com abas **Estudo Aplicado** e **Plano vs Realidade**. Página Dados removida (a rolagem já está na ficha). |
-| Mesa de Batalha 3.1 | Aba 🗺 Mesa: mapas por link, grade ajustável (ou "marcar um quadrado"), mapas escondidos, pôr na mesa, zoom/pinça, régua toque-toque, tela cheia, gaveta do mestre no celular. Precisa do SQL 004. |
+| Mesa de Batalha 3.1 | Aba 🗺 Mesa: mapas por arquivo JPEG (Storage, até Full HD), grade ajustável (ou "marcar um quadrado"), mapas escondidos, pôr na mesa, zoom/pinça, régua toque-toque, tela cheia, gaveta do mestre no celular. Precisa do SQL 004. |
 | Início + abertura (esta noite) | Topo só com Início · Sobre · conta. Logo grande no Início com uma cena do ratinho (~14 s, uma vez por visita, botão "Pular abertura"): olhinhos no escuro, orelhas e cabeça saindo devagar, corrida até a borda, volta pelo outro lado derrapando e mergulho na toca. Plano vs Realidade reescrito: pessoa + IA, Supabase, React, tempo real. |
 
 ## Testes feitos esta noite (todos passaram)

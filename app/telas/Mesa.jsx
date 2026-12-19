@@ -1,6 +1,6 @@
 // =====================================================================
 // Mesa.jsx — Aba "🗺 Mesa" da campanha (Fase 3, etapa 3.1).
-//   • MESTRE: cadastra mapas (link de imagem), ajusta a grade, escolhe
+//   • MESTRE: envia mapas (arquivo JPEG do aparelho), ajusta a grade, escolhe
 //     qual mapa está NA MESA. Pode preparar mapas escondidos.
 //   • JOGADOR: vê o mapa que está na mesa, mexe na própria visão
 //     (zoom, arrastar) e mede distâncias com a régua.
@@ -12,7 +12,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as api from '../api.js';
 import { MapaCanvas } from '../mesa/MapaCanvas.jsx';
-import { gradeDoMapa, linkDeImagemValido } from '../mesa/geometria.js';
+import { gradeDoMapa } from '../mesa/geometria.js';
+import { prepararImagem, nomeDoArquivo, TEXTO_DOS_LIMITES } from '../mesa/imagem.js';
 
 const ESCALAS = [[1.5, '1,5 m (padrão 5e)'], [1, '1 m'], [3, '3 m'], [5, '5 m']];
 
@@ -48,6 +49,16 @@ export function Mesa({ campanha, souMestre }) {
   const naMesa = mapas?.find((m) => m.ativo);
   const base = souMestre ? (mapas?.find((m) => m.id === escolhido) || naMesa || mapas?.[0]) : naMesa;
   const mapa = base && rascunho.id === base.id ? { ...base, ...rascunho } : base;
+  // A imagem fica num balde PRIVADO: pedimos um endereço temporário (assinado)
+  const [urlImagem, setUrlImagem] = useState('');
+  useEffect(() => {
+    setUrlImagem('');
+    if (!mapa?.imagem_path) return undefined;
+    let vivo = true;
+    api.urlDaImagem(mapa.imagem_path).then((u) => vivo && setUrlImagem(u)).catch((e) => vivo && setErro(e.message));
+    return () => { vivo = false; };
+  }, [mapa?.imagem_path]);
+
   const grade = useMemo(() => (mapa ? gradeDoMapa(mapa) : null), [mapa?.grade_tamanho, mapa?.grade_x, mapa?.grade_y]);
 
   // ----- mestre: salvar mudanças com um pequeno atraso (enquanto mexe nos botões) -----
@@ -79,7 +90,7 @@ export function Mesa({ campanha, souMestre }) {
     <div className="cartao mesa-vazia">
       <p className="mesa-vazia-icone" aria-hidden="true">🗺</p>
       {souMestre
-        ? <p>Nenhum mapa ainda. Adicione o primeiro em <strong>Mapas</strong>: cole o link de uma imagem e ajuste a grade.</p>
+        ? <p>Nenhum mapa ainda. Adicione o primeiro em <strong>Mapas</strong>: envie uma imagem JPEG e ajuste a grade.</p>
         : <p>O mestre ainda não pôs um mapa na mesa. Quando puser, ele aparece aqui sozinho.</p>}
     </div>
   );
@@ -106,7 +117,7 @@ export function Mesa({ campanha, souMestre }) {
 
       <div className="mesa-corpo">
         {mapa ? (
-          <MapaCanvas imagemUrl={mapa.imagem_url} grade={grade} gradeVisivel={mapa.grade_visivel}
+          <MapaCanvas imagemUrl={urlImagem} grade={grade} gradeVisivel={mapa.grade_visivel}
             metros={Number(mapa.metros_por_quadrado) || 1.5} ferramenta={ferramenta} setFerramenta={setFerramenta}
             podeCalibrar={souMestre} aoCalibrar={(g) => mudar({ grade_tamanho: g.tamanho, grade_x: g.x, grade_y: g.y })}
             cheia={cheia} setCheia={setCheia} />
@@ -124,18 +135,43 @@ export function Mesa({ campanha, souMestre }) {
 
 function PainelDeMapas({ aberto, fechar, mapas, mapa, escolher, mudar, acao, campanhaId, setFerramenta }) {
   const [nome, setNome] = useState('');
-  const [link, setLink] = useState('');
-  const [erroLink, setErroLink] = useState('');
+  const [preparada, setPreparada] = useState(null);   // a imagem já reduzida, esperando "Adicionar"
+  const [erroArquivo, setErroArquivo] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const entrada = useRef(null);
+
+  const limpar = () => {
+    if (preparada) URL.revokeObjectURL(preparada.previa);
+    setPreparada(null); setNome('');
+    if (entrada.current) entrada.current.value = '';
+  };
+
+  const escolherArquivo = async (e) => {
+    const arquivo = e.target.files?.[0];
+    setErroArquivo('');
+    if (preparada) URL.revokeObjectURL(preparada.previa);
+    setPreparada(null);
+    if (!arquivo) return;
+    try {
+      const pronta = await prepararImagem(arquivo);
+      setPreparada(pronta);
+      if (!nome) setNome(nomeDoArquivo(arquivo.name));
+    } catch (erro) {
+      setErroArquivo(erro.message);
+      e.target.value = '';
+    }
+  };
 
   const adicionar = async (e) => {
     e.preventDefault();
-    if (!linkDeImagemValido(link)) { setErroLink('Use um link que comece com https://'); return; }
-    setErroLink('');
+    if (!preparada) { setErroArquivo('Escolha uma imagem JPEG primeiro.'); return; }
+    setEnviando(true);
     await acao(async () => {
-      const id = await api.criarMapa(campanhaId, { nome: nome.trim() || 'Mapa', imagem_url: link.trim() });
+      const id = await api.criarMapa(campanhaId, { nome: nome.trim() || 'Mapa', blob: preparada.blob, largura: preparada.largura, altura: preparada.altura });
       escolher(id);
     });
-    setNome(''); setLink('');
+    setEnviando(false);
+    limpar();
   };
 
   const passo = (campo, delta, min, max) => {
@@ -204,7 +240,7 @@ function PainelDeMapas({ aberto, fechar, mapas, mapa, escolher, mudar, acao, cam
             <input type="checkbox" checked={mapa.grade_visivel} onChange={(e) => mudar({ grade_visivel: e.target.checked })} /> Mostrar a grade
           </label>
 
-          <button className="botao-sec perigo largura-total" onClick={() => { if (confirm(`Apagar o mapa “${mapa.nome}”?`)) acao(() => api.apagarMapa(mapa.id)); }}>
+          <button className="botao-sec perigo largura-total" onClick={() => { if (confirm(`Apagar o mapa “${mapa.nome}”?`)) acao(() => api.apagarMapa(mapa)); }}>
             Apagar este mapa
           </button>
         </section>
@@ -215,12 +251,22 @@ function PainelDeMapas({ aberto, fechar, mapas, mapa, escolher, mudar, acao, cam
         <label className="campo">Nome
           <input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={80} placeholder="Ex.: Taverna do Javali" />
         </label>
-        <label className="campo">Link da imagem
-          <input value={link} onChange={(e) => setLink(e.target.value)} inputMode="url" placeholder="https://…/mapa.jpg" required />
+        <label className="campo">Imagem do mapa
+          <input ref={entrada} type="file" accept="image/jpeg,.jpg,.jpeg" onChange={escolherArquivo} />
         </label>
-        {erroLink && <p className="aviso-erro">{erroLink}</p>}
-        <p className="texto-suave pequeno">O link precisa abrir só a imagem (termina em .jpg, .png, .webp…). Mandar o arquivo direto do aparelho vem numa próxima etapa.</p>
-        <button className="botao largura-total">Adicionar mapa</button>
+        <p className="texto-suave pequeno">{TEXTO_DOS_LIMITES}. Maior que Full HD? O site reduz sozinho.</p>
+        {erroArquivo && <p className="aviso-erro" role="alert">{erroArquivo}</p>}
+        {preparada && (
+          <figure className="mapa-previa">
+            <img src={preparada.previa} alt="Prévia do mapa escolhido" />
+            <figcaption>
+              {preparada.largura} × {preparada.altura}
+              {preparada.reduzida && ` (reduzida de ${preparada.original.largura} × ${preparada.original.altura})`}
+              {' · '}{Math.round(preparada.blob.size / 1024)} KB
+            </figcaption>
+          </figure>
+        )}
+        <button className="botao largura-total" disabled={!preparada || enviando}>{enviando ? 'Enviando…' : 'Adicionar mapa'}</button>
       </form>
     </aside>
   );

@@ -208,13 +208,16 @@ export function traduzirErro(e) {
   const m = String(e?.message || e);
   if (/rate limit|too many|seconds/i.test(m)) return new Error('Muitos pedidos seguidos. Espere um pouco e tente de novo (o e-mail grátis do Supabase tem limite por hora).');
   if (/invalid.*email|email.*invalid/i.test(m)) return new Error('Esse e-mail não parece válido.');
-  if (/mapas|por_mapa_na_mesa/i.test(m) && /schema cache|does not exist|could not find|PGRST20[25]/i.test(m)) {
+  if (/bucket not found/i.test(m) || (/mapas|por_mapa_na_mesa/i.test(m) && /schema cache|does not exist|could not find|PGRST20[25]/i.test(m))) {
     return new Error('A Mesa de Batalha ainda não foi preparada no banco (falta rodar o SQL da migração 004).');
   }
   if (/campanhas|membros|canais|mensagens|entrar_na_campanha|ver_convite|abrir_privado|novo_convite/i.test(m) && /schema cache|does not exist|could not find|PGRST20[25]/i.test(m)) {
     return new Error('A Sala ainda não foi preparada no banco (falta rodar o SQL da migração 002).');
   }
   if (/schema cache|does not exist|PGRST205/i.test(m)) return new Error('O banco ainda não foi preparado (falta rodar o SQL da migração 001).');
+  if (/mime type|invalid_mime/i.test(m)) return new Error('Por enquanto só aceitamos imagens JPEG (.jpg ou .jpeg).');
+  if (/exceeded the maximum allowed size|payload too large|entity too large/i.test(m)) return new Error('A imagem passou do limite de 3 MB.');
+  if (/largura|altura|mapas_check/i.test(m) && /check constraint/i.test(m)) return new Error('O tamanho da imagem está fora do limite (de 900 × 700 até 1920 × 1080).');
   if (/invalid login credentials/i.test(m)) return new Error('E-mail ou senha incorretos. Se a conta foi criada pelo link, use “Esqueci a senha” para criar uma.');
   if (/email not confirmed/i.test(m)) return new Error('Falta confirmar o e-mail: abra o link que enviamos no cadastro.');
   if (/already registered|already been registered/i.test(m)) return new Error('Este e-mail já tem conta. Use “Entrar”.');

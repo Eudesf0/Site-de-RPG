@@ -111,14 +111,6 @@ export function pinca(p1, p2) {
   return { dist: Math.hypot(p2.x - p1.x, p2.y - p1.y), meio: { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 } };
 }
 
-/** Link aceitável para imagem de mapa (o banco confere de novo). */
-export function linkDeImagemValido(url) {
-  try {
-    const u = new URL(String(url).trim());
-    return u.protocol === 'https:' && String(url).length <= 2000;
-  } catch { return false; }
-}
-
 /** Mapa do banco → grade usada no desenho. */
 export function gradeDoMapa(m) {
   return { tamanho: Number(m.grade_tamanho) || 70, x: Number(m.grade_x) || 0, y: Number(m.grade_y) || 0 };

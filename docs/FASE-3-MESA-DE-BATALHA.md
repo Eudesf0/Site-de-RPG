@@ -78,7 +78,10 @@ cenários preparados) e, mais adiante, **dados 3D** e **voz**.
 ### Andamento
 
 - **3.1 Mapa e grade — FEITA (19/12/2026), falta rodar o SQL 004.** Aba 🗺 Mesa na
-  campanha; mapa por link de imagem (https); grade com tamanho, deslocamento e
+  campanha; mapa por **arquivo JPEG** enviado do aparelho (de 900×700 até Full HD
+  1920×1080, deitado ou em pé; maior é reduzido sozinho; menor é recusado; a foto
+  perde os metadados/GPS ao ser preparada) guardado no Storage do Supabase num balde
+  privado — o jogador só consegue baixar a imagem do mapa que está na mesa; grade com tamanho, deslocamento e
   escala; **🎯 marcar um quadrado** do desenho para a grade se encaixar sozinha;
   mapas escondidos (o mestre prepara) e **Pôr na mesa**; zoom com roda, botões e
   **pinça**; **régua por toque-toque** (ou arrastando) com quadrados e metros;
@@ -125,9 +128,13 @@ sobre a mesa. Para a nossa, a ideia é **testar** visualizações sem perder o 2
 - **Tempo real:** enquanto o token é arrastado, a posição vai por *broadcast* do
   Supabase Realtime (rápido, não grava); ao soltar, grava na tabela `tokens`
   (fica salvo para quem entrar depois).
-- **Imagens dos mapas:** Supabase Storage (plano grátis: 1 GB), com regra de que
-  só membros da campanha leem e só o mestre envia. Opção mais simples para o
-  começo: colar o **link** de uma imagem (sem Storage).
+- **Imagens dos mapas (feito na 3.1):** Supabase Storage (plano grátis: 1 GB), balde
+  privado "mapas", só JPEG até 3 MB. Um mapa Full HD fica entre ~100 KB e ~1 MB, então
+  1 GB guarda da ordem de mil mapas. Mais formatos (PNG/WebP) podem entrar depois.
+- **Tamanho do quadrado:** mapas prontos para mesas virtuais costumam vir com 70 a
+  140 px por quadrado. Em Full HD com 70 px cabem ~27 × 15 quadrados — bom para a
+  maioria dos encontros. Se o mapa for reduzido, a grade desenhada nele encolhe junto:
+  é só usar o 🎯 "marcar um quadrado" de novo.
 - **Modelo de dados (rascunho):**
   - `mapas` (id, campanha_id, nome, imagem, largura, altura, grade_px, grade_x, grade_y, metros_por_quadrado, nevoa jsonb, ativo)
   - `tokens` (id, mapa_id, ficha_id?, dono_id?, nome, cor/imagem, x, y, tamanho, visivel, condicoes jsonb)

@@ -292,7 +292,7 @@ export function MapaCanvas({ imagemUrl, grade, gradeVisivel, metros, ferramenta,
           aria-label="Mapa da mesa. Use os botões abaixo para mover, medir e dar zoom." role="img" />
         {estado === 'carregando' && <p className="mapa-aviso">Carregando o mapa…</p>}
         {estado === 'erro' && (
-          <p className="mapa-aviso erro">Não consegui abrir a imagem deste mapa. O link precisa abrir <strong>só a imagem</strong> (terminar em .jpg, .png, .webp…) e ser público.</p>
+          <p className="mapa-aviso erro">Não consegui abrir a imagem deste mapa. Confira a internet e recarregue a página; se continuar, o mestre pode enviar a imagem de novo.</p>
         )}
         {dica && estado === 'ok' && <p className="mapa-dica" aria-live="polite">{dica}</p>}
       </div>

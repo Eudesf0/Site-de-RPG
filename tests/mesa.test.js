@@ -2,9 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   telaParaMapa, mapaParaTela, enquadrar, zoomEm, quadradoDe, centroDoQuadrado, distanciaEmQuadrados,
-  textoDaDistancia, calibrarGrade, linhasDaGrade, linkDeImagemValido, gradeDoMapa, ZOOM_MAX,
+  textoDaDistancia, calibrarGrade, linhasDaGrade, gradeDoMapa, ZOOM_MAX,
 } from '../app/mesa/geometria.js';
 import { lerRota, endereco } from '../app/logica.js';
+import { ehJpeg, avaliarTamanho, nomeDoArquivo } from '../app/mesa/imagem.js';
 
 const ID = '11111111-0000-4000-8000-000000000000';
 
@@ -60,11 +61,26 @@ test('linhas da grade: só as visíveis e com limite', () => {
   assert.equal(linhasDaGrade({ tamanho: 8, x: 0, y: 0 }, { x: 0, y: 0, w: 100000, h: 10 }).verticais.length, 0);
 });
 
-test('link de imagem e dados do banco', () => {
-  assert.ok(linkDeImagemValido('https://i.imgur.com/abc.jpg'));
-  assert.ok(!linkDeImagemValido('http://inseguro.com/a.jpg'));
-  assert.ok(!linkDeImagemValido('javascript:alert(1)'));
-  assert.ok(!linkDeImagemValido('não é link'));
+test('imagem do mapa: só JPEG de verdade', () => {
+  assert.ok(ehJpeg(new Uint8Array([0xff, 0xd8, 0xff, 0xe0])));
+  assert.ok(!ehJpeg(new Uint8Array([0x89, 0x50, 0x4e, 0x47])), 'PNG renomeado não passa');
+  assert.ok(!ehJpeg(new Uint8Array([0xff])));
+  assert.equal(nomeDoArquivo('taverna_do-javali.jpg'), 'taverna do javali');
+});
+
+test('imagem do mapa: de 900×700 até Full HD, deitado ou em pé', () => {
+  assert.deepEqual(avaliarTamanho(1920, 1080), { ok: true, largura: 1920, altura: 1080, reduzida: false });
+  assert.deepEqual(avaliarTamanho(1080, 1920), { ok: true, largura: 1080, altura: 1920, reduzida: false }, 'em pé');
+  assert.deepEqual(avaliarTamanho(900, 700), { ok: true, largura: 900, altura: 700, reduzida: false }, 'o mínimo');
+  assert.deepEqual(avaliarTamanho(3840, 2160), { ok: true, largura: 1920, altura: 1080, reduzida: true }, '4K é reduzido');
+  assert.deepEqual(avaliarTamanho(4000, 4000), { ok: true, largura: 1080, altura: 1080, reduzida: true }, 'quadrado grande cabe em 1080');
+  assert.equal(avaliarTamanho(800, 600).ok, false, 'pequena demais');
+  assert.equal(avaliarTamanho(1200, 650).ok, false, 'lado menor abaixo de 700');
+  assert.equal(avaliarTamanho(5000, 1000).ok, false, 'comprida demais: ficaria abaixo do mínimo ao reduzir');
+  assert.match(avaliarTamanho(800, 600).motivo, /mínimo é 900 × 700/);
+});
+
+test('dados do banco', () => {
   assert.deepEqual(gradeDoMapa({ grade_tamanho: '64', grade_x: 12, grade_y: null }), { tamanho: 64, x: 12, y: 0 });
 });
 

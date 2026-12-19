@@ -40,6 +40,11 @@ export async function atualizarCampanha(id, mudancas) {
 
 export async function apagarCampanha(id) {
   const c = await cliente();
+  // As imagens dos mapas ficam no Storage, fora do banco: apaga a pasta da campanha antes
+  try {
+    const { data } = await c.storage.from('mapas').list(id, { limit: 1000 });
+    if (data?.length) await c.storage.from('mapas').remove(data.map((a) => `${id}/${a.name}`));
+  } catch { /* sem a migração 004 não há pasta: segue */ }
   const { error } = await c.from('campanhas').delete().eq('id', id);
   falhou(error);
 }
@@ -178,13 +183,33 @@ export async function listarMapas(campanhaId) {
   return data || [];
 }
 
-/** Cria o mapa (id gerado aqui, como nas campanhas) e devolve o id. */
-export async function criarMapa(campanhaId, { nome, imagem_url }) {
+/**
+ * Cria o mapa: primeiro sobe a IMAGEM (JPEG já preparado por mesa/imagem.js)
+ * para o Storage, em <campanha>/<mapa>.jpg; depois nasce a linha do mapa.
+ * Se a linha falhar, apaga a imagem para não sobrar arquivo órfão.
+ */
+export async function criarMapa(campanhaId, { nome, blob, largura, altura }) {
   const c = await cliente();
   const id = novoId();
-  const { error } = await c.from('mapas').insert({ id, campanha_id: campanhaId, nome, imagem_url });
-  falhou(error);
+  const imagem_path = `${campanhaId}/${id}.jpg`;
+  const envio = await c.storage.from('mapas').upload(imagem_path, blob, { contentType: 'image/jpeg', upsert: false });
+  falhou(envio.error);
+  const { error } = await c.from('mapas').insert({ id, campanha_id: campanhaId, nome, imagem_path, largura, altura });
+  if (error) { await c.storage.from('mapas').remove([imagem_path]); falhou(error); }
   return id;
+}
+
+// Endereços temporários (assinados) das imagens: valem 1 hora; guardamos
+// por 50 min para não baixar a mesma imagem de novo a cada atualização.
+const enderecos = new Map();
+export async function urlDaImagem(caminho) {
+  const guardado = enderecos.get(caminho);
+  if (guardado && Date.now() - guardado.quando < 50 * 60 * 1000) return guardado.url;
+  const c = await cliente();
+  const { data, error } = await c.storage.from('mapas').createSignedUrl(caminho, 3600);
+  falhou(error);
+  enderecos.set(caminho, { url: data.signedUrl, quando: Date.now() });
+  return data.signedUrl;
 }
 
 export async function atualizarMapa(id, mudancas) {
@@ -193,10 +218,13 @@ export async function atualizarMapa(id, mudancas) {
   falhou(error);
 }
 
-export async function apagarMapa(id) {
+/** Apaga o mapa e a imagem dele (a linha primeiro: sem ela, ninguém mais vê o arquivo). */
+export async function apagarMapa(mapa) {
   const c = await cliente();
-  const { error } = await c.from('mapas').delete().eq('id', id);
+  const { error } = await c.from('mapas').delete().eq('id', mapa.id);
   falhou(error);
+  await c.storage.from('mapas').remove([mapa.imagem_path]);
+  enderecos.delete(mapa.imagem_path);
 }
 
 /** Põe o mapa na mesa (e tira o anterior) numa ação só do banco. */

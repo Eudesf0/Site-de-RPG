@@ -286,3 +286,7 @@ body.mesa-tela-cheia { overflow: hidden; }
 .mesa-cheia .mesa-fechar { display: inline-flex; }
 @media (max-width: 900px) { .mesa-cheia .mesa-painel { top: auto; width: auto; left: 0; border-radius: 1rem 1rem 0 0; max-height: 78dvh; transform: translateY(105%); } .mesa-cheia .mesa-painel.aberto { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .mesa-painel { transition: none; } }
+.mapa-previa { margin: 0; display: grid; gap: .3rem; }
+.mapa-previa img { width: 100%; max-height: 180px; object-fit: contain; background: #0d0c0b; border: 1px solid var(--borda); border-radius: var(--raio); }
+.mapa-previa figcaption { font-size: .8rem; color: var(--texto-suave); }
+.mesa-novo input[type="file"] { padding: .5rem; min-height: 2.75rem; }
