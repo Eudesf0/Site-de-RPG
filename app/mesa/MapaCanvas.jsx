@@ -26,6 +26,8 @@ export function MapaCanvas({ imagemUrl, grade, gradeVisivel, metros, ferramenta,
   const canvasRef = useRef(null);
   const cam = useRef({ x: 0, y: 0, zoom: 1 });
   const tela = useRef({ w: 0, h: 0 });
+  // A imagem chegou antes de a caixa ter tamanho (ex.: a aba estava escondida)? Enquadra quando o tamanho chegar.
+  const enquadrarDepois = useRef(null);
   const dedos = useRef(new Map());
   const gesto = useRef(null);
   const regua = useRef(null);          // { a, b, esperandoDestino }
@@ -136,7 +138,9 @@ export function MapaCanvas({ imagemUrl, grade, gradeVisivel, metros, ferramenta,
     im.onload = () => {
       if (!vivo) return;
       setImg(im); setEstado('ok');
-      cam.current = enquadrar({ w: im.naturalWidth, h: im.naturalHeight }, tela.current);
+      const medida = { w: im.naturalWidth, h: im.naturalHeight };
+      if (tela.current.w > 0 && tela.current.h > 0) { cam.current = enquadrar(medida, tela.current); enquadrarDepois.current = null; }
+      else enquadrarDepois.current = medida;
     };
     im.onerror = () => { if (vivo) setEstado('erro'); };
     im.src = imagemUrl;
@@ -156,8 +160,13 @@ export function MapaCanvas({ imagemUrl, grade, gradeVisivel, metros, ferramenta,
       tela.current = { w: r.width, h: r.height };
       canvasRef.current.width = Math.round(r.width * dpr);
       canvasRef.current.height = Math.round(r.height * dpr);
-      // mantém o centro do que se via
-      if (antes.w) { cam.current.x += (r.width - antes.w) / 2; cam.current.y += (r.height - antes.h) / 2; }
+      if (enquadrarDepois.current && r.width > 0 && r.height > 0) {
+        cam.current = enquadrar(enquadrarDepois.current, tela.current);
+        enquadrarDepois.current = null;
+      } else if (antes.w) {
+        // mantém o centro do que se via
+        cam.current.x += (r.width - antes.w) / 2; cam.current.y += (r.height - antes.h) / 2;
+      }
       desenhar();
     });
     ob.observe(caixa);

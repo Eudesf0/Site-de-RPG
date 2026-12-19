@@ -99,10 +99,25 @@ diario:         id, campanha_id, sessao_id (ou nulo = da campanha), aba
   diário, na sessão em que aconteceu.
 - "Mestre abriu/fechou o mapa" deixa de ser só um aviso e fica guardado.
 
+### ✅ Pronto na rodada 3 (migração 006)
+
+Respostas do DM MASTERS (19/12) e como ficaram:
+
+| Decisão | Como ficou |
+|---|---|
+| **Registro só com a sessão iniciada**; o preparo é à parte | Sessão nasce 🛠 *Em preparo* (o jogador nem vê; nada é registrado). **▶ Começar sessão** → 🔴 *Ao vivo*: daí em diante mapas abertos/fechados, mapas criados, alterações nas fichas, momentos e rolagens ficam guardados na sessão. **■ Encerrar** pede o resumo (o grupo vê). Só uma sessão ao vivo por campanha. |
+| **Cenários e momentos anexados ao histórico** | Aba 🎭 da sessão: o mestre registra o momento e escolhe se os jogadores podem ver (dá para esconder/mostrar depois). |
+| **Rolagens oficiais × não oficiais** | Botão 🎲 em todas as abas. **Quem rola é o banco** (não dá para inventar o resultado). Jogador com "📢 Para a mesa" = oficial: todos veem e entra na sessão. Desligado = só ele vê. |
+| **Rolagens secretas do mestre** | O mestre sempre rola oficial; "🤫 Em segredo" fica no histórico, mas os jogadores só veem quando ele clica **Revelar**. |
+| **Diário do personagem** (controle do jogador) | 📓 em cada personagem: pergunta uma vez "quer guardar suas rolagens aqui?"; anotações carimbadas com a sessão; **números do personagem** (rolagens, oficiais, média no d20, 20 e 1 naturais, maior total) — a base para a tabela e o ranking da campanha. O mestre lê; só o jogador escreve. As rolagens "só para mim" o mestre não vê. |
+| **Mapa preso à sessão** | Ao criar o mapa, escolhe a sessão (padrão: a ao vivo, senão a próxima em preparo). No painel do mapa, "Sessões deste mapa" liga a outras. Abrir um mapa durante a sessão liga sozinho. |
+
+Corrigido também: um mapa que carregava antes de a caixa ter tamanho ficava fora de enquadro.
+
 ### Perguntas para a próxima conversa
-1. O "resumo" da sessão é só do mestre, ou os jogadores também escrevem
-   (cada um o seu "diário do personagem")?
-2. "Cenários e momentos": texto + imagem? (imagem gasta Storage: dá para
-   reaproveitar o limite dos mapas — JPEG até Full HD.)
-3. As rolagens da ficha vão para a sessão sozinhas (quando há sessão ao vivo),
-   ou o jogador escolhe "rolar para a mesa"?
+1. **Ranking:** que números importam para vocês? (mais 20 naturais, mais dano causado, mais
+   sessões presentes, mais anotações…) — o diário já guarda a base.
+2. **Rolagens da ficha** (a página da ficha) devem poder ir "para a mesa" também, com o mesmo
+   botão 📢? (Hoje a mesa rola pela bandeja 🎲 da campanha.)
+3. **NPCs:** é a próxima divisão vazia — começamos por ela (ficha resumida, esconder/revelar,
+   itens que podem ser roubados)?

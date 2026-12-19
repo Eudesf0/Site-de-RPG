@@ -16,12 +16,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as api from '../api.js';
 import { MapaCanvas } from '../mesa/MapaCanvas.jsx';
 import { gradeDoMapa } from '../mesa/geometria.js';
-import { mestrePreparando, SINAL_DO_MESTRE_MS } from '../logica.js';
+import { mestrePreparando, SINAL_DO_MESTRE_MS, sessaoPadraoParaMapa, tituloDaSessao, ESTADO_DA_SESSAO } from '../logica.js';
 import { prepararImagem, nomeDoArquivo, TEXTO_DOS_LIMITES } from '../mesa/imagem.js';
 
 const ESCALAS = [[1.5, '1,5 m (padrão 5e)'], [1, '1 m'], [3, '3 m'], [5, '5 m']];
 
-export function Mesa({ campanha, souMestre, visivel = true, aoAviso = () => {} }) {
+export function Mesa({ campanha, souMestre, visivel = true, aoAviso = () => {}, sessoes = [] }) {
   const [mapas, setMapas] = useState(null);
   const [erro, setErro] = useState('');
   const [escolhido, setEscolhido] = useState('');
@@ -167,14 +167,21 @@ export function Mesa({ campanha, souMestre, visivel = true, aoAviso = () => {} }
         {souMestre && (
           <PainelDeMapas aberto={painelAberto} fechar={() => setPainelAberto(false)} mapas={mapas} mapa={mapa}
             escolher={(id) => { setEscolhido(id); setRascunho({}); setFerramenta('mover'); }}
-            mudar={mudar} acao={acao} campanhaId={campanha.id} setFerramenta={setFerramenta} />
+            mudar={mudar} acao={acao} campanhaId={campanha.id} setFerramenta={setFerramenta} sessoes={sessoes} />
         )}
       </div>
     </div>
   );
 }
 
-function PainelDeMapas({ aberto, fechar, mapas, mapa, escolher, mudar, acao, campanhaId, setFerramenta }) {
+function PainelDeMapas({ aberto, fechar, mapas, mapa, escolher, mudar, acao, campanhaId, setFerramenta, sessoes = [] }) {
+  const [sessaoDoNovo, setSessaoDoNovo] = useState('');
+  const [ligacoes, setLigacoes] = useState([]);           // [{mapa_id, sessao_id}] (migração 006)
+  const padrao = sessaoPadraoParaMapa(sessoes);
+  useEffect(() => { setSessaoDoNovo(padrao); }, [padrao]);
+  const recarregarLigacoes = useCallback(() => { if (sessoes.length) api.sessoesDosMapas(campanhaId).then(setLigacoes).catch(() => {}); }, [campanhaId, sessoes.length]);
+  useEffect(() => { if (aberto) recarregarLigacoes(); }, [aberto, recarregarLigacoes, mapas.length]);
+  const ligada = (mapaId, sessaoId) => ligacoes.some((l) => l.mapa_id === mapaId && l.sessao_id === sessaoId);
   const [nome, setNome] = useState('');
   const [preparada, setPreparada] = useState(null);   // a imagem já reduzida, esperando "Adicionar"
   const [erroArquivo, setErroArquivo] = useState('');
@@ -208,7 +215,8 @@ function PainelDeMapas({ aberto, fechar, mapas, mapa, escolher, mudar, acao, cam
     if (!preparada) { setErroArquivo('Escolha uma imagem JPEG primeiro.'); return; }
     setEnviando(true);
     await acao(async () => {
-      const id = await api.criarMapa(campanhaId, { nome: nome.trim() || 'Mapa', blob: preparada.blob, largura: preparada.largura, altura: preparada.altura });
+      const id = await api.criarMapa(campanhaId, { nome: nome.trim() || 'Mapa', blob: preparada.blob, largura: preparada.largura, altura: preparada.altura, sessaoId: sessaoDoNovo || null });
+      recarregarLigacoes();
       escolher(id);
     });
     setEnviando(false);
@@ -249,6 +257,19 @@ function PainelDeMapas({ aberto, fechar, mapas, mapa, escolher, mudar, acao, cam
               ? <button className="botao-sec" onClick={() => acao(() => api.atualizarMapa(mapa.id, { ativo: false }))}>Tirar da mesa</button>
               : <button className="botao" onClick={() => acao(() => api.porMapaNaMesa(mapa.id))}>Pôr na mesa</button>}
           </div>
+
+          {sessoes.length > 0 && (
+            <fieldset className="mapa-sessoes">
+              <legend>Sessões deste mapa</legend>
+              {[...sessoes].sort((a, b) => a.numero - b.numero).map((s) => (
+                <label key={s.id} className="campo-check">
+                  <input type="checkbox" checked={ligada(mapa.id, s.id)}
+                    onChange={(e) => acao(async () => { await api.ligarMapaSessao(mapa.id, s.id, e.target.checked); recarregarLigacoes(); })} />
+                  {ESTADO_DA_SESSAO[s.estado].icone} {tituloDaSessao(s)}
+                </label>
+              ))}
+            </fieldset>
+          )}
 
           <h3>Grade</h3>
           <button className="botao-sec largura-total" onClick={() => { setFerramenta('calibrar'); fechar(); }}>🎯 Marcar um quadrado no mapa</button>
@@ -292,6 +313,16 @@ function PainelDeMapas({ aberto, fechar, mapas, mapa, escolher, mudar, acao, cam
         <label className="campo">Nome
           <input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={80} placeholder="Ex.: Taverna do Javali" />
         </label>
+        {sessoes.length > 0 && (
+          <label className="campo">Sessão
+            <select value={sessaoDoNovo} onChange={(e) => setSessaoDoNovo(e.target.value)}>
+              <option value="">Nenhuma (só na campanha)</option>
+              {[...sessoes].sort((a, b) => a.numero - b.numero).map((s) => (
+                <option key={s.id} value={s.id}>{ESTADO_DA_SESSAO[s.estado].icone} {tituloDaSessao(s)}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="campo">Imagem do mapa
           <input ref={entrada} type="file" accept="image/jpeg,.jpg,.jpeg" onChange={escolherArquivo} />
         </label>

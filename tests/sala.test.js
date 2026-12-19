@@ -129,3 +129,27 @@ test('pacto: lê com padrão, sabe quando falta aceitar e aplica só o que é pe
   const lista = fichasDoJogador([{ id: 'a', dono_id: 'j' }, { id: 'b', dono_id: 'j' }, { id: 'c', dono_id: 'x' }], { usuario_id: 'j', ficha_id: 'b' });
   assert.deepEqual(lista.map((f) => f.id), ['b', 'a'], 'ativa primeiro, sem as de outros');
 });
+
+test('sessões e rolagens: expressão, detalhe, crítico, estatísticas e sessão padrão do mapa', async () => {
+  const L = await import('../app/logica.js');
+  assert.equal(L.expressaoValida(' 2D6 + 1d4 - 1 '), '2d6+1d4-1');
+  assert.equal(L.expressaoValida('d20'), 'd20');
+  assert.equal(L.expressaoValida('1d20; drop'), null);
+  assert.equal(L.expressaoValida('101d6'), null);
+  assert.equal(L.expressaoValida('1d1'), null);
+  const partes = [{ dado: '2d6', faces: 6, sinal: 1, valores: [3, 5] }, { dado: '1d4', faces: 4, sinal: -1, valores: [2] }, { fixo: 3 }];
+  assert.equal(L.detalheDaRolagem(partes), '2d6 [3, 5] − 1d4 [2] + 3');
+  assert.equal(L.naturalDoD20([{ faces: 20, valores: [20] }, { fixo: 5 }]), 'critico');
+  assert.equal(L.naturalDoD20([{ faces: 20, valores: [1] }]), 'falha');
+  assert.equal(L.naturalDoD20([{ faces: 20, valores: [1, 20] }]), null, 'vantagem não conta');
+  const e = L.estatisticasDeRolagens([
+    { total: 25, oficial: true, partes: [{ faces: 20, valores: [20] }] },
+    { total: 4, oficial: false, partes: [{ faces: 20, valores: [1] }] },
+    { total: 9, oficial: true, partes: [{ faces: 6, valores: [4, 5] }] },
+  ]);
+  assert.deepEqual(e, { rolagens: 3, oficiais: 2, d20: 2, mediaD20: 10.5, criticos: 1, falhas: 1, maiorTotal: 25 });
+  const sess = [{ id: 'a', numero: 1, estado: 'encerrada' }, { id: 'c', numero: 3, estado: 'preparo' }, { id: 'b', numero: 2, estado: 'preparo' }];
+  assert.equal(L.sessaoPadraoParaMapa(sess), 'b', 'próxima em preparo');
+  assert.equal(L.sessaoPadraoParaMapa([...sess, { id: 'v', numero: 4, estado: 'ao_vivo' }]), 'v', 'a ao vivo primeiro');
+  assert.equal(L.tituloDaSessao({ numero: 2, titulo: 'A ponte' }), 'Sessão 2 — A ponte');
+});

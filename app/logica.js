@@ -239,3 +239,78 @@ export function fichasDoJogador(fichas = [], membro) {
 export const TEXTO_DA_ALTERACAO = {
   mestre_editou: '✏️', entregou: '📜', trocou: '🔁', tirou: '📤', pedido: '🙋', liberou: '✅', recusou: '✖️', pacto: '🤝',
 };
+
+// ---------------------------------------------------------------------
+// Sessões e rolagens (migração 006)
+// ---------------------------------------------------------------------
+export const ESTADO_DA_SESSAO = {
+  preparo: { icone: '🛠', nome: 'Em preparo' },
+  ao_vivo: { icone: '🔴', nome: 'Ao vivo' },
+  encerrada: { icone: '✅', nome: 'Encerrada' },
+};
+
+export const ABAS_DA_SESSAO = [
+  { id: 'momentos', icone: '🎭', nome: 'Cenários e momentos' },
+  { id: 'mapas', icone: '🗺', nome: 'Mapas' },
+  { id: 'alteracoes', icone: '🛠', nome: 'Criações e alterações' },
+  { id: 'rolagens', icone: '🎲', nome: 'Rolagens' },
+];
+
+export const tituloDaSessao = (s) => `Sessão ${s?.numero ?? '?'}${s?.titulo ? ` — ${s.titulo}` : ''}`;
+export const sessaoAoVivo = (lista = []) => lista.find((s) => s.estado === 'ao_vivo') || null;
+
+/**
+ * Para onde vai um mapa novo: a sessão ao vivo; senão a próxima em preparo
+ * (a de menor número); senão nenhuma.
+ */
+export function sessaoPadraoParaMapa(lista = []) {
+  return sessaoAoVivo(lista)?.id
+    || [...lista].filter((s) => s.estado === 'preparo').sort((a, b) => a.numero - b.numero)[0]?.id
+    || '';
+}
+
+/** Confere a expressão antes de mandar ao banco (ele confere de novo). */
+export function expressaoValida(expr) {
+  const e = String(expr || '').toLowerCase().replace(/\s/g, '');
+  if (!e || e.length > 60 || !/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/.test(e)) return null;
+  let dados = 0;
+  for (const [, n, f] of e.matchAll(/(\d*)d(\d+)/g)) {
+    const q = Number(n || 1); const lados = Number(f);
+    if (q < 1 || lados < 2 || lados > 1000) return null;
+    dados += q;
+  }
+  return dados <= 100 ? e : null;
+}
+
+/** "2d6 [3, 5] + 1d4 [2] + 3" — para mostrar como saiu cada dado. */
+export function detalheDaRolagem(partes = []) {
+  return partes.map((p, i) => {
+    const sinal = (p.sinal ?? Math.sign(p.fixo ?? 1)) < 0 ? '−' : (i ? '+' : '');
+    if (p.fixo !== undefined) return `${sinal}${i ? ' ' : ''}${Math.abs(p.fixo)}`;
+    return `${sinal}${i ? ' ' : ''}${p.dado} [${p.valores.join(', ')}]`;
+  }).join(' ').trim();
+}
+
+/** d20 natural (crítico / falha), olhando só rolagens com um único d20. */
+export function naturalDoD20(partes = []) {
+  const d20 = partes.filter((p) => p.faces === 20);
+  if (d20.length !== 1 || d20[0].valores.length !== 1) return null;
+  const v = d20[0].valores[0];
+  return v === 20 ? 'critico' : v === 1 ? 'falha' : null;
+}
+
+/** Números do personagem (base para a tabela e o ranking da campanha). */
+export function estatisticasDeRolagens(lista = []) {
+  const d20s = [];
+  for (const r of lista) for (const p of r.partes || []) if (p.faces === 20) d20s.push(...p.valores);
+  const soma = d20s.reduce((a, b) => a + b, 0);
+  return {
+    rolagens: lista.length,
+    oficiais: lista.filter((r) => r.oficial).length,
+    d20: d20s.length,
+    mediaD20: d20s.length ? Math.round((soma / d20s.length) * 10) / 10 : null,
+    criticos: d20s.filter((v) => v === 20).length,
+    falhas: d20s.filter((v) => v === 1).length,
+    maiorTotal: lista.length ? Math.max(...lista.map((r) => r.total)) : null,
+  };
+}

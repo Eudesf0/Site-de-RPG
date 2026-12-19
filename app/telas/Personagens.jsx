@@ -19,6 +19,7 @@ import {
 import { CartaoFicha, EntregarFicha } from '../componentes/PainelMesa.jsx';
 import { FichaCompleta } from '../componentes/FichaCompleta.jsx';
 import { EditorDoPacto, LeituraDoPacto } from '../componentes/Pacto.jsx';
+import { DiarioDoPersonagem } from '../componentes/DiarioDoPersonagem.jsx';
 
 const A_CADA_MS = 15000;
 const TEMPLATE_DO_PACOTE = { fantasia: 'fantasia-5e', noir80: 'investigacao-80s', cyber: 'neon-2099' };
@@ -47,21 +48,22 @@ function useDadosDaCampanha(campanhaId, visivel) {
   return [dados, buscar];
 }
 
-export function Personagens({ campanha, membros, souMestre, eu, visivel, recarregarMembros, aoMudarCampanha }) {
+export function Personagens({ campanha, membros, souMestre, eu, visivel, recarregarMembros, aoMudarCampanha, sessoes = [] }) {
   const [dados, buscar] = useDadosDaCampanha(campanha.id, visivel);
   const atualizarTudo = () => { buscar(); recarregarMembros(); };
   return souMestre
-    ? <VisaoDoMestre campanha={campanha} membros={membros} dados={dados} atualizar={atualizarTudo} aoMudarCampanha={aoMudarCampanha} />
-    : <VisaoDoJogador campanha={campanha} membros={membros} eu={eu} dados={dados} atualizar={atualizarTudo} />;
+    ? <VisaoDoMestre campanha={campanha} membros={membros} dados={dados} atualizar={atualizarTudo} aoMudarCampanha={aoMudarCampanha} sessoes={sessoes} />
+    : <VisaoDoJogador campanha={campanha} membros={membros} eu={eu} dados={dados} atualizar={atualizarTudo} sessoes={sessoes} recarregarMembros={recarregarMembros} />;
 }
 
 // ---------------------------------------------------------------------
 // MESTRE
 // ---------------------------------------------------------------------
-function VisaoDoMestre({ campanha, membros, dados, atualizar, aoMudarCampanha }) {
+function VisaoDoMestre({ campanha, membros, dados, atualizar, aoMudarCampanha, sessoes }) {
   const jogadores = ordenarMembros(membros.filter((m) => m.papel === 'jogador'));
   const [aberta, setAberta] = useState(null);          // id da ficha aberta por inteiro
   const [salvo, setSalvo] = useState('');               // aviso fora da ficha: ela remonta quando chega a versão nova
+  const [diario, setDiario] = useState(null);           // id da ficha com o diário aberto
   const fichas = dados.fichas || [];
   const pendentes = dados.pedidos.filter((p) => p.estado === 'pendente');
   const apelido = (id) => membros.find((m) => m.usuario_id === id)?.perfis?.apelido || 'jogador';
@@ -119,6 +121,9 @@ function VisaoDoMestre({ campanha, membros, dados, atualizar, aoMudarCampanha })
                   <button className="botao-sec botao-pequeno" aria-expanded={aberta === f.id} onClick={() => { setSalvo(''); setAberta(aberta === f.id ? null : f.id); }}>
                     {aberta === f.id ? 'Fechar a ficha' : '📖 Ver ficha completa'}
                   </button>
+                  <button className="botao-sec botao-pequeno" aria-expanded={diario === f.id} onClick={() => setDiario(diario === f.id ? null : f.id)}>
+                    {diario === f.id ? 'Fechar o diário' : '📓 Diário'}
+                  </button>
                 </div>
               ))}
             </div>
@@ -127,6 +132,9 @@ function VisaoDoMestre({ campanha, membros, dados, atualizar, aoMudarCampanha })
               <FichaCompleta key={`${f.id}:${f.atualizada_em}`} ficha={f} pacto={campanha.pacto}
                 podeEditar={!pendente} bloqueio={pendente ? 'O jogador ainda não aceitou o pacto atual: por enquanto você só vê.' : ''}
                 aoSalvar={(mud) => salvarComoMestre(f.id, mud)} aoFechar={() => setAberta(null)} />
+            ))}
+            {lista.filter((f) => f.id === diario).map((f) => (
+              <DiarioDoPersonagem key={`d-${f.id}`} campanha={campanha} ficha={f} membro={m} souDono={false} sessoes={sessoes} aoFechar={() => setDiario(null)} />
             ))}
           </section>
         );
@@ -235,10 +243,11 @@ function Historico({ alteracoes, apelido, titulo }) {
 // ---------------------------------------------------------------------
 // JOGADOR
 // ---------------------------------------------------------------------
-function VisaoDoJogador({ campanha, membros, eu, dados, atualizar }) {
+function VisaoDoJogador({ campanha, membros, eu, dados, atualizar, sessoes, recarregarMembros }) {
   const eu_membro = membros.find((m) => m.usuario_id === eu.id);
   const [canalMesaId, setCanalMesaId] = useState(null);
   const [aberta, setAberta] = useState(null);
+  const [diario, setDiario] = useState(null);
   const [erro, setErro] = useState('');
 
   useEffect(() => {
@@ -281,6 +290,7 @@ function VisaoDoJogador({ campanha, membros, eu, dados, atualizar }) {
               <div className="acoes">
                 <a className="botao-sec botao-pequeno" href={`ficha.html?id=${f.id}`}>✏️ Editar</a>
                 <button className="botao-sec botao-pequeno" onClick={() => setAberta(aberta === f.id ? null : f.id)}>{aberta === f.id ? 'Fechar' : '📖 Ver como o mestre'}</button>
+                <button className="botao-sec botao-pequeno" onClick={() => setDiario(diario === f.id ? null : f.id)}>{diario === f.id ? 'Fechar o diário' : '📓 Diário'}</button>
                 {f.id !== eu_membro?.ficha_id && <button className="botao-sec botao-pequeno" onClick={() => porEmJogo(f.id)}>⭐ Pôr em jogo</button>}
               </div>
             </div>
@@ -289,6 +299,10 @@ function VisaoDoJogador({ campanha, membros, eu, dados, atualizar }) {
       )}
       {minhas.filter((f) => f.id === aberta).map((f) => (
         <FichaCompleta key={f.id} ficha={f} pacto={campanha.pacto} aoFechar={() => setAberta(null)} />
+      ))}
+      {minhas.filter((f) => f.id === diario).map((f) => (
+        <DiarioDoPersonagem key={`d-${f.id}`} campanha={campanha} ficha={f} membro={eu_membro} souDono sessoes={sessoes}
+          aoMudarMembro={recarregarMembros} aoFechar={() => setDiario(null)} />
       ))}
 
       <div className="cartao entregar-ficha">

@@ -231,6 +231,119 @@ export async function salvarFichaComoMestre(fichaId, dados) {
   if (!data?.length) throw new Error('O banco não deixou salvar (a ficha saiu da campanha?).');
 }
 
+// ---------- Sessões, registros, rolagens e diário (migração 006) ----------
+export async function listarSessoes(campanhaId) {
+  const c = await cliente();
+  const { data, error } = await c.from('sessoes').select('*').eq('campanha_id', campanhaId).order('numero', { ascending: false });
+  falhou(error);
+  return data || [];
+}
+export async function criarSessao(campanhaId, { titulo = '', data_marcada = null } = {}) {
+  const c = await cliente();
+  const { error } = await c.from('sessoes').insert({ campanha_id: campanhaId, titulo, data_marcada: data_marcada || null });
+  falhou(error);
+}
+export async function atualizarSessao(id, mudancas) {
+  const c = await cliente();
+  const { error } = await c.from('sessoes').update(mudancas).eq('id', id);
+  falhou(error);
+}
+export async function apagarSessao(id) {
+  const c = await cliente();
+  const { error } = await c.from('sessoes').delete().eq('id', id);
+  falhou(error);
+}
+export const comecarSessao = (id) => rpc('comecar_sessao', { sessao: id });
+export const encerrarSessao = (id, resumo) => rpc('encerrar_sessao', { sessao: id, resumo_final: resumo ?? null });
+
+export async function listarRegistros(sessaoId) {
+  const c = await cliente();
+  const { data, error } = await c.from('registros').select('*').eq('sessao_id', sessaoId).order('id');
+  falhou(error);
+  return data || [];
+}
+export async function escreverMomento(campanhaId, sessaoId, texto, visivel = true) {
+  const c = await cliente();
+  const { data: { user } } = await c.auth.getUser();
+  const { error } = await c.from('registros').insert({ campanha_id: campanhaId, sessao_id: sessaoId, aba: 'momentos', texto, visivel, autor_id: user?.id });
+  falhou(error);
+}
+export async function mostrarRegistro(id, visivel) {
+  const c = await cliente();
+  const { error } = await c.from('registros').update({ visivel }).eq('id', id);
+  falhou(error);
+}
+export async function apagarRegistro(id) {
+  const c = await cliente();
+  const { error } = await c.from('registros').delete().eq('id', id);
+  falhou(error);
+}
+
+/** Rolagens que eu posso ver (o banco filtra: secretas do mestre ficam com ele até revelar). */
+export async function listarRolagens(campanhaId, { sessaoId, fichaId, autorId, limite = 40 } = {}) {
+  const c = await cliente();
+  let q = c.from('rolagens').select('*').eq('campanha_id', campanhaId);
+  if (sessaoId) q = q.eq('sessao_id', sessaoId);
+  if (fichaId) q = q.eq('ficha_id', fichaId);
+  if (autorId) q = q.eq('autor_id', autorId);
+  const { data, error } = await q.order('id', { ascending: false }).limit(limite);
+  falhou(error);
+  return data || [];
+}
+/** Quem rola é o banco. paraMesa=false: só para mim (gravada só se eu escolhi guardar). */
+export const rolar = (campanhaId, expressao, { rotulo = '', fichaId = null, paraMesa = true, secreta = false } = {}) =>
+  rpc('rolar', { campanha: campanhaId, expressao, rotulo, ficha: fichaId, para_mesa: paraMesa, secreta });
+export const revelarRolagem = (id) => rpc('revelar_rolagem', { rolagem: id });
+
+export async function definirGuardarRolagens(campanhaId, meuId, guardar) {
+  const c = await cliente();
+  const { error } = await c.from('membros').update({ guardar_rolagens: guardar }).eq('campanha_id', campanhaId).eq('usuario_id', meuId);
+  falhou(error);
+}
+
+export async function listarDiario(campanhaId, fichaId) {
+  const c = await cliente();
+  const { data, error } = await c.from('diario_personagem').select('*').eq('campanha_id', campanhaId).eq('ficha_id', fichaId)
+    .order('id', { ascending: false }).limit(200);
+  falhou(error);
+  return data || [];
+}
+export async function escreverNoDiario(campanhaId, fichaId, texto) {
+  const c = await cliente();
+  const { error } = await c.from('diario_personagem').insert({ campanha_id: campanhaId, ficha_id: fichaId, texto });
+  falhou(error);
+}
+export async function apagarDoDiario(id) {
+  const c = await cliente();
+  const { error } = await c.from('diario_personagem').delete().eq('id', id);
+  falhou(error);
+}
+
+export async function sessoesDosMapas(campanhaId) {
+  const c = await cliente();
+  const { data, error } = await c.from('mapas_sessoes').select('mapa_id, sessao_id, sessoes!inner(campanha_id)').eq('sessoes.campanha_id', campanhaId);
+  falhou(error);
+  return data || [];
+}
+export async function ligarMapaSessao(mapaId, sessaoId, ligar) {
+  const c = await cliente();
+  const { error } = ligar
+    ? await c.from('mapas_sessoes').upsert({ mapa_id: mapaId, sessao_id: sessaoId }, { ignoreDuplicates: true })
+    : await c.from('mapas_sessoes').delete().eq('mapa_id', mapaId).eq('sessao_id', sessaoId);
+  falhou(error);
+}
+
+/** Novidades de sessões e rolagens em tempo real (a tela também busca de tempos em tempos). */
+export async function ouvirSessoes(campanhaId, aoMudar) {
+  const c = await cliente();
+  const canal = c.channel(`sessoes:${campanhaId}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'sessoes', filter: `campanha_id=eq.${campanhaId}` }, () => aoMudar('sessoes'))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'registros', filter: `campanha_id=eq.${campanhaId}` }, () => aoMudar('registros'))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'rolagens', filter: `campanha_id=eq.${campanhaId}` }, () => aoMudar('rolagens'))
+    .subscribe();
+  return () => c.removeChannel(canal);
+}
+
 // ---------- Mesa de Batalha: mapas (migração 004) ----------
 // O mestre recebe todos os mapas; o jogador, só o que está na mesa (o banco filtra).
 export async function listarMapas(campanhaId) {
@@ -245,7 +358,7 @@ export async function listarMapas(campanhaId) {
  * para o Storage, em <campanha>/<mapa>.jpg; depois nasce a linha do mapa.
  * Se a linha falhar, apaga a imagem para não sobrar arquivo órfão.
  */
-export async function criarMapa(campanhaId, { nome, blob, largura, altura }) {
+export async function criarMapa(campanhaId, { nome, blob, largura, altura, sessaoId = null }) {
   const c = await cliente();
   const id = novoId();
   const imagem_path = `${campanhaId}/${id}.jpg`;
@@ -253,6 +366,7 @@ export async function criarMapa(campanhaId, { nome, blob, largura, altura }) {
   falhou(envio.error);
   const { error } = await c.from('mapas').insert({ id, campanha_id: campanhaId, nome, imagem_path, largura, altura });
   if (error) { await c.storage.from('mapas').remove([imagem_path]); falhou(error); }
+  if (sessaoId) await ligarMapaSessao(id, sessaoId, true).catch(() => {});   // sem a 006: o mapa fica só na campanha
   return id;
 }
 

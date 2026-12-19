@@ -219,6 +219,9 @@ export function traduzirErro(e) {
   if (/bucket not found/i.test(m) || (/mapas|por_mapa_na_mesa/i.test(m) && /schema cache|does not exist|could not find|PGRST20[25]/i.test(m))) {
     return new Error('A Mesa de Batalha ainda não foi preparada no banco (falta rodar o SQL da migração 004).');
   }
+  if (/sessoes|registros|rolagens|diario_personagem|mapas_sessoes|comecar_sessao|encerrar_sessao|revelar_rolagem|guardar_rolagens|rolar/i.test(m) && /schema cache|does not exist|could not find|PGRST20[025]/i.test(m)) {
+    return new Error('Falta rodar no Supabase o SQL da migração 006 (sessões, diário e rolagens).');
+  }
   if (/pacto|pedidos_ficha|alteracoes_ficha|entregar_ficha|aceitar_pacto|escolher_personagem|pedir_ficha_extra|responder_pedido_ficha|definir_fichas_liberadas|pacto_lido/i.test(m) && /schema cache|does not exist|could not find|PGRST20[025]/i.test(m)) {
     return new Error('Falta rodar no Supabase o SQL da migração 005 (pacto da campanha e fichas por jogador).');
   }
