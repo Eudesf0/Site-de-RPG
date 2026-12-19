@@ -11,6 +11,6 @@ for m in supabase/migrations/*.sql; do
   $P -d toca_teste -f "$m" >/dev/null 2>&1 || { echo "falhou: $m"; $P -d toca_teste -f "$m"; exit 1; }
   $P -d toca_teste -f "$m" >/dev/null 2>&1 || { echo "não é reexecutável: $m"; exit 1; }
 done
-for t in supabase/testes/1*.sql; do
+for t in supabase/testes/[1-9]*.sql; do
   echo "== $t"; $P -d toca_teste -f "$t"
 done

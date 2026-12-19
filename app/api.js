@@ -168,3 +168,60 @@ export async function vincularFicha({ campanhaId, ficha, meuId, canalMesaId, res
   }
   return dados;
 }
+
+// ---------- Mesa de Batalha: mapas (migração 004) ----------
+// O mestre recebe todos os mapas; o jogador, só o que está na mesa (o banco filtra).
+export async function listarMapas(campanhaId) {
+  const c = await cliente();
+  const { data, error } = await c.from('mapas').select('*').eq('campanha_id', campanhaId).order('criado_em');
+  falhou(error);
+  return data || [];
+}
+
+/** Cria o mapa (id gerado aqui, como nas campanhas) e devolve o id. */
+export async function criarMapa(campanhaId, { nome, imagem_url }) {
+  const c = await cliente();
+  const id = novoId();
+  const { error } = await c.from('mapas').insert({ id, campanha_id: campanhaId, nome, imagem_url });
+  falhou(error);
+  return id;
+}
+
+export async function atualizarMapa(id, mudancas) {
+  const c = await cliente();
+  const { error } = await c.from('mapas').update(mudancas).eq('id', id);
+  falhou(error);
+}
+
+export async function apagarMapa(id) {
+  const c = await cliente();
+  const { error } = await c.from('mapas').delete().eq('id', id);
+  falhou(error);
+}
+
+/** Põe o mapa na mesa (e tira o anterior) numa ação só do banco. */
+export async function porMapaNaMesa(id) {
+  const c = await cliente();
+  const { error } = await c.rpc('por_mapa_na_mesa', { mapa: id });
+  falhou(error);
+}
+
+/**
+ * Tempo real da Mesa. Duas fontes de aviso:
+ *   • postgres_changes: o banco avisa quando um mapa que EU posso ver muda;
+ *   • broadcast "mapas": o mestre grita "mudei!" depois de cada mudança —
+ *     cobre o caso do mapa SAIR da mesa (aí o jogador já não pode vê-lo,
+ *     então o banco não avisaria).
+ * Devolve { sair, avisar }.
+ */
+export async function ouvirMesa(campanhaId, aoMudar) {
+  const c = await cliente();
+  const canal = c.channel(`mesa:${campanhaId}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'mapas', filter: `campanha_id=eq.${campanhaId}` }, () => aoMudar())
+    .on('broadcast', { event: 'mapas' }, () => aoMudar())
+    .subscribe();
+  return {
+    sair: () => c.removeChannel(canal),
+    avisar: () => canal.send({ type: 'broadcast', event: 'mapas', payload: {} }),
+  };
+}

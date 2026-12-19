@@ -75,6 +75,48 @@ Fica dentro da campanha, como uma terceira aba: **💬 Sala · 🗺 Mesa · Regr
 Depois: **Oficina do Mestre** (itens com mecânica, NPCs e inimigos que viram tokens,
 cenários preparados) e, mais adiante, **dados 3D** e **voz**.
 
+### Andamento
+
+- **3.1 Mapa e grade — FEITA (19/12/2026), falta rodar o SQL 004.** Aba 🗺 Mesa na
+  campanha; mapa por link de imagem (https); grade com tamanho, deslocamento e
+  escala; **🎯 marcar um quadrado** do desenho para a grade se encaixar sozinha;
+  mapas escondidos (o mestre prepara) e **Pôr na mesa**; zoom com roda, botões e
+  **pinça**; **régua por toque-toque** (ou arrastando) com quadrados e metros;
+  **tela cheia** que funciona até no iPhone; painel do mestre vira gaveta no celular.
+
+## 4b. Ideias do mestre para as próximas etapas (19/12/2026)
+
+### Jeitos diferentes de ver a mesa
+Inspiração: simuladores de mesa em 3D deixam a pessoa girar e inclinar a câmera
+sobre a mesa. Para a nossa, a ideia é **testar** visualizações sem perder o 2D:
+- **Vista de cima** (a atual) — a melhor para medir e mover.
+- **Vista inclinada** — o mapa "deitado" em perspectiva, com os tokens em pé,
+  como miniaturas na mesa. Bom para o clima, ruim para medir: alternar com um botão.
+- **Foco no token** — no celular, a câmera segue o seu personagem na sua vez.
+- **Modo Cena** (3.7) — sem grade, imagem e música (teatro da mente).
+
+### Combate mais fluido e com novidades
+- **Acerto na própria mesa:** escolher o alvo tocando no token; a rolagem de
+  ataque já compara com a CA e mostra "acertou/errou" em cima do alvo.
+- **Dano contínuo** (veneno, fogo, sangramento): o efeito fica no token com um
+  contador de rodadas e aplica o dano sozinho no começo da vez.
+- **Áreas que ficam** (fogo no chão, nuvem tóxica): quem entra ou começa o turno
+  dentro sofre o efeito; o mestre só confirma.
+- **Reações** (ataque de oportunidade, escudo arcano): um aviso aparece para o
+  jogador certo na hora certa, com um botão "usar" — inspirado no que o LICH faz,
+  mas do nosso jeito.
+- **Linha do tempo da rodada:** os retratos em ordem de iniciativa no topo, com
+  efeitos ativos em cada um.
+- Tudo com **um toque por ação** no celular e atalhos de teclado no PC.
+
+### Celular em primeiro lugar (regras que valem para toda a Fase 3)
+1. Alvos de toque com **pelo menos 44 px**; nada depende de passar o mouse por cima.
+2. **Toque-toque** em vez de arrastar para ações precisas (medir, mover, mirar).
+3. Pinça para zoom e dois dedos para arrastar o mapa — em qualquer ferramenta.
+4. **Tela cheia** sempre a um toque; barra de ferramentas embaixo, ao alcance do polegar.
+5. Painéis viram **gavetas** que sobem de baixo; o mapa nunca fica escondido.
+6. Toda tela nova é testada no navegador simulado em **celular e PC** antes de publicar.
+
 ## 5. Decisões técnicas sugeridas
 
 - **Desenho:** `<canvas>` 2D dentro do React da página de Campanhas. Começamos sem

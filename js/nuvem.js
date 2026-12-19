@@ -208,6 +208,9 @@ export function traduzirErro(e) {
   const m = String(e?.message || e);
   if (/rate limit|too many|seconds/i.test(m)) return new Error('Muitos pedidos seguidos. Espere um pouco e tente de novo (o e-mail grátis do Supabase tem limite por hora).');
   if (/invalid.*email|email.*invalid/i.test(m)) return new Error('Esse e-mail não parece válido.');
+  if (/mapas|por_mapa_na_mesa/i.test(m) && /schema cache|does not exist|could not find|PGRST20[25]/i.test(m)) {
+    return new Error('A Mesa de Batalha ainda não foi preparada no banco (falta rodar o SQL da migração 004).');
+  }
   if (/campanhas|membros|canais|mensagens|entrar_na_campanha|ver_convite|abrir_privado|novo_convite/i.test(m) && /schema cache|does not exist|could not find|PGRST20[25]/i.test(m)) {
     return new Error('A Sala ainda não foi preparada no banco (falta rodar o SQL da migração 002).');
   }

@@ -1,6 +1,7 @@
 // =====================================================================
 // Campanha.jsx — A campanha aberta: cabeçalho + abas.
 //   • Sala: canais, conversa, membros (todos).
+//   • Mesa: o mapa de batalha com grade, zoom e régua (Fase 3).
 //   • Regras e itens: o mestre edita; jogadores leem.
 //
 // ESTUDO APLICADO: a campanha e os membros são carregados AQUI, uma vez,
@@ -14,6 +15,7 @@ import { TEMA_DO_PACOTE, NOME_DO_PACOTE, campanhaParaLocal } from '../logica.js'
 import { espelharCampanha, removerCampanha } from '../../js/campanha.js';
 import { Sala } from './Sala.jsx';
 import { Regras } from './Regras.jsx';
+import { Mesa } from './Mesa.jsx';
 
 const TEMPLATE_DO_PACOTE = { fantasia: 'fantasia-5e', noir80: 'investigacao-80s', cyber: 'neon-2099' };
 
@@ -74,6 +76,7 @@ export function Campanha({ rota, eu, ir }) {
 
       <div className="abas campanha-abas" role="tablist" aria-label="Partes da campanha">
         <button role="tab" aria-selected={aba === 'sala'} onClick={() => trocarAba('sala')}>💬 Sala</button>
+        <button role="tab" aria-selected={aba === 'mesa'} onClick={() => trocarAba('mesa')}>🗺 Mesa</button>
         <button role="tab" aria-selected={aba === 'regras'} onClick={() => trocarAba('regras')}>{souMestre ? '✎ Regras e itens' : '📖 Regras e itens'}</button>
       </div>
 
@@ -82,6 +85,7 @@ export function Campanha({ rota, eu, ir }) {
           canalInicial={rota.canal} visivel={aba === 'sala'} eu={eu} ir={ir}
           aoMudarCampanha={(nova) => setCampanha((c) => ({ ...c, ...nova }))} aoTrocarConvite={(codigo) => setCampanha((c) => ({ ...c, codigo_convite: codigo }))} />
       </div>
+      {aba === 'mesa' && <Mesa campanha={campanha} souMestre={souMestre} />}
       {aba === 'regras' && <Regras campanha={campanha} souMestre={souMestre} aoMudar={setCampanha} />}
     </div>
   );

@@ -10,7 +10,7 @@
 export const TEMA_DO_PACOTE = { fantasia: 'fantasia', noir80: 'oitentista', cyber: 'cyberpunk' };
 export const NOME_DO_PACOTE = { fantasia: 'Fantasia medieval', noir80: 'Arquivo 1985', cyber: 'Neon 2099' };
 
-export const ABAS = ['sala', 'regras'];
+export const ABAS = ['sala', 'mesa', 'regras'];
 
 /** Lê a "rota" do endereço: campanhas.html, ?c=<id>[&aba=regras] ou ?convite=<código>. */
 export function lerRota(busca = '') {

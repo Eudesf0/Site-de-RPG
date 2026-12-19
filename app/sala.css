@@ -197,3 +197,92 @@ button.membro-botao:hover { background: var(--cartao); }
   .campanha .sala { height: calc(100dvh - 3.6rem); }
   .campanha-titulo h1 { font-size: 1.2rem; }
 }
+
+/* =====================================================================
+   Mesa de Batalha (Fase 3.1) — celular primeiro
+   ===================================================================== */
+.aviso-erro { margin: 0; padding: .5rem .8rem; border: 1px solid #e0674f; border-radius: var(--raio); color: #e0674f; background: rgba(224, 103, 79, .08); font-size: .9rem; }
+.largura-total { width: 100%; }
+.mesa { display: grid; gap: .6rem; }
+.mesa-topo { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; padding: .5rem .8rem; background: var(--fundo-2); border: 1px solid var(--borda); border-radius: var(--raio); color: var(--texto); }
+.mesa-titulo { flex: 1; min-width: 0; display: flex; align-items: center; gap: .4rem .8rem; flex-wrap: wrap; }
+.selo-mesa { font-size: .8rem; padding: .15rem .6rem; border-radius: 999px; border: 1px dashed var(--borda); color: var(--texto-suave); }
+.selo-mesa.na-mesa { border-style: solid; border-color: #3f9b4f; color: #6fcf7f; }
+.mesa-corpo { display: grid; gap: .8rem; }
+.mesa-do-mestre .mesa-corpo { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+.mesa-botao-painel { display: none; }
+
+/* O mapa */
+.mapa-area { display: grid; gap: .5rem; min-width: 0; }
+.mapa-caixa { position: relative; height: min(70dvh, 760px); min-height: 300px; border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; background: #0d0c0b; }
+.mapa-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.mapa-canvas:active { cursor: grabbing; }
+.mapa-canvas.ferramenta-regua, .mapa-canvas.ferramenta-calibrar { cursor: crosshair; }
+.mapa-aviso { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 1.5rem; text-align: center; color: #F6E9D7; pointer-events: none; }
+.mapa-aviso.erro { color: #ffb4a6; }
+.mapa-dica { position: absolute; top: .6rem; left: 50%; transform: translateX(-50%); margin: 0; max-width: calc(100% - 1.2rem);
+  padding: .35rem .9rem; border-radius: 999px; background: rgba(20, 18, 16, .85); color: #F6E9D7; font-size: .85rem; text-align: center; pointer-events: none; }
+
+/* Barra de ferramentas: alvos grandes para o dedo (≥ 48 px) */
+.mapa-ferramentas { display: flex; align-items: stretch; gap: .35rem; overflow-x: auto; scrollbar-width: thin; padding-bottom: .1rem; }
+.mapa-ferramentas button { flex: none; min-width: 3.6rem; min-height: 3rem; display: grid; place-items: center; gap: .1rem; padding: .3rem .5rem;
+  border: 1px solid var(--borda); border-radius: var(--raio); background: var(--fundo-2); color: var(--texto); font-size: 1.15rem; cursor: pointer; }
+.mapa-ferramentas button span { font-size: .7rem; color: var(--texto-suave); }
+.mapa-ferramentas button[aria-pressed="true"] { border-color: var(--primaria); box-shadow: inset 0 0 0 1px var(--primaria); }
+.mapa-ferramentas button[aria-pressed="true"] span { color: var(--primaria); }
+.mapa-separador { flex: 1; min-width: .3rem; }
+
+.mesa-vazia { text-align: center; padding: 2rem 1rem; margin: 0; }
+.mesa-vazia-icone { font-size: 2.5rem; margin: 0; }
+
+/* Painel do mestre */
+.mesa-painel { margin: 0; display: grid; gap: .8rem; background: var(--cartao); max-height: calc(min(70dvh, 760px) + 3.6rem); overflow-y: auto; }
+.mesa-painel h2 { margin: 0; font-size: 1.1rem; }
+.mesa-painel h3 { margin: .4rem 0 0; font-size: .95rem; }
+.mesa-painel-topo { display: flex; align-items: center; justify-content: space-between; }
+.mesa-fechar { display: none; }
+.lista-mapas { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+.lista-mapas button { width: 100%; text-align: left; padding: .5rem .7rem; min-height: 2.75rem; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--fundo); color: var(--texto); font: inherit; cursor: pointer; }
+.lista-mapas button[aria-current="true"] { border-color: var(--primaria); color: var(--primaria); }
+.mesa-editor, .mesa-novo { display: grid; gap: .6rem; }
+.mesa-novo { border-top: 1px dashed var(--borda); padding-top: .8rem; }
+.linha-botoes { display: flex; gap: .5rem; flex-wrap: wrap; }
+.linha-botoes > * { flex: 1; }
+.ajuste { display: grid; gap: .3rem; font-size: .85rem; color: var(--texto-suave); }
+.ajuste-controles { display: flex; gap: .3rem; }
+.ajuste-controles button { min-width: 2.75rem; min-height: 2.75rem; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--fundo); color: var(--texto); font-size: 1.1rem; cursor: pointer; }
+.ajuste-controles input { flex: 1; min-width: 0; text-align: center; }
+.ajuste-controles.setas button { flex: 1; }
+.campo-check { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; cursor: pointer; }
+.campo-check input { width: 1.3rem; height: 1.3rem; flex: none; margin: 0; accent-color: var(--primaria); }
+
+/* Tela cheia (funciona até no iPhone, que não tem a "Fullscreen API" para elementos) */
+body.mesa-tela-cheia { overflow: hidden; }
+.mesa-cheia { position: fixed; inset: 0; z-index: 60; background: var(--fundo); padding: max(.5rem, env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-right)) max(.5rem, env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left));
+  grid-template-rows: auto 1fr; }
+.mesa-cheia .mesa-corpo { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+.mesa-cheia .mapa-area { grid-template-rows: 1fr auto; height: 100%; }
+.mesa-cheia .mapa-caixa { height: auto; min-height: 0; }
+.mesa-cheia .mesa-botao-painel { display: inline-flex; }
+
+/* Celular / tela estreita: mapa ocupa a largura; painel vira gaveta que sobe de baixo */
+@media (max-width: 900px) {
+  .mesa-do-mestre .mesa-corpo { grid-template-columns: minmax(0, 1fr); }
+  .mesa-botao-painel { display: inline-flex; }
+  .mapa-caixa { height: calc(100dvh - 17rem); min-height: 280px; }
+  /* todos os botões cabem numa linha só, cada um com pelo menos ~44 px */
+  .mapa-ferramentas { overflow-x: visible; gap: .25rem; }
+  .mapa-ferramentas button { flex: 1 1 0; min-width: 0; padding: .25rem .1rem; font-size: 1.05rem; }
+  .mapa-ferramentas button span { font-size: .6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .mapa-separador { display: none; }
+}
+@media (max-width: 900px) { .mesa-painel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; max-height: 78dvh; border-radius: 1rem 1rem 0 0;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(0, 0, 0, .5); transform: translateY(105%); transition: transform .25s ease; }
+  .mesa-painel.aberto { transform: none; }
+  .mesa-fechar { display: inline-flex; } }
+.mesa-cheia .mesa-painel { position: fixed; left: auto; right: 0; top: 0; bottom: 0; width: min(340px, 100%); z-index: 70; max-height: none; border-radius: 0;
+  transform: translateX(105%); transition: transform .25s ease; }
+.mesa-cheia .mesa-painel.aberto { transform: none; }
+.mesa-cheia .mesa-fechar { display: inline-flex; }
+@media (max-width: 900px) { .mesa-cheia .mesa-painel { top: auto; width: auto; left: 0; border-radius: 1rem 1rem 0 0; max-height: 78dvh; transform: translateY(105%); } .mesa-cheia .mesa-painel.aberto { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mesa-painel { transition: none; } }
