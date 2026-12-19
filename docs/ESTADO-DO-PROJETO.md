@@ -1,0 +1,74 @@
+# Estado do projeto — 19/12/2026
+
+Resumo do que já existe, do que ficou pronto nesta noite e do que falta você fazer
+para tudo aparecer no site. Projeto de **uma pessoa + uma IA** (o Claude): você decide,
+testa e aprova; a IA escreve, explica e testa antes de entregar.
+
+## ✅ Checklist para amanhã (≈ 5 minutos)
+
+1. **Rodar o SQL 003 no Supabase**
+   - Abra o projeto no Supabase → **SQL Editor** → **New query**.
+   - Cole todo o conteúdo de `supabase/migrations/003_regras_em_tempo_real.sql` e clique **Run**.
+   - Deve aparecer “Success. No rows returned”. Pode rodar mais de uma vez sem problema.
+   - O que ele faz: deixa as mudanças de regras do mestre (classes, itens) chegarem
+     **na hora** para os jogadores que estão na campanha. Sem ele tudo funciona, só que
+     o jogador precisa recarregar a página para ver a mudança.
+2. **Dizer “pode publicar”** na conversa com o Claude. Ele junta a branch
+   `claude/confident-ritchie-jfrdbk` na `main`, o GitHub Actions testa e publica.
+3. **Testar no site** (https://eudesf0.github.io/Site-de-RPG/), de preferência com mais uma pessoa:
+   - [ ] A abertura do ratinho aparece na primeira visita do Início (clique pula; clicar no logo repete).
+   - [ ] No topo só há **Início · Sobre · [sua conta ▾]**; fichas e campanhas estão no menu da conta.
+   - [ ] Mestre cria campanha → copia o código → o amigo entra pelo código.
+   - [ ] O amigo **não** consegue mudar classes nem itens; o mestre muda e o amigo vê (sem recarregar, se o SQL 003 rodou).
+   - [ ] Conversa da Sala, privado com o mestre e entrega de ficha.
+   - [ ] Sobre → Plano vs Realidade com o texto novo.
+   - Se algo estranhar, mande print — dá para voltar qualquer versão pelo histórico do GitHub.
+
+## O que entra no site quando publicar (3 rodadas guardadas na branch)
+
+| Rodada | O que mudou |
+| --- | --- |
+| Permissões + Campanhas e Sala juntas | Só o mestre mexe em regras/itens (na tela **e** no banco). Campanhas e Sala viraram uma página só (abas 💬 Sala / Regras e itens). Entrar só por código online, sem importar arquivo. Campanhas antigas do aparelho ganham “Levar para a nuvem”. |
+| Menu reorganizado | Minha conta com abas **Meu perfil** (dados, fichas, campanhas) e **Configurações** (senha, sessão, sincronizar). Sobre com abas **Estudo Aplicado** e **Plano vs Realidade**. Página Dados removida (a rolagem já está na ficha). |
+| Início + abertura (esta noite) | Topo só com Início · Sobre · conta. Logo grande no Início com a animação do ratinho saindo da toca, correndo até a borda e voltando pelo outro lado (uma vez por visita). Plano vs Realidade reescrito: pessoa + IA, Supabase, React, tempo real. |
+
+## Testes feitos esta noite (todos passaram)
+
+- `npm test` — 35 testes das regras e da lógica.
+- `npm run build` — o React monta sem erro.
+- Testes de segurança do banco (`supabase/testes/`, num PostgreSQL **local**, nunca no seu Supabase).
+- Navegador simulado: 13 checagens de campanhas/permissões, 12 do menu e das abas,
+  e a animação no PC e no celular (pula com clique, não repete na mesma visita,
+  não roda para quem pediu “reduzir movimento”).
+
+## Onde estamos no plano (resumo)
+
+- **Feito:** fichas D&D 5e em 3 temáticas, Guia de apoio, 12 classes SRD, login,
+  fichas na nuvem, campanhas com convite, papéis mestre/jogador, Sala com conversa
+  em tempo real, publicação automática com testes.
+- **Parcial:** React só nas Campanhas; tempo real sem dados compartilhados ainda;
+  Sala de voz só mostra quem está presente.
+- **Futuro:** mesa do mestre (sessões, cenários, momentos), NPCs, tabuleiro 2D, voz,
+  gravação, IA de resumo.
+
+## Próximas ideias
+
+Não precisam de Supabase (a IA pode adiantar sozinha):
+- Antecedentes na ficha (Acólito do SRD + antecedentes próprios do mestre).
+- Alinhar as temáticas Anos 80 e Neon 2099 ao Guia e às classes.
+- Ajustes de uso no celular (ficha e Sala).
+- Rolagens da ficha aparecendo na conversa da Sala (usa as tabelas que já existem).
+
+Precisam de um SQL novo (você roda depois, como o 003):
+- Mesa do Mestre: sessões dentro da campanha, cenários e momentos.
+- Estúdio do Mestre: itens com mecânica, NPCs e inimigos.
+
+Maiores, para mais adiante: tabuleiro 2D (mapa, névoa, iniciativa), voz de verdade
+(WebRTC P2P), minijogos originais (Quadro de pistas, Mergulho na Rede).
+
+## Regras que continuam valendo
+
+- Nunca colar na conversa a **secret key / service_role** nem a senha do banco.
+  A chave `sb_publishable_…` é pública de propósito.
+- Nada vai para a `main` (o site) sem você dizer “pode publicar”.
+- Os arquivos de `supabase/testes/` são só para o banco de teste local — não rode no Supabase.

@@ -12,7 +12,7 @@ Plataforma web de RPG de mesa construída passo a passo. Identidade visual em [`
 | **Arquivo 1985** (investigação anos 80) | Perícias de época (Arquivos & Microfilme, Eletrônica & Rádio, Interrogatório, Contatos de Rua), Estresse, Quadro de Pistas |
 | **Neon 2099** (cyberpunk) | Humanidade calculada pelos implantes, vício cibernético com CD de abstinência, módulo Netrunner (interface neural, integridade neural, programas, profundidade de mergulho) |
 
-Recursos: criar / editar / duplicar / excluir fichas, salvamento automático, exportar e importar `.json`, imprimir, rolar 1d20 + bônus clicando na perícia, rolador livre (`2d6+3`).
+Recursos: criar / editar / duplicar / excluir fichas, salvamento automático, exportar e importar `.json`, imprimir, rolar 1d20 + bônus clicando na perícia, rolador livre (`2d6+3`) na bandeja da ficha.
 
 ## Rodar localmente
 

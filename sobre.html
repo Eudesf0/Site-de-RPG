@@ -27,8 +27,7 @@
       <span class="marca-texto"><span class="marca-pre">A Toca do</span><span class="marca-nome">Queijo</span></span>
     </a>
     <nav aria-label="Principal">
-      <a href="fichas.html">Minhas fichas</a>
-      <a href="campanhas.html">Campanhas</a>
+      <a href="index.html">Início</a>
       <a href="sobre.html" aria-current="page">Sobre</a>
       <details class="menu-conta">
         <summary class="link-conta">Conta</summary>
@@ -83,7 +82,7 @@
         <li><code>js/nuvem.js</code>, <code>js/sincronia.js</code>, <code>js/mesclagem.js</code>, <code>js/conta.js</code> — conta e fichas na nuvem (Supabase). <code>supabase/migrations/</code> — o SQL do banco, comentado.</li>
         <li><code>campanhas.html</code> + <code>app/</code> — Campanhas, em <strong>React</strong> (montada pelo Vite): cada campanha com a aba <em>Sala</em> (canais, conversa em tempo real, membros, entrega de ficha ao mestre) e a aba <em>Regras e itens</em> (só o mestre edita). <code>js/campanha.js</code> guarda uma cópia de leitura para a Guia da ficha. <code>supabase/testes/</code> — testes das regras de segurança num PostgreSQL local.</li>
         <li><code>js/armazenamento.js</code> — salvar, listar, duplicar, exportar e importar fichas.</li>
-        <li><code>js/dados-ui.js</code>, <code>js/fichas.js</code> — bandeja de rolagens (usada na ficha) e lista de fichas. <code>js/menu.js</code> — o menu da conta no topo; <code>js/sobre.js</code> — as abas desta página.</li>
+        <li><code>js/dados-ui.js</code>, <code>js/fichas.js</code> — bandeja de rolagens (usada na ficha) e lista de fichas. <code>js/menu.js</code> — o menu da conta no topo; <code>js/abertura.js</code> — a animação do ratinho saindo da toca no Início (uma vez por visita, respeita “reduzir movimento”); <code>js/sobre.js</code> — as abas desta página.</li>
         <li><code>css/style.css</code> — visual e os três temas (variáveis CSS).</li>
         <li><code>tests/</code> — testes automáticos (<code>npm test</code>).</li>
         <li><code>.github/workflows/deploy.yml</code> — o robô que testa e publica o site.</li>
@@ -131,181 +130,178 @@ npm run dev       # abre um servidor local em http://localhost:8080</code></pre>
     <section role="tabpanel" id="plano" aria-labelledby="aba-plano" hidden>
     <h2 class="titulo-aba">Plano vs Realidade</h2>
     <p class="heroi-sub">O documento <em>“Arquitetura Geral e Trilha de Desenvolvimento da Plataforma de RPG”</em>
-    (gerado com outras IAs) descreve 13 blocos. Esta página mostra, com honestidade técnica,
-    <strong>o que já existe de verdade no código</strong>, o que é só projeto e onde o plano precisa de correção.</p>
+    (gerado com outras IAs) descreve 13 blocos. Esta aba mostra, com honestidade técnica,
+    <strong>o que já existe de verdade no código</strong>, o que é só projeto e onde o plano mudou de rota.
+    <small class="pequeno">Atualizado em dezembro de 2026.</small></p>
+
+    <section class="cartao destaque" id="pessoa-e-ia">
+      <h2>Um projeto feito por uma pessoa com uma IA</h2>
+      <p>A Toca do Queijo não tem equipe: é <strong>uma pessoa</strong> trabalhando junto com <strong>uma IA</strong>
+      (o Claude, da Anthropic). A pessoa traz a ideia, o gosto de mestre de RPG e as decisões; a IA escreve o código,
+      explica cada passo e testa antes de entregar. É exatamente o “estudo aplicado”: aprender fazendo, com um
+      professor que também é o par de programação.</p>
+      <div class="grade-2 papeis">
+        <div>
+          <h3>🧑 A pessoa</h3>
+          <ul>
+            <li>Decide <strong>o que</strong> construir e em que ordem (a visão do site e das mesas).</li>
+            <li>Testa de verdade: no celular, no computador, com amigos jogando.</li>
+            <li>Aprova cada publicação (“Publicar no site”) — nada vai ao ar sem ela.</li>
+            <li>Cuida das contas e chaves: GitHub, Supabase. Senhas e chaves secretas <strong>nunca</strong> passam pela conversa.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>🤖 A IA</h3>
+          <ul>
+            <li>Propõe o <strong>como</strong>: arquitetura, banco, regras de segurança, telas.</li>
+            <li>Escreve o código comentado em português e os commits explicando o que foi aprendido.</li>
+            <li>Testa antes de entregar: testes automáticos, navegador simulado e um “mini-Supabase” local.</li>
+            <li>Avisa limites e riscos — e quando algo do plano não vale a pena (ou ainda não).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="diagrama" aria-label="Ciclo de trabalho">
+        <span class="caixa">Pedido<br><small>a pessoa descreve</small></span><span class="seta">→</span>
+        <span class="caixa">Plano<br><small>a IA propõe</small></span><span class="seta">→</span>
+        <span class="caixa">Código + testes<br><small>numa branch</small></span><span class="seta">→</span>
+        <span class="caixa">Teste real<br><small>a pessoa usa</small></span><span class="seta">→</span>
+        <span class="caixa">Publicar<br><small>só com aprovação</small></span>
+      </div>
+      <p class="pequeno"><strong>Honestidade:</strong> a IA também erra. Por isso tudo passa por testes automáticos antes de
+      publicar, as regras de segurança ficam no banco (e não só na tela) e cada mudança fica registrada no histórico do
+      GitHub, podendo ser desfeita.</p>
+    </section>
 
     <div class="legenda-status">
       <span><span class="tag tag-feito">Feito</span> existe no site agora</span>
       <span><span class="tag tag-parcial">Parcial</span> existe uma parte / versão simplificada</span>
-      <span><span class="tag tag-futuro">Futuro</span> exige servidor, banco ou serviço pago</span>
-      <span><span class="tag tag-correcao">Correção</span> o plano está impreciso aqui</span>
+      <span><span class="tag tag-futuro">Futuro</span> ainda não começou</span>
+      <span><span class="tag tag-correcao">Mudou</span> o plano foi corrigido ou seguiu outro caminho</span>
     </div>
 
     <section class="cartao">
       <h2>Como o site funciona HOJE</h2>
       <div class="diagrama" aria-label="Arquitetura atual">
-        <span class="caixa">Seu navegador<br><small>HTML + CSS + JavaScript</small></span>
+        <span class="caixa">Seu navegador<br><small>HTML + CSS + JS · React (Campanhas)</small></span>
         <span class="seta">⇄</span>
-        <span class="caixa">GitHub Pages<br><small>entrega arquivos estáticos</small></span>
+        <span class="caixa">GitHub Pages<br><small>entrega os arquivos</small></span>
         <span class="seta">←</span>
-        <span class="caixa">GitHub Actions<br><small>testa e publica a cada push</small></span>
+        <span class="caixa">GitHub Actions<br><small>testa, monta (Vite) e publica</small></span>
       </div>
-      <div class="diagrama" style="margin-top:.8rem">
-        <span class="caixa">localStorage<br><small>fichas salvas no navegador</small></span>
-        <span class="caixa ausente">Servidor Node.js</span>
-        <span class="caixa ausente">PostgreSQL</span>
-        <span class="caixa ausente">WebSocket</span>
+      <div class="diagrama" style="margin-top:.8rem" aria-label="Serviços">
+        <span class="caixa">Supabase<br><small>login · PostgreSQL · tempo real</small></span>
+        <span class="caixa">localStorage<br><small>cópia no aparelho (funciona offline)</small></span>
+        <span class="caixa ausente">Voz (WebRTC)</span>
+        <span class="caixa ausente">Mapa / tabuleiro</span>
         <span class="caixa ausente">IA / Áudio</span>
       </div>
-      <p class="pequeno">Caixas tracejadas = ainda não existem. O GitHub Pages <strong>não executa código no servidor</strong>:
-      ele só entrega arquivos. Tudo o que exige “um computador ligado respondendo” (login, banco, multiplayer, IA) depende de outra hospedagem.</p>
+      <p class="pequeno">Caixas tracejadas = ainda não existem. O GitHub Pages só entrega arquivos; a parte “com servidor”
+      (contas, banco, conversa em tempo real) é do <strong>Supabase</strong>, no plano grátis. Não escrevemos um servidor
+      próprio: as regras de quem pode ver e mudar cada coisa ficam <strong>dentro do banco</strong> (RLS).</p>
     </section>
 
     <h2 class="subtitulo">Os 13 blocos, um por um</h2>
     <div class="linha-tempo">
-      <article class="bloco feito">
-        <div class="bloco-num">0</div>
-        <div class="cartao">
-          <h3>Fundamentos da Programação <span class="tag tag-feito">Feito</span></h3>
-          <dl>
-            <dt>O plano dizia</dt><dd>TypeScript no terminal: dados, dano/PV, atributos, iniciativa.</dd>
-            <dt>Realidade hoje</dt><dd>js/regras.js com modificador, proficiência, perícias, rolagem (“2d6+3”), 4d6 e regras cyberpunk. 7 testes automáticos com node:test (npm test).</dd>
-            <dt>Nota técnica</dt><dd>Usamos JavaScript puro em vez de TypeScript: o GitHub Pages serve os arquivos como estão, e TS exige compilar antes. TS entra depois, com uma etapa de build no GitHub Actions.</dd>
-          </dl>
-        </div>
-      </article>
-      <article class="bloco feito">
-        <div class="bloco-num">1</div>
-        <div class="cartao">
-          <h3>Primeira Interface Web <span class="tag tag-feito">Feito</span></h3>
-          <dl>
-            <dt>O plano dizia</dt><dd>Páginas Início → Login → Dashboard → Campanhas; ficha com botões de vida.</dd>
-            <dt>Realidade hoje</dt><dd>Início, Fichas, Ficha (3 temáticas), Dados e esta página. Ficha completa com botões −/+ de PV, Estresse, créditos. Responsivo e imprimível.</dd>
-            <dt>Nota técnica</dt><dd>Login/Dashboard/Campanhas NÃO foram feitos: uma tela de login sem servidor seria falsa (não protege nada). Eles chegam junto com o Bloco 5.</dd>
-          </dl>
-        </div>
-      </article>
-      <article class="bloco futuro">
-        <div class="bloco-num">2</div>
-        <div class="cartao">
-          <h3>React e Organização do Front-End <span class="tag tag-futuro">Futuro</span></h3>
-          <dl>
-            <dt>O plano dizia</dt><dd>Reescrever a interface em componentes React.</dd>
-            <dt>Realidade hoje</dt><dd>O ficha.js já faz “na mão” o que o React automatiza: estado único → renderização → eventos → estado.</dd>
-            <dt>Nota técnica</dt><dd>Critério do próprio plano (bom!): migrar quando o HTML puro ficar verboso. Vai exigir build (Vite) — o deploy no Actions já está pronto para isso.</dd>
-          </dl>
-        </div>
-      </article>
-      <article class="bloco futuro">
-        <div class="bloco-num">3</div>
-        <div class="cartao">
-          <h3>Back-End e API REST <span class="tag tag-futuro">Futuro</span></h3>
-          <dl>
-            <dt>O plano dizia</dt><dd>Node.js + Express/Fastify com CRUD de campanhas e fichas.</dd>
-            <dt>Realidade hoje</dt><dd>Ainda não existe. Node roda só no seu terminal e no CI, para os testes.</dd>
-            <dt>Nota técnica</dt><dd>GitHub Pages não roda Node. A API precisa de outra hospedagem (Render, Railway, Fly.io) ou funções serverless. Planos grátis costumam hibernar e demorar no primeiro acesso.</dd>
-          </dl>
-        </div>
-      </article>
-      <article class="bloco parcial">
-        <div class="bloco-num">4</div>
-        <div class="cartao">
-          <h3>Banco de Dados Relacional <span class="tag tag-parcial">Parcial</span></h3>
-          <dl>
-            <dt>O plano dizia</dt><dd>PostgreSQL substituindo armazenamento em memória.</dd>
-            <dt>Realidade hoje</dt><dd>localStorage do navegador, com o MESMO formato da tabela PERSONAGENS (atributos em JSON ≈ JSONB). Exportar/Importar .json faz o papel de backup.</dd>
-            <dt>Nota técnica</dt><dd>Limite real: fichas ficam em um navegador só, sem sincronizar entre aparelhos. Toda leitura/gravação passa por js/armazenamento.js — só ele muda quando o banco chegar.</dd>
-          </dl>
-        </div>
-      </article>
-      <article class="bloco futuro">
-        <div class="bloco-num">5</div>
-        <div class="cartao">
-          <h3>Autenticação e Segurança <span class="tag tag-futuro">Futuro</span></h3>
-          <dl>
-            <dt>O plano dizia</dt><dd>bcrypt + JWT + permissões Mestre/Jogador.</dd>
-            <dt>Realidade hoje</dt><dd>Nada ainda (e de propósito).</dd>
-            <dt>Nota técnica</dt><dd>Correção de rota: para quem está aprendendo, um serviço de autenticação pronto (ex.: Supabase Auth) é mais seguro do que JWT feito à mão. Estudar JWT continua válido; colocar em produção caseiro é arriscado.</dd>
-          </dl>
-        </div>
-      </article>
-      <article class="bloco parcial">
-        <div class="bloco-num">6</div>
-        <div class="cartao">
-          <h3>Núcleo do Sistema de RPG <span class="tag tag-parcial">Parcial</span></h3>
-          <dl>
-            <dt>O plano dizia</dt><dd>Campanhas, jogadores, NPCs e fichas com modificador ⌊(atributo−10)/2⌋.</dd>
-            <dt>Realidade hoje</dt><dd>Fichas completas com cálculo automático (modificador, proficiência, perícias, resistências, iniciativa, percepção passiva, humanidade, CD de abstinência).</dd>
-            <dt>Nota técnica</dt><dd>Campanhas, NPCs e painel do mestre exigem dados COMPARTILHADOS entre pessoas → dependem dos Blocos 3–5.</dd>
-          </dl>
-        </div>
-      </article>
-      <article class="bloco futuro">
-        <div class="bloco-num">7</div>
-        <div class="cartao">
-          <h3>Comunicação em Tempo Real <span class="tag tag-futuro">Futuro</span></h3>
-          <dl>
-            <dt>O plano dizia</dt><dd>Socket.IO: chat, dados visíveis a todos, vida sincronizada.</dd>
-            <dt>Realidade hoje</dt><dd>O rolador existe, mas só você vê suas rolagens.</dd>
-            <dt>Nota técnica</dt><dd>WebSocket precisa de um servidor sempre ligado. Hospedagem gratuita que hiberna derruba as conexões.</dd>
-          </dl>
-        </div>
-      </article>
-      <article class="bloco futuro">
-        <div class="bloco-num">8</div>
-        <div class="cartao">
-          <h3>Tabuleiro Virtual 2D <span class="tag tag-futuro">Futuro</span></h3>
-          <dl>
-            <dt>O plano dizia</dt><dd>Canvas com grid, tokens, zoom e visão restrita.</dd>
-            <dt>Realidade hoje</dt><dd>Ainda não existe.</dd>
-            <dt>Nota técnica</dt><dd>Sugestão: o Canvas funciona 100% estático, então dá para fazer um mapa LOCAL (uma tela só) antes do multiplayer, e sincronizar depois no Bloco 7.</dd>
-          </dl>
-        </div>
-      </article>
-      <article class="bloco futuro">
-        <div class="bloco-num">9</div>
-        <div class="cartao">
-          <h3>Voz, Vídeo e Tela (WebRTC) <span class="tag tag-futuro">Futuro</span></h3>
-          <dl>
-            <dt>O plano dizia</dt><dd>WebRTC P2P com sinalização por WebSocket e STUN/TURN.</dd>
-            <dt>Realidade hoje</dt><dd>Ainda não existe.</dd>
-            <dt>Nota técnica</dt><dd>Real, mas pesado: STUN é grátis; TURN (necessário em muitas redes) consome banda paga. P2P em malha com vídeo trava a partir de ~4–6 pessoas — mesas maiores pedem servidor de mídia (SFU). Alternativa prática: Discord ao lado.</dd>
-          </dl>
-        </div>
-      </article>
-      <article class="bloco futuro">
-        <div class="bloco-num">10</div>
-        <div class="cartao">
-          <h3>Gravação de Sessões <span class="tag tag-futuro">Futuro</span></h3>
-          <dl>
-            <dt>O plano dizia</dt><dd>MediaRecorder + Web Audio + upload para armazenamento.</dd>
-            <dt>Realidade hoje</dt><dd>Ainda não existe.</dd>
-            <dt>Nota técnica</dt><dd>Gravar no navegador é fácil; guardar horas de áudio custa armazenamento. E falta no plano: pedir CONSENTIMENTO de todos antes de gravar (LGPD).</dd>
-          </dl>
-        </div>
-      </article>
-      <article class="bloco futuro">
-        <div class="bloco-num">11</div>
-        <div class="cartao">
-          <h3>Transcrição e Resumos com IA <span class="tag tag-correcao">Correção</span></h3>
-          <dl>
-            <dt>O plano dizia</dt><dd>Speech-to-Text + “modelos de linguagem para diarização” + resumos.</dd>
-            <dt>Realidade hoje</dt><dd>Ainda não existe.</dd>
-            <dt>Nota técnica</dt><dd>Impreciso: diarização (saber QUEM falou) é feita por modelos de ÁUDIO/fala, não por modelos de linguagem. O LLM entra depois, para resumir. E a chave de API de IA nunca pode ficar no front-end — exige back-end. Tem custo por minuto/token.</dd>
-          </dl>
-        </div>
-      </article>
-      <article class="bloco feito">
-        <div class="bloco-num">12</div>
-        <div class="cartao">
-          <h3>Publicação, DevOps e Infraestrutura <span class="tag tag-feito">Feito (antecipado)</span></h3>
-          <dl>
-            <dt>O plano dizia</dt><dd>Deixar o deploy para o fim, com Render/Supabase/Vercel e GitHub Actions.</dd>
-            <dt>Realidade hoje</dt><dd>Site estático publicado pelo GitHub Actions + GitHub Pages, com testes rodando antes de cada publicação.</dd>
-            <dt>Nota técnica</dt><dd>Correção de ordem: publicar desde o primeiro dia é melhor — cada commit vira algo que dá para abrir no celular. A parte de servidor/banco do Bloco 12 continua futura.</dd>
-          </dl>
-        </div>
-      </article>
+      <article class="bloco feito"><div class="bloco-num">0</div><div class="cartao">
+        <h3>Fundamentos da Programação <span class="tag tag-feito">Feito</span></h3>
+        <dl>
+          <dt>O plano dizia</dt><dd>TypeScript no terminal: dados, dano/PV, atributos, iniciativa.</dd>
+          <dt>Realidade hoje</dt><dd><code>js/regras.js</code> com modificador, proficiência, perícias, rolagem (“2d6+3”), dano e cura, regras cyberpunk. Testes automáticos com <code>node:test</code> (<code>npm test</code>).</dd>
+          <dt>Nota técnica</dt><dd>JavaScript em vez de TypeScript por enquanto. Agora que existe etapa de build (Vite), o TS pode entrar aos poucos.</dd>
+        </dl></div></article>
+
+      <article class="bloco feito"><div class="bloco-num">1</div><div class="cartao">
+        <h3>Primeira Interface Web <span class="tag tag-feito">Feito</span></h3>
+        <dl>
+          <dt>O plano dizia</dt><dd>Páginas Início → Login → Dashboard → Campanhas; ficha com botões de vida.</dd>
+          <dt>Realidade hoje</dt><dd>Início (com a abertura do ratinho), Minhas fichas, Ficha em 3 temáticas com Guia de apoio, Campanhas, Minha conta (perfil e configurações) e Sobre. Responsivo e imprimível.</dd>
+          <dt>Nota técnica</dt><dd>O login só entrou quando havia um servidor de verdade para protegê-lo (Bloco 5) — uma tela de login “de mentira” não protege nada.</dd>
+        </dl></div></article>
+
+      <article class="bloco parcial"><div class="bloco-num">2</div><div class="cartao">
+        <h3>React e Organização do Front-End <span class="tag tag-parcial">Parcial</span></h3>
+        <dl>
+          <dt>O plano dizia</dt><dd>Reescrever a interface em componentes React.</dd>
+          <dt>Realidade hoje</dt><dd><strong>Campanhas</strong> (com a Sala) é React + Vite. As outras páginas continuam em JavaScript puro.</dd>
+          <dt>Nota técnica</dt><dd>Seguimos o critério do próprio plano: React onde a tela ficou muito interativa e em tempo real. Migrar o resto é opcional, não obrigatório.</dd>
+        </dl></div></article>
+
+      <article class="bloco mudou"><div class="bloco-num">3</div><div class="cartao">
+        <h3>Back-End e API REST <span class="tag tag-correcao">Mudou</span></h3>
+        <dl>
+          <dt>O plano dizia</dt><dd>Node.js + Express/Fastify com CRUD de campanhas e fichas.</dd>
+          <dt>Realidade hoje</dt><dd>Não escrevemos servidor Node. O Supabase gera a API REST a partir do banco, e as ações especiais (entrar com convite, abrir privado) são funções dentro do PostgreSQL.</dd>
+          <dt>Nota técnica</dt><dd>Menos código para manter e nenhum servidor que “hiberna”. Um back-end próprio só volta a fazer sentido para IA e áudio (Blocos 10–11), onde a chave secreta não pode ficar no navegador.</dd>
+        </dl></div></article>
+
+      <article class="bloco feito"><div class="bloco-num">4</div><div class="cartao">
+        <h3>Banco de Dados Relacional <span class="tag tag-feito">Feito</span></h3>
+        <dl>
+          <dt>O plano dizia</dt><dd>PostgreSQL substituindo armazenamento em memória.</dd>
+          <dt>Realidade hoje</dt><dd>PostgreSQL no Supabase: perfis, fichas, campanhas, membros, canais e mensagens. As migrações ficam versionadas em <code>supabase/migrations/</code>, comentadas.</dd>
+          <dt>Nota técnica</dt><dd>“Local primeiro”: a ficha continua salva no aparelho (funciona sem internet) e sobe sozinha para a nuvem; se a mesma ficha mudar em dois lugares, vale a mais recente.</dd>
+        </dl></div></article>
+
+      <article class="bloco feito"><div class="bloco-num">5</div><div class="cartao">
+        <h3>Autenticação e Segurança <span class="tag tag-feito">Feito</span></h3>
+        <dl>
+          <dt>O plano dizia</dt><dd>bcrypt + JWT + permissões Mestre/Jogador.</dd>
+          <dt>Realidade hoje</dt><dd>Supabase Auth (e-mail + senha, link por e-mail). Mestre e jogador são papéis <strong>por campanha</strong>, conferidos pelo banco (RLS): só o mestre muda regras e itens; o jogador só lê.</dd>
+          <dt>Nota técnica</dt><dd>As permissões são testadas num PostgreSQL local com três pessoas simuladas (mestra, jogador, intrusa) — incluindo um ataque direto à API com o token do jogador.</dd>
+        </dl></div></article>
+
+      <article class="bloco parcial"><div class="bloco-num">6</div><div class="cartao">
+        <h3>Núcleo do Sistema de RPG <span class="tag tag-parcial">Parcial</span></h3>
+        <dl>
+          <dt>O plano dizia</dt><dd>Campanhas, jogadores, NPCs e fichas com modificador ⌊(atributo−10)/2⌋.</dd>
+          <dt>Realidade hoje</dt><dd>Fichas com cálculo automático; 12 classes do SRD com Guia de apoio; campanhas com classes liberadas, nomes trocados e itens próprios; entrada por convite; entrega da ficha ao mestre.</dd>
+          <dt>Falta</dt><dd>Sessões e momentos, NPCs e inimigos, histórico com contexto (combate × investigação × conversa), antecedentes.</dd>
+        </dl></div></article>
+
+      <article class="bloco parcial"><div class="bloco-num">7</div><div class="cartao">
+        <h3>Comunicação em Tempo Real <span class="tag tag-parcial">Parcial</span></h3>
+        <dl>
+          <dt>O plano dizia</dt><dd>Socket.IO: chat, dados visíveis a todos, vida sincronizada.</dd>
+          <dt>Realidade hoje</dt><dd>Supabase Realtime: conversa por canais (#geral, privado com o mestre, mesa do jogador), quem está online e regras do mestre chegando na hora.</dd>
+          <dt>Falta</dt><dd>Rolagens de dados visíveis para a mesa toda e vida/condições sincronizadas.</dd>
+        </dl></div></article>
+
+      <article class="bloco futuro"><div class="bloco-num">8</div><div class="cartao">
+        <h3>Tabuleiro Virtual 2D <span class="tag tag-futuro">Futuro</span></h3>
+        <dl>
+          <dt>O plano dizia</dt><dd>Canvas com grid, tokens, zoom e visão restrita.</dd>
+          <dt>Realidade hoje</dt><dd>Ainda não existe. Planejado: mapa 2D “com cara de 3D” (PixiJS), névoa de guerra e luz; dados 3D como efeito.</dd>
+        </dl></div></article>
+
+      <article class="bloco parcial"><div class="bloco-num">9</div><div class="cartao">
+        <h3>Voz, Vídeo e Tela (WebRTC) <span class="tag tag-parcial">Começou</span></h3>
+        <dl>
+          <dt>O plano dizia</dt><dd>WebRTC P2P com sinalização por WebSocket e STUN/TURN.</dd>
+          <dt>Realidade hoje</dt><dd>A “Sala de voz” já existe e mostra quem está presente; a voz em si ainda não.</dd>
+          <dt>Nota técnica</dt><dd>Primeiro P2P (até ~5 pessoas), usando o Supabase Realtime como “telefonista”. Mesas maiores pedem servidor de mídia (SFU), que custa.</dd>
+        </dl></div></article>
+
+      <article class="bloco futuro"><div class="bloco-num">10</div><div class="cartao">
+        <h3>Gravação de Sessões <span class="tag tag-futuro">Futuro</span></h3>
+        <dl>
+          <dt>O plano dizia</dt><dd>MediaRecorder + Web Audio + upload para armazenamento.</dd>
+          <dt>Nota técnica</dt><dd>Gravar no navegador é fácil; guardar horas de áudio custa. E é obrigatório pedir o CONSENTIMENTO de todos antes de gravar (LGPD).</dd>
+        </dl></div></article>
+
+      <article class="bloco mudou"><div class="bloco-num">11</div><div class="cartao">
+        <h3>Transcrição e Resumos com IA <span class="tag tag-correcao">Correção</span></h3>
+        <dl>
+          <dt>O plano dizia</dt><dd>Speech-to-Text + “modelos de linguagem para diarização” + resumos.</dd>
+          <dt>Nota técnica</dt><dd>Diarização (saber QUEM falou) é feita por modelos de áudio, não por modelos de linguagem; o LLM entra depois, para resumir. A chave de IA nunca pode ficar no navegador — aqui um pequeno back-end volta a ser necessário.</dd>
+        </dl></div></article>
+
+      <article class="bloco feito"><div class="bloco-num">12</div><div class="cartao">
+        <h3>Publicação, DevOps e Infraestrutura <span class="tag tag-feito">Feito (antecipado)</span></h3>
+        <dl>
+          <dt>O plano dizia</dt><dd>Deixar o deploy para o fim, com Render/Supabase/Vercel e GitHub Actions.</dd>
+          <dt>Realidade hoje</dt><dd>A cada envio, o GitHub Actions roda os testes, monta o React (Vite) e publica no GitHub Pages — se um teste falhar, nada sobe. O banco evolui por migrações versionadas.</dd>
+          <dt>Nota técnica</dt><dd>Publicar desde o primeiro dia foi melhor: cada mudança vira algo que dá para abrir no celular e mostrar para a mesa.</dd>
+        </dl></div></article>
     </div>
 
     <h2 class="subtitulo">Stack: plano × o que está rodando</h2>
@@ -313,13 +309,17 @@ npm run dev       # abre um servidor local em http://localhost:8080</code></pre>
       <table class="tabela-stack">
         <thead><tr><th>Camada</th><th>Plano</th><th>Agora</th><th>Por quê</th></tr></thead>
         <tbody>
-          <tr><td>Linguagem</td><td>TypeScript</td><td>JavaScript (módulos ES) <span class="tag tag-parcial">Parcial</span></td><td>Sem etapa de build: o navegador lê direto. TS entra junto com o Vite/React.</td></tr>
-          <tr><td>Estrutura/visual</td><td>HTML5 / CSS3</td><td>HTML5 / CSS3 <span class="tag tag-feito">Feito</span></td><td>Grid, Flexbox e variáveis CSS para os três temas.</td></tr>
-          <tr><td>Front-end</td><td>React</td><td>JS puro <span class="tag tag-futuro">Futuro</span></td><td>Aprender o ciclo estado→tela antes da ferramenta que o automatiza.</td></tr>
-          <tr><td>Servidor</td><td>Node + Express/Fastify</td><td>Node só para testes <span class="tag tag-futuro">Futuro</span></td><td>Pages não executa servidor.</td></tr>
-          <tr><td>Banco</td><td>PostgreSQL</td><td>localStorage + .json <span class="tag tag-parcial">Parcial</span></td><td>Mesmo formato de dados, para migrar sem dor.</td></tr>
-          <tr><td>Tempo real / mídia / IA</td><td>Socket.IO, WebRTC, MediaRecorder, APIs de IA</td><td>— <span class="tag tag-futuro">Futuro</span></td><td>Exigem servidor e, em parte, serviços pagos.</td></tr>
-          <tr><td>Versão e deploy</td><td>Git, GitHub, Actions</td><td>Git + GitHub + Actions + Pages <span class="tag tag-feito">Feito</span></td><td>Cada push na main testa e publica o site.</td></tr>
+          <tr><td>Linguagem</td><td>TypeScript</td><td>JavaScript (módulos ES) <span class="tag tag-parcial">Parcial</span></td><td>Aprender a base primeiro; TS pode entrar agora que há build.</td></tr>
+          <tr><td>Estrutura/visual</td><td>HTML5 / CSS3</td><td>HTML5 / CSS3 <span class="tag tag-feito">Feito</span></td><td>Grid, Flexbox e variáveis CSS para as temáticas.</td></tr>
+          <tr><td>Front-end</td><td>React</td><td>JS puro + React nas Campanhas <span class="tag tag-parcial">Parcial</span></td><td>React onde a tela ficou interativa e em tempo real.</td></tr>
+          <tr><td>Build</td><td>—</td><td>Vite <span class="tag tag-feito">Feito</span></td><td>Transforma o React em JS comum na publicação.</td></tr>
+          <tr><td>Servidor</td><td>Node + Express/Fastify</td><td>Nenhum próprio: Supabase <span class="tag tag-correcao">Mudou</span></td><td>API gerada pelo banco; regras de acesso no próprio banco.</td></tr>
+          <tr><td>Banco</td><td>PostgreSQL</td><td>PostgreSQL (Supabase) + cópia local <span class="tag tag-feito">Feito</span></td><td>Funciona offline e sincroniza ao voltar.</td></tr>
+          <tr><td>Login</td><td>bcrypt + JWT</td><td>Supabase Auth <span class="tag tag-feito">Feito</span></td><td>Mais seguro do que JWT feito à mão.</td></tr>
+          <tr><td>Tempo real</td><td>Socket.IO</td><td>Supabase Realtime <span class="tag tag-feito">Feito</span></td><td>Sem servidor de WebSocket para manter ligado.</td></tr>
+          <tr><td>Mídia / IA</td><td>WebRTC, MediaRecorder, APIs de IA</td><td>— <span class="tag tag-futuro">Futuro</span></td><td>Voz P2P primeiro; IA exige back-end para a chave.</td></tr>
+          <tr><td>Testes</td><td>—</td><td>node:test + SQL de segurança + navegador simulado <span class="tag tag-feito">Feito</span></td><td>A IA testa antes de entregar; o robô testa antes de publicar.</td></tr>
+          <tr><td>Versão e deploy</td><td>Git, GitHub, Actions</td><td>Git + GitHub + Actions + Pages <span class="tag tag-feito">Feito</span></td><td>Cada publicação aprovada testa, monta e sobe o site.</td></tr>
         </tbody>
       </table>
     </section>
@@ -328,33 +328,35 @@ npm run dev       # abre um servidor local em http://localhost:8080</code></pre>
     <section class="cartao">
       <ul class="lista-verificacao">
         <li><span class="tag tag-feito">Verdade</span> <strong>Modificador = ⌊(atributo − 10) / 2⌋</strong> — implementado e testado (10→+0, 15→+2, 8→−1).</li>
-        <li><span class="tag tag-feito">Verdade</span> <strong>“Tecnologia só quando a necessidade aparece”</strong> — é exatamente como este código foi feito.</li>
-        <li><span class="tag tag-parcial">Em parte</span> <strong>“Custo nulo inicial”</strong> — site estático: grátis de verdade. Back-end e banco: planos grátis com limites (hibernação, pausa por inatividade). TURN, armazenamento de áudio e IA: custam.</li>
-        <li><span class="tag tag-parcial">Em parte</span> <strong>Modelo do banco</strong> — sólido, mas falta uma tabela N:M <code>CAMPANHA_JOGADORES</code> (o Bloco 6 fala em “incluir jogadores”) e um campo <code>template_id</code> na ficha (para as temáticas).</li>
+        <li><span class="tag tag-feito">Verdade</span> <strong>“Tecnologia só quando a necessidade aparece”</strong> — React, banco e tempo real entraram exatamente assim.</li>
+        <li><span class="tag tag-feito">Verdade</span> <strong>Modelo do banco</strong> — com os ajustes que faltavam: a tabela de membros (campanha × jogador) e o <code>template_id</code> da ficha.</li>
+        <li><span class="tag tag-parcial">Em parte</span> <strong>“Custo nulo inicial”</strong> — o site e o Supabase estão no plano grátis (que pausa o projeto depois de um tempo sem uso). Voz para mesas grandes, áudio gravado e IA custam.</li>
         <li><span class="tag tag-correcao">Correção</span> <strong>“Modelos de linguagem para diarização”</strong> — diarização é tarefa de modelos de áudio.</li>
         <li><span class="tag tag-correcao">Correção</span> <strong>Publicação só no Bloco 12</strong> — publicamos no primeiro dia.</li>
       </ul>
     </section>
 
     <section class="cartao">
-      <h2>Campanhas: o que já é real e o que precisa de servidor</h2>
-      <ul class="lista-checagem">
-        <li><span class="tag tag-feito">Feito</span> Camadas <strong>SRD → temática → campanha</strong>: o mestre renomeia classes e itens, libera classes e cria itens próprios vinculados à mecânica do SRD.</li>
-        <li><span class="tag tag-feito">Feito</span> <strong>Guia de apoio</strong> na ficha, que muda conforme a classe, o nível e a campanha escolhidos.</li>
-        <li><span class="tag tag-feito">Feito</span> <strong>Campanha na nuvem</strong> (Supabase/PostgreSQL): o jogador entra pelo <strong>código do convite</strong>, sem arquivo. Só o mestre altera regras e itens — a regra está no banco (RLS), testada.</li>
-        <li><span class="tag tag-feito">Feito</span> <strong>Sala da campanha</strong> em tempo real, dentro de cada campanha: #geral, voz (presença), privado com o mestre e a mesa de cada jogador para entregar a ficha.</li>
-        <li><span class="tag tag-futuro">Futuro</span> <strong>Sessões e momentos</strong> abertos e fechados pelo mestre, mapa (tabletop), histórico com contexto (combate × investigação × conversa) e voz de verdade — detalhes em <code>docs/FASE-2-MESA.md</code>.</li>
-      </ul>
+      <h2>Próximos passos</h2>
+      <ol class="lista-checagem">
+        <li><strong>Mesa do Mestre:</strong> sessões dentro da campanha, cenários preparados e momentos abertos durante a sessão; histórico com contexto.</li>
+        <li><strong>Estúdio do Mestre:</strong> itens com mecânica própria, NPCs e inimigos.</li>
+        <li><strong>Tabuleiro:</strong> mapa 2D com névoa e iniciativa; depois luz e dados 3D.</li>
+        <li><strong>Voz</strong> de verdade na Sala de voz (P2P).</li>
+        <li><strong>Minijogos</strong> originais: Quadro de pistas (investigação) e Mergulho na Rede (netrunner).</li>
+      </ol>
+      <p class="pequeno">Detalhes em <code>docs/FASE-2-MESA.md</code> e <code>docs/ESTADO-DO-PROJETO.md</code> (no GitHub do projeto).</p>
     </section>
 
     <section class="cartao destaque">
       <h2>Sobre direitos</h2>
-      <p>A base mecânica da 5ª edição usada aqui (atributos, proficiência, perícias) está no <strong>SRD 5.1</strong>,
+      <p>A base mecânica da 5ª edição usada aqui (atributos, proficiência, perícias, classes) está no <strong>SRD 5.1</strong>,
       liberado pela Wizards of the Coast sob <strong>CC-BY-4.0</strong>. O nome “Dungeons &amp; Dragons” é marca registrada —
       por isso o site se chama A Toca do Queijo e diz apenas “compatível com 5e”. As regras de Humanidade, Vício e Netrunner do
       Neon 2099 são <strong>originais deste projeto</strong>, inspiradas no gênero cyberpunk, sem copiar nenhum jogo comercial.</p>
     </section>
   </section>
+
   </main>
   <footer class="rodape" data-tema="toca">
     <p><strong>A Toca do Queijo</strong> — estudo aplicado de desenvolvimento web para RPG de mesa.
