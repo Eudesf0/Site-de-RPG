@@ -30,7 +30,7 @@ testa e aprova; a IA escreve, explica e testa antes de entregar.
 | --- | --- |
 | Permissões + Campanhas e Sala juntas | Só o mestre mexe em regras/itens (na tela **e** no banco). Campanhas e Sala viraram uma página só (abas 💬 Sala / Regras e itens). Entrar só por código online, sem importar arquivo. Campanhas antigas do aparelho ganham “Levar para a nuvem”. |
 | Menu reorganizado | Minha conta com abas **Meu perfil** (dados, fichas, campanhas) e **Configurações** (senha, sessão, sincronizar). Sobre com abas **Estudo Aplicado** e **Plano vs Realidade**. Página Dados removida (a rolagem já está na ficha). |
-| Início + abertura (esta noite) | Topo só com Início · Sobre · conta. Logo grande no Início com a animação do ratinho saindo da toca, correndo até a borda e voltando pelo outro lado (uma vez por visita). Plano vs Realidade reescrito: pessoa + IA, Supabase, React, tempo real. |
+| Início + abertura (esta noite) | Topo só com Início · Sobre · conta. Logo grande no Início com uma cena do ratinho (~14 s, uma vez por visita, botão "Pular abertura"): olhinhos no escuro, orelhas e cabeça saindo devagar, corrida até a borda, volta pelo outro lado derrapando e mergulho na toca. Plano vs Realidade reescrito: pessoa + IA, Supabase, React, tempo real. |
 
 ## Testes feitos esta noite (todos passaram)
 
