@@ -1,8 +1,11 @@
 // =====================================================================
-// Campanha.jsx — A campanha aberta: cabeçalho + abas.
-//   • Sala: canais, conversa, membros (todos).
-//   • Mesa: o mapa de batalha com grade, zoom e régua (Fase 3).
-//   • Regras e itens: o mestre edita; jogadores leem.
+// Campanha.jsx — A campanha aberta: cabeçalho + seis divisões.
+//   💬 Sala        — canais, conversa, membros.
+//   🗺 Mesa        — o mapa de batalha (Fase 3).
+//   🧙 Personagens — o mestre vê os personagens de todos; o jogador, o dele.
+//   📅 Sessões     — (em construção) preparo, sessões separadas, histórico.
+//   👹 NPCs        — (em construção) NPCs e inimigos do mestre.
+//   📖 Regras      — o mestre edita classes e itens; jogadores leem.
 //
 // ESTUDO APLICADO: a campanha e os membros são carregados AQUI, uma vez,
 // e descem para as abas como "props". A aba Sala continua montada (só
@@ -16,6 +19,17 @@ import { espelharCampanha, removerCampanha } from '../../js/campanha.js';
 import { Sala } from './Sala.jsx';
 import { Regras } from './Regras.jsx';
 import { Mesa } from './Mesa.jsx';
+import { Personagens } from './Personagens.jsx';
+import { EmBreve } from './EmBreve.jsx';
+
+const DIVISOES = [
+  { id: 'sala', icone: '💬', nome: 'Sala' },
+  { id: 'mesa', icone: '🗺', nome: 'Mesa' },
+  { id: 'personagens', icone: '🧙', nome: 'Personagens' },
+  { id: 'sessoes', icone: '📅', nome: 'Sessões' },
+  { id: 'npcs', icone: '👹', nome: 'NPCs' },
+  { id: 'regras', icone: '📖', nome: 'Regras e itens' },
+];
 
 const TEMPLATE_DO_PACOTE = { fantasia: 'fantasia-5e', noir80: 'investigacao-80s', cyber: 'neon-2099' };
 
@@ -24,6 +38,14 @@ export function Campanha({ rota, eu, ir }) {
   const [campanha, setCampanha] = useState(undefined);
   const [membros, setMembros] = useState([]);
   const [erro, setErro] = useState('');
+  const [aviso, setAviso] = useState('');          // "O mestre abriu o mapa…" (some sozinho)
+  const [novidadeNaMesa, setNovidadeNaMesa] = useState(false);
+  const avisar = useCallback((texto) => {
+    setAviso(texto);
+    if (rota.aba !== 'mesa') setNovidadeNaMesa(true);
+  }, [rota.aba]);
+  useEffect(() => { if (!aviso) return undefined; const t = setTimeout(() => setAviso(''), 6000); return () => clearTimeout(t); }, [aviso]);
+  useEffect(() => { if (rota.aba === 'mesa') setNovidadeNaMesa(false); }, [rota.aba]);
 
   // Se eu não apareço mais na lista, fui removido pelo mestre (ou a campanha foi apagada)
   const recarregarMembros = useCallback(() => api.listarMembros(campanhaId).then((m) => {
@@ -74,18 +96,28 @@ export function Campanha({ rota, eu, ir }) {
         <a className="botao-sec botao-pequeno" href={`ficha.html?novo=${TEMPLATE_DO_PACOTE[campanha.pacote]}&campanha=${campanha.id}`}>+ Ficha nesta campanha</a>
       </header>
 
-      <div className="abas campanha-abas" role="tablist" aria-label="Partes da campanha">
-        <button role="tab" aria-selected={aba === 'sala'} onClick={() => trocarAba('sala')}>💬 Sala</button>
-        <button role="tab" aria-selected={aba === 'mesa'} onClick={() => trocarAba('mesa')}>🗺 Mesa</button>
-        <button role="tab" aria-selected={aba === 'regras'} onClick={() => trocarAba('regras')}>{souMestre ? '✎ Regras e itens' : '📖 Regras e itens'}</button>
+      <div className="campanha-abas" role="tablist" aria-label="Partes da campanha">
+        {DIVISOES.map((d) => (
+          <button key={d.id} role="tab" aria-selected={aba === d.id} onClick={() => trocarAba(d.id)}>
+            <span aria-hidden="true">{d.icone}</span> {d.nome}
+            {d.id === 'mesa' && novidadeNaMesa && <span className="ponto-novidade" aria-label="(novidade)" />}
+          </button>
+        ))}
       </div>
+
+      {aviso && <p className="campanha-aviso" role="status" onClick={() => setAviso('')}>{aviso}</p>}
 
       <div hidden={aba !== 'sala'}>
         <Sala campanha={campanha} membros={membros} recarregarMembros={recarregarMembros} souMestre={souMestre}
           canalInicial={rota.canal} visivel={aba === 'sala'} eu={eu} ir={ir}
           aoMudarCampanha={(nova) => setCampanha((c) => ({ ...c, ...nova }))} aoTrocarConvite={(codigo) => setCampanha((c) => ({ ...c, codigo_convite: codigo }))} />
       </div>
-      {aba === 'mesa' && <Mesa campanha={campanha} souMestre={souMestre} />}
+      {/* A Mesa fica sempre montada (escondida) para avisar "o mestre abriu o mapa" de qualquer aba */}
+      <div hidden={aba !== 'mesa'}>
+        <Mesa campanha={campanha} souMestre={souMestre} visivel={aba === 'mesa'} aoAviso={avisar} />
+      </div>
+      {aba === 'personagens' && <Personagens campanha={campanha} membros={membros} souMestre={souMestre} eu={eu} visivel recarregarMembros={recarregarMembros} />}
+      {(aba === 'sessoes' || aba === 'npcs') && <EmBreve qual={aba} souMestre={souMestre} />}
       {aba === 'regras' && <Regras campanha={campanha} souMestre={souMestre} aoMudar={setCampanha} />}
     </div>
   );

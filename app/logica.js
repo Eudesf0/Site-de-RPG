@@ -10,7 +10,7 @@
 export const TEMA_DO_PACOTE = { fantasia: 'fantasia', noir80: 'oitentista', cyber: 'cyberpunk' };
 export const NOME_DO_PACOTE = { fantasia: 'Fantasia medieval', noir80: 'Arquivo 1985', cyber: 'Neon 2099' };
 
-export const ABAS = ['sala', 'mesa', 'regras'];
+export const ABAS = ['sala', 'mesa', 'personagens', 'sessoes', 'npcs', 'regras'];
 
 /** Lê a "rota" do endereço: campanhas.html, ?c=<id>[&aba=regras] ou ?convite=<código>. */
 export function lerRota(busca = '') {
@@ -133,4 +133,22 @@ export function horaCurta(iso, agora = new Date()) {
   return d.toDateString() === agora.toDateString()
     ? hm
     : `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${hm}`;
+}
+
+/** "agora mesmo", "há 5 min", "há 2 h", "há 3 dias" — para "atualizada há…". */
+export function haQuanto(iso, agora = new Date()) {
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return '—';
+  const s = Math.max(0, Math.round((agora.getTime() - t) / 1000));
+  if (s < 60) return 'agora mesmo';
+  if (s < 3600) return `há ${Math.floor(s / 60)} min`;
+  if (s < 86400) return `há ${Math.floor(s / 3600)} h`;
+  const d = Math.floor(s / 86400);
+  return d === 1 ? 'ontem' : `há ${d} dias`;
+}
+
+/** O aviso "mestre preparando" vale enquanto chegarem sinais (a cada 10 s); some 25 s depois do último. */
+export const SINAL_DO_MESTRE_MS = 10000;
+export function mestrePreparando(estado, agora = Date.now()) {
+  return Boolean(estado?.preparando && estado.quando && agora - estado.quando < 25000);
 }

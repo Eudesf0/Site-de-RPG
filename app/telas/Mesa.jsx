@@ -4,6 +4,9 @@
 //     qual mapa está NA MESA. Pode preparar mapas escondidos.
 //   • JOGADOR: vê o mapa que está na mesa, mexe na própria visão
 //     (zoom, arrastar) e mede distâncias com a régua.
+//   • AVISOS para os jogadores: "o mestre está preparando o mapa…"
+//     (sinal passageiro a cada 10 s, não fica gravado), "o mestre abriu
+//     o mapa X" e "o mestre fechou o mapa".
 //
 // SEGURANÇA: esconder o painel é conforto. Quem garante é o banco
 // (supabase/migrations/004_mesa_de_batalha.sql, testado em
@@ -13,11 +16,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as api from '../api.js';
 import { MapaCanvas } from '../mesa/MapaCanvas.jsx';
 import { gradeDoMapa } from '../mesa/geometria.js';
+import { mestrePreparando, SINAL_DO_MESTRE_MS } from '../logica.js';
 import { prepararImagem, nomeDoArquivo, TEXTO_DOS_LIMITES } from '../mesa/imagem.js';
 
 const ESCALAS = [[1.5, '1,5 m (padrão 5e)'], [1, '1 m'], [3, '3 m'], [5, '5 m']];
 
-export function Mesa({ campanha, souMestre }) {
+export function Mesa({ campanha, souMestre, visivel = true, aoAviso = () => {} }) {
   const [mapas, setMapas] = useState(null);
   const [erro, setErro] = useState('');
   const [escolhido, setEscolhido] = useState('');
@@ -25,7 +29,9 @@ export function Mesa({ campanha, souMestre }) {
   const [ferramenta, setFerramenta] = useState('mover');
   const [cheia, setCheia] = useState(false);
   const [painelAberto, setPainelAberto] = useState(false);
-  const aviso = useRef({ avisar: () => {} });
+  const aviso = useRef({ avisar: () => {}, contarEstado: () => {} });
+  const [estadoMestre, setEstadoMestre] = useState(null);   // { preparando, quando }
+  const [, tique] = useState(0);
 
   const carregar = useCallback(() => api.listarMapas(campanha.id)
     .then((m) => { setMapas(m); setErro(''); })
@@ -34,7 +40,8 @@ export function Mesa({ campanha, souMestre }) {
   useEffect(() => {
     carregar();
     let fim = () => {};
-    api.ouvirMesa(campanha.id, carregar).then((o) => { aviso.current = o; fim = o.sair; });
+    api.ouvirMesa(campanha.id, carregar, (e) => setEstadoMestre({ preparando: Boolean(e.preparando), quando: Date.now() }))
+      .then((o) => { aviso.current = o; fim = o.sair; });
     return () => fim();
   }, [campanha.id, carregar]);
 
@@ -47,6 +54,25 @@ export function Mesa({ campanha, souMestre }) {
   }, [cheia]);
 
   const naMesa = mapas?.find((m) => m.ativo);
+
+  // Jogador: avisa quando o mapa da mesa muda (não no primeiro carregamento)
+  const anterior = useRef(undefined);
+  useEffect(() => {
+    if (mapas === null) return;
+    const atual = naMesa ? { id: naMesa.id, nome: naMesa.nome } : null;
+    const antes = anterior.current;
+    anterior.current = atual;
+    if (souMestre || antes === undefined) return;
+    if (atual && atual.id !== antes?.id) aoAviso(`🗺 O mestre abriu o mapa: ${atual.nome}`);
+    else if (!atual && antes) aoAviso('🚪 O mestre fechou o mapa.');
+  }, [mapas, naMesa?.id]);
+
+  // Jogador: o aviso "preparando" some sozinho se os sinais pararem
+  useEffect(() => {
+    if (souMestre) return undefined;
+    const id = setInterval(() => tique((n) => n + 1), 5000);
+    return () => clearInterval(id);
+  }, [souMestre]);
   const base = souMestre ? (mapas?.find((m) => m.id === escolhido) || naMesa || mapas?.[0]) : naMesa;
   const mapa = base && rascunho.id === base.id ? { ...base, ...rascunho } : base;
   // A imagem fica num balde PRIVADO: pedimos um endereço temporário (assinado)
@@ -84,6 +110,18 @@ export function Mesa({ campanha, souMestre }) {
     try { await fn(); await carregar(); aviso.current.avisar(); } catch (e) { setErro(e.message); }
   };
 
+  // Mestre: "estou preparando" = está na aba Mesa olhando um mapa que não está na mesa (ou ainda sem mapa)
+  const preparandoAgora = souMestre && visivel && mapas !== null && (!mapa || !mapa.ativo);
+  useEffect(() => {
+    if (!souMestre) return undefined;
+    aviso.current.contarEstado({ preparando: preparandoAgora });
+    if (!preparandoAgora) return undefined;
+    const id = setInterval(() => aviso.current.contarEstado({ preparando: true }), SINAL_DO_MESTRE_MS);
+    return () => { clearInterval(id); aviso.current.contarEstado({ preparando: false }); };
+  }, [souMestre, preparandoAgora]);
+
+  const mestreTrabalhando = !souMestre && mestrePreparando(estadoMestre);
+
   if (mapas === null) return <p className="vazio">Abrindo a mesa…</p>;
 
   const semMapa = (
@@ -91,7 +129,9 @@ export function Mesa({ campanha, souMestre }) {
       <p className="mesa-vazia-icone" aria-hidden="true">🗺</p>
       {souMestre
         ? <p>Nenhum mapa ainda. Adicione o primeiro em <strong>Mapas</strong>: envie uma imagem JPEG e ajuste a grade.</p>
-        : <p>O mestre ainda não pôs um mapa na mesa. Quando puser, ele aparece aqui sozinho.</p>}
+        : mestreTrabalhando
+          ? <p className="mestre-preparando"><span aria-hidden="true">🛠</span> O mestre está preparando o mapa<span className="reticencias" aria-hidden="true" /></p>
+          : <p>A mesa está vazia. Quando o mestre abrir um mapa, ele aparece aqui sozinho.</p>}
     </div>
   );
 
@@ -108,6 +148,7 @@ export function Mesa({ campanha, souMestre }) {
             </span>
           )}
         </div>
+        {mestreTrabalhando && mapa && <span className="selo-mesa preparando">🛠 O mestre está preparando outro mapa…</span>}
         {souMestre && (
           <button className="botao-sec botao-pequeno mesa-botao-painel" aria-expanded={painelAberto} onClick={() => setPainelAberto(!painelAberto)}>
             ⚙ Mapas
@@ -116,12 +157,12 @@ export function Mesa({ campanha, souMestre }) {
       </div>
 
       <div className="mesa-corpo">
-        {mapa ? (
+        {mapa && visivel ? (
           <MapaCanvas imagemUrl={urlImagem} grade={grade} gradeVisivel={mapa.grade_visivel}
             metros={Number(mapa.metros_por_quadrado) || 1.5} ferramenta={ferramenta} setFerramenta={setFerramenta}
             podeCalibrar={souMestre} aoCalibrar={(g) => mudar({ grade_tamanho: g.tamanho, grade_x: g.x, grade_y: g.y })}
             cheia={cheia} setCheia={setCheia} />
-        ) : semMapa}
+        ) : mapa ? null : semMapa}
 
         {souMestre && (
           <PainelDeMapas aberto={painelAberto} fechar={() => setPainelAberto(false)} mapas={mapas} mapa={mapa}

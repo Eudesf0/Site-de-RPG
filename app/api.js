@@ -152,6 +152,15 @@ export async function obterFichaNuvem(id) {
   return data;
 }
 
+/** Várias fichas de uma vez (a aba Personagens do mestre). O banco só devolve as que ele pode ver. */
+export async function obterFichasNuvem(ids) {
+  if (!ids.length) return [];
+  const c = await cliente();
+  const { data, error } = await c.from('fichas').select('id, nome, dados, atualizada_em').in('id', ids);
+  falhou(error);
+  return data || [];
+}
+
 /**
  * Liga a ficha à campanha: marca a ficha (na nuvem), atualiza o meu
  * "membro" (nome do personagem) e entrega um cartão na minha mesa.
@@ -242,14 +251,17 @@ export async function porMapaNaMesa(id) {
  *     então o banco não avisaria).
  * Devolve { sair, avisar }.
  */
-export async function ouvirMesa(campanhaId, aoMudar) {
+export async function ouvirMesa(campanhaId, aoMudar, aoEstadoDoMestre = () => {}) {
   const c = await cliente();
   const canal = c.channel(`mesa:${campanhaId}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'mapas', filter: `campanha_id=eq.${campanhaId}` }, () => aoMudar())
     .on('broadcast', { event: 'mapas' }, () => aoMudar())
+    // "O mestre está preparando o mapa…": aviso passageiro, não fica gravado
+    .on('broadcast', { event: 'estado-do-mestre' }, (m) => aoEstadoDoMestre(m.payload || {}))
     .subscribe();
   return {
     sair: () => c.removeChannel(canal),
     avisar: () => canal.send({ type: 'broadcast', event: 'mapas', payload: {} }),
+    contarEstado: (estado) => canal.send({ type: 'broadcast', event: 'estado-do-mestre', payload: estado }),
   };
 }

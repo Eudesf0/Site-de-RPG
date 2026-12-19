@@ -25,8 +25,10 @@
 // • Na corrida, um clone do ratinho vai para uma "pista" do tamanho da
 //   tela: uma camada anda na horizontal e o desenho pula na vertical.
 // • Só roda UMA vez por visita (sessionStorage) e NUNCA para quem pediu
-//   "reduzir movimento". Clique, tecla ou o botão "Pular" terminam tudo
-//   na hora. Clicar no logo repete a cena.
+//   "reduzir movimento" (aí ela não começa sozinha). Clique, tecla ou o
+//   botão "Pular" terminam tudo na hora. Tocar no logo assiste de novo —
+//   isso vale SEMPRE, até com "reduzir movimento", porque foi a pessoa
+//   que pediu.
 // =====================================================================
 const CHAVE = 'toca.abertura.vista';
 const logo = document.getElementById('heroi-simbolo');
@@ -279,9 +281,10 @@ async function abrir() {
 }
 
 if (logo && ratinho && olhosNoEscuro) {
-  // Clicar no logo repete a abertura
+  // Tocar no logo assiste de novo (pedido da própria pessoa: vale mesmo com "reduzir movimento")
   logo.style.cursor = 'pointer';
-  logo.addEventListener('click', () => { if (!menosMovimento.matches) abrir(); });
+  logo.insertAdjacentHTML('afterbegin', '<title>Toque para ver o ratinho sair da toca</title>');
+  logo.addEventListener('click', () => abrir());
 
   if (!menosMovimento.matches && !sessionStorage.getItem(CHAVE)) {
     sessionStorage.setItem(CHAVE, '1');

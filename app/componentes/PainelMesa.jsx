@@ -10,12 +10,12 @@ import { obterFicha, gravarDaNuvem } from '../../js/armazenamento.js';
 
 export function PainelMesa({ canal, dono, eu, souMestre, campanhaId, aoVincular }) {
   const minha = canal.dono_id === eu.id;
-  if (minha) return <EntregarFicha dono={dono} eu={eu} campanhaId={campanhaId} canal={canal} aoVincular={aoVincular} />;
+  if (minha) return <EntregarFicha dono={dono} eu={eu} campanhaId={campanhaId} canalMesaId={canal.id} aoVincular={aoVincular} />;
   if (souMestre) return <FichaDoJogador dono={dono} />;
   return null;
 }
 
-function EntregarFicha({ dono, eu, campanhaId, canal, aoVincular }) {
+export function EntregarFicha({ dono, eu, campanhaId, canalMesaId, aoVincular }) {
   const [fichas, setFichas] = useState(null);
   const [escolhida, setEscolhida] = useState('');
   const [estado, setEstado] = useState({ ocupado: false, msg: '', tipo: '' });
@@ -33,7 +33,7 @@ function EntregarFicha({ dono, eu, campanhaId, canal, aoVincular }) {
     setEstado({ ocupado: true, msg: '', tipo: '' });
     try {
       const dados = await api.vincularFicha({
-        campanhaId, ficha, meuId: eu.id, canalMesaId: canal.id, resumo: resumoDaFicha(ficha.dados),
+        campanhaId, ficha, meuId: eu.id, canalMesaId, resumo: resumoDaFicha(ficha.dados),
       });
       if (obterFicha(ficha.id)) gravarDaNuvem(dados);   // a cópia do aparelho também fica ligada
       setFichas((l) => l.map((f) => (f.id === ficha.id ? { ...f, dados, campanha_id: campanhaId } : f)));
@@ -90,7 +90,7 @@ function FichaDoJogador({ dono }) {
 
 const SIGLA = { for: 'FOR', des: 'DES', con: 'CON', int: 'INT', sab: 'SAB', car: 'CAR' };
 
-export function CartaoFicha({ resumo, atualizada, aoAtualizar }) {
+export function CartaoFicha({ resumo, atualizada, aoAtualizar, rodape }) {
   const pct = resumo.pv.max ? Math.max(0, Math.min(100, (resumo.pv.atual / resumo.pv.max) * 100)) : 0;
   return (
     <article className="cartao-ficha-mestre">
@@ -111,8 +111,8 @@ export function CartaoFicha({ resumo, atualizada, aoAtualizar }) {
         ))}
       </ul>
       <footer className="texto-suave">
-        Atualizada {atualizada ? new Date(atualizada).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'}
-        {' · '}<button className="link-botao" onClick={aoAtualizar}>recarregar</button>
+        {rodape || `Atualizada ${atualizada ? new Date(atualizada).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'}`}
+        {aoAtualizar && <>{' · '}<button className="link-botao" onClick={aoAtualizar}>recarregar</button></>}
       </footer>
     </article>
   );

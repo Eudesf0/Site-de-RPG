@@ -290,3 +290,51 @@ body.mesa-tela-cheia { overflow: hidden; }
 .mapa-previa img { width: 100%; max-height: 180px; object-fit: contain; background: #0d0c0b; border: 1px solid var(--borda); border-radius: var(--raio); }
 .mapa-previa figcaption { font-size: .8rem; color: var(--texto-suave); }
 .mesa-novo input[type="file"] { padding: .5rem; min-height: 2.75rem; }
+
+/* =====================================================================
+   Campanha em seis divisões (Sala · Mesa · Personagens · Sessões · NPCs · Regras)
+   ===================================================================== */
+.campanha-abas { overflow-x: auto; scrollbar-width: none; }
+.campanha-abas [role="tab"] { position: relative; white-space: nowrap; flex: none; }
+.ponto-novidade { position: absolute; top: .45rem; right: .35rem; width: .55rem; height: .55rem; border-radius: 50%; background: #e0674f; box-shadow: 0 0 0 2px var(--fundo-2); }
+@media (max-width: 700px) {
+  /* celular: todas as divisões à vista, numa grade 3 × 2 (nada escondido para o lado) */
+  .campanha-abas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .2rem; padding: .25rem; border-radius: var(--raio); border-bottom: 1px solid var(--borda); }
+  .campanha-abas [role="tab"] { margin: 0; border: 1px solid transparent; border-radius: var(--raio); padding: .45rem .2rem; font-size: .8rem; min-height: 2.9rem;
+    display: grid; justify-items: center; gap: .05rem; white-space: normal; line-height: 1.1; text-align: center; }
+  .campanha-abas [role="tab"] span[aria-hidden] { font-size: 1.1rem; }
+  .campanha-abas [role="tab"][aria-selected="true"] { border-color: var(--primaria); background: var(--fundo); }
+}
+
+/* Aviso passageiro: "O mestre abriu o mapa…" */
+.campanha-aviso { position: sticky; top: .5rem; z-index: 20; margin: 0; justify-self: center; padding: .55rem 1.1rem; border-radius: 999px;
+  background: #141210; color: #F6E9D7; border: 1px solid var(--primaria); box-shadow: 0 6px 24px rgba(0, 0, 0, .45); cursor: pointer; animation: aviso-entra .3s ease both; }
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(-8px); } }
+
+/* Mestre preparando */
+.mestre-preparando { font-weight: 600; }
+.mestre-preparando span[aria-hidden="true"]:first-child { display: inline-block; animation: martelo 1.2s ease-in-out infinite; transform-origin: 70% 80%; }
+.reticencias::after { content: '…'; display: inline-block; width: 1.2em; text-align: left; animation: reticencias 1.4s steps(4, end) infinite; overflow: hidden; vertical-align: bottom; }
+@keyframes martelo { 0%, 60%, 100% { transform: rotate(0); } 20% { transform: rotate(-25deg); } 40% { transform: rotate(10deg); } }
+@keyframes reticencias { from { width: 0; } to { width: 1.2em; } }
+.selo-mesa.preparando { border-style: solid; border-color: var(--primaria); color: var(--primaria); }
+@media (prefers-reduced-motion: reduce) { .mestre-preparando span, .reticencias::after, .campanha-aviso { animation: none; } }
+
+/* Personagens */
+.personagens { display: grid; gap: .8rem; }
+.divisao-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; padding: .8rem 1rem;
+  background: var(--fundo-2); border: 1px solid var(--borda); border-radius: var(--raio); color: var(--texto); }
+.divisao-topo h2 { margin: 0; font-size: 1.15rem; }
+.divisao-topo p { margin: .2rem 0 0; }
+.grade-personagens { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.personagem { display: grid; gap: .4rem; align-content: start; }
+.personagem-jogador { margin: 0; font-size: .85rem; color: var(--texto-suave); }
+.personagens .cartao-ficha-mestre { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); padding: .8rem; color: var(--texto); }
+.cartao-ficha-mestre.sem-ficha { border-style: dashed; text-align: center; }
+.cartao-ficha-mestre.sem-ficha p { margin: .2rem 0; }
+.entregar-ficha { margin: 0; padding: 0; overflow: hidden; }
+
+/* Divisões em construção */
+.em-breve { margin: 0; color: var(--texto); }
+.em-breve h2 { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: 0; }
+.em-breve ul { padding-left: 1.2rem; display: grid; gap: .35rem; }

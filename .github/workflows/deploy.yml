@@ -62,6 +62,13 @@ jobs:
           # a sala.html "de verdade" é a montada pelo Vite (substitui a de código-fonte)
           cp -r _build/* _site/
           touch _site/.nojekyll
+          # O GitHub Pages deixa os arquivos guardados no navegador por 10 min.
+          # Um "?v=<versão>" no endereço da animação e dos estilos obriga o
+          # navegador a baixar a versão nova logo depois de publicar.
+          # (Só nesses: módulos importados por outros não podem ganhar "?v=",
+          # senão o navegador carregaria o mesmo arquivo duas vezes.)
+          V=${GITHUB_SHA::8}
+          sed -i -E "s#(src=\"js/abertura\.js)\"#\1?v=$V\"#; s#(href=\"css/[a-z0-9-]+\.css)\"#\1?v=$V\"#g" _site/*.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

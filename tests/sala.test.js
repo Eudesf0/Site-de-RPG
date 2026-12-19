@@ -83,3 +83,20 @@ test('espelho de campanhas: refaz as da nuvem e preserva as antigas do aparelho'
   assert.equal(obterCampanha(ID).nome, 'Renomeada');
   assert.equal(obterCampanha(ID).itensCustom.length, 1);
 });
+
+test('divisões da campanha e "atualizada há…"', async () => {
+  const { lerRota, haQuanto, mestrePreparando, ABAS } = await import('../app/logica.js');
+  assert.deepEqual(ABAS, ['sala', 'mesa', 'personagens', 'sessoes', 'npcs', 'regras']);
+  assert.equal(lerRota(`?c=${ID}&aba=personagens`).aba, 'personagens');
+  const agora = new Date('2026-12-19T12:00:00Z');
+  assert.equal(haQuanto('2026-12-19T11:59:30Z', agora), 'agora mesmo');
+  assert.equal(haQuanto('2026-12-19T11:55:00Z', agora), 'há 5 min');
+  assert.equal(haQuanto('2026-12-19T09:00:00Z', agora), 'há 3 h');
+  assert.equal(haQuanto('2026-12-18T10:00:00Z', agora), 'ontem');
+  assert.equal(haQuanto('lixo', agora), '—');
+  // o aviso "mestre preparando" some 25 s depois do último sinal
+  assert.equal(mestrePreparando({ preparando: true, quando: 1000 }, 20000), true);
+  assert.equal(mestrePreparando({ preparando: true, quando: 1000 }, 27000), false);
+  assert.equal(mestrePreparando({ preparando: false, quando: 1000 }, 2000), false);
+  assert.equal(mestrePreparando(null), false);
+});

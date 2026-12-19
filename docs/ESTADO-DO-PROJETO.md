@@ -35,11 +35,12 @@ testa e aprova; a IA escreve, explica e testa antes de entregar.
 | Permissões + Campanhas e Sala juntas | Só o mestre mexe em regras/itens (na tela **e** no banco). Campanhas e Sala viraram uma página só (abas 💬 Sala / Regras e itens). Entrar só por código online, sem importar arquivo. Campanhas antigas do aparelho ganham “Levar para a nuvem”. |
 | Menu reorganizado | Minha conta com abas **Meu perfil** (dados, fichas, campanhas) e **Configurações** (senha, sessão, sincronizar). Sobre com abas **Estudo Aplicado** e **Plano vs Realidade**. Página Dados removida (a rolagem já está na ficha). |
 | Mesa de Batalha 3.1 | Aba 🗺 Mesa: mapas por arquivo JPEG (Storage, até Full HD), grade ajustável (ou "marcar um quadrado"), mapas escondidos, pôr na mesa, zoom/pinça, régua toque-toque, tela cheia, gaveta do mestre no celular. Precisa do SQL 004. |
-| Início + abertura (esta noite) | Topo só com Início · Sobre · conta. Logo grande no Início com uma cena do ratinho (~14 s, uma vez por visita, botão "Pular abertura"): olhinhos no escuro, orelhas e cabeça saindo devagar, corrida até a borda, volta pelo outro lado derrapando e mergulho na toca. Plano vs Realidade reescrito: pessoa + IA, Supabase, React, tempo real. |
+| Sala em divisões (esta rodada, **sem SQL novo**) | Abas 💬 Sala · 🗺 Mesa · 🧙 Personagens · 📅 Sessões · 👹 NPCs · 📖 Regras e itens (grade 3×2 no celular). Personagens: o mestre vê o cartão de cada personagem entregue, atualizando sozinho a cada 15 s. Mesa: o jogador vê "o mestre está preparando o mapa…" e avisos de abriu/fechou. Sessões e NPCs ainda "em construção" — proposta em `docs/FASE-3-SALA-DA-CAMPANHA.md`. Abertura: clicar no logo sempre toca a cena; o site passou a forçar o navegador a baixar o CSS/JS novos a cada publicação. |
+| Início + abertura | Topo só com Início · Sobre · conta. Logo grande no Início com uma cena do ratinho (~14 s, uma vez por visita, botão "Pular abertura"): olhinhos no escuro, orelhas e cabeça saindo devagar, corrida até a borda, volta pelo outro lado derrapando e mergulho na toca. Plano vs Realidade reescrito: pessoa + IA, Supabase, React, tempo real. |
 
 ## Testes feitos esta noite (todos passaram)
 
-- `npm test` — 35 testes das regras e da lógica.
+- `npm test` — 47 testes das regras e da lógica.
 - `npm run build` — o React monta sem erro.
 - Testes de segurança do banco (`supabase/testes/`, num PostgreSQL **local**, nunca no seu Supabase).
 - Navegador simulado: 13 checagens de campanhas/permissões, 12 do menu e das abas,
