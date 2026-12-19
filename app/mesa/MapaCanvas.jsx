@@ -14,6 +14,7 @@
 //   devicePixelRatio.
 // =====================================================================
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Carregando } from '../componentes/Carregando.jsx';
 import {
   telaParaMapa, mapaParaTela, enquadrar, zoomEm, quadradoDe, centroDoQuadrado, distanciaEmQuadrados,
   textoDaDistancia, calibrarGrade, linhasDaGrade, pinca,
@@ -299,7 +300,7 @@ export function MapaCanvas({ imagemUrl, grade, gradeVisivel, metros, ferramenta,
           onPointerDown={aoApertar} onPointerMove={aoMover} onPointerUp={aoSoltar} onPointerCancel={aoSoltar}
           onContextMenu={(e) => e.preventDefault()}
           aria-label="Mapa da mesa. Use os botões abaixo para mover, medir e dar zoom." role="img" />
-        {estado === 'carregando' && <p className="mapa-aviso">Carregando o mapa…</p>}
+        {estado === 'carregando' && <div className="mapa-aviso"><Carregando texto="Carregando o mapa…" /></div>}
         {estado === 'erro' && (
           <p className="mapa-aviso erro">Não consegui abrir a imagem deste mapa. Confira a internet e recarregue a página; se continuar, o mestre pode enviar a imagem de novo.</p>
         )}

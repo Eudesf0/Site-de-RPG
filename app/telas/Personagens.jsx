@@ -174,7 +174,7 @@ function PactoDoMestre({ campanha, jogadores, aoMudarCampanha }) {
           <EditorDoPacto valor={rascunho} aoMudar={setRascunho} id="pacto-mestre" />
           <p className="texto-suave pequeno">Ao salvar, a versão sobe e cada jogador precisa aceitar de novo. Até aceitar, você não mexe na ficha dele.</p>
           <div className="acoes">
-            <button className="botao botao-pequeno" disabled={estado.ocupado} onClick={salvar}>{estado.ocupado ? 'Salvando…' : 'Salvar pacto'}</button>
+            <button className="botao botao-pequeno" disabled={estado.ocupado} aria-busy={!!estado.ocupado} onClick={salvar}>{estado.ocupado ? 'Salvando…' : 'Salvar pacto'}</button>
             <button className="botao-sec botao-pequeno" onClick={() => { setEditando(false); setRascunho(lerPacto(campanha.pacto)); }}>Cancelar</button>
           </div>
         </>
@@ -340,7 +340,7 @@ function PedirFicha({ campanhaId, pendente, ultimo, aoPedir }) {
       {ultimo?.estado === 'recusado' && <p className="texto-suave pequeno">O último pedido foi recusado {haQuanto(ultimo.respondido_em)}.</p>}
       <label className="sr-only" htmlFor="motivo-ficha">Motivo</label>
       <textarea id="motivo-ficha" rows={2} maxLength={500} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Por que você quer mais uma ficha?" />
-      <button className="botao-sec botao-pequeno" disabled={estado.ocupado}>{estado.ocupado ? 'Enviando…' : 'Pedir ao mestre'}</button>
+      <button className="botao-sec botao-pequeno" disabled={estado.ocupado} aria-busy={!!estado.ocupado}>{estado.ocupado ? 'Enviando…' : 'Pedir ao mestre'}</button>
       {estado.msg && <p className="status" data-tipo={estado.tipo} role="status">{estado.msg}</p>}
     </form>
   );

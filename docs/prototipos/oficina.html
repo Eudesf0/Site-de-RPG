@@ -3,317 +3,506 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Protótipo · Oficina do Mestre × Visão do Jogador · A Toca do Queijo</title>
+<title>Protótipo · Oficina do Mestre · A Toca do Queijo</title>
+<!-- O protótipo usa o CSS de verdade do site: mesmo fundo (padrão mourisco), mesmas cores,
+     e o Kit da Toca (carregamento). As classes "of-" são só deste protótipo. -->
 <link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/style.css">
 <style>
-/* Protótipo de DISCUSSÃO (dados de mentira). Paleta da Toca: escuro + amarelo-queijo. */
-:root {
-  --fundo: #141210; --fundo-2: #1f1a14; --cartao: #1d1813; --cartao-2: #262019; --texto: #F6E9D7; --suave: #bba98f;
-  --borda: #3a2f22; --ouro: #FFC928; --laranja: #E08B1F; --verde: #8fc46a; --vermelho: #d9534f; --azul: #5aa0d8;
-  --titulo: 'Playfair Display', Georgia, serif; --corpo: 'Montserrat', system-ui, sans-serif; --raio: 12px;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--fundo); color: var(--texto); font: 14px/1.45 var(--corpo); }
-button { font: inherit; color: inherit; cursor: pointer; }
-h1, h2, h3 { font-family: var(--titulo); margin: 0; }
-.suave { color: var(--suave); }
-.peq { font-size: .8rem; }
+.of { width: 100%; }
+.of h1 { font-size: 1.7rem; margin: 0; }
+.of h2 { font-size: 1.05rem; margin: 0; }
+.of p { margin: 0; }
+.of .suave { color: var(--texto-suave); }
+.of .peq { font-size: .8rem; }
+.of .botao, .of .botao-sec { padding: .4rem .75rem; font-size: .82rem; }
 
-/* Barra do protótipo (não faz parte do site) */
-.proto { position: sticky; top: 0; z-index: 50; display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; padding: .5rem 1rem;
-  background: #000; border-bottom: 2px dashed var(--ouro); font-size: .85rem; }
-.proto strong { color: var(--ouro); margin-right: .4rem; }
-.proto button { background: var(--cartao-2); border: 1px solid var(--borda); border-radius: 999px; padding: .3rem .8rem; }
-.proto button[aria-pressed="true"] { background: var(--ouro); color: #1a1a1a; border-color: var(--ouro); font-weight: 700; }
+/* ---------- barra do protótipo (não faz parte do site) ---------- */
+.of-proto { position: sticky; top: 0; z-index: 50; display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; padding: .5rem 1rem;
+  background: #000; border-bottom: 2px dashed var(--primaria); font-size: .85rem; }
+.of-proto strong { color: var(--primaria); margin-right: .4rem; }
+.of-proto button { background: var(--fundo-2); color: var(--texto); border: 1px solid var(--borda); border-radius: 999px; padding: .3rem .8rem; font: inherit; cursor: pointer; }
+.of-proto button[aria-pressed="true"] { background: var(--primaria); color: #1a1a1a; border-color: var(--primaria); font-weight: 700; }
 
-/* Topo da campanha */
-.topo { display: flex; align-items: center; gap: 1rem; padding: .9rem 1.4rem; border-bottom: 1px solid var(--borda);
-  background: linear-gradient(90deg, #1f1a14, #2a1f12 60%, #1f1a14); }
-.topo .icone { font-size: 2.2rem; }
-.topo h1 { font-size: 1.6rem; }
-.topo .modo { margin-left: auto; display: flex; gap: .3rem; background: var(--fundo); border: 1px solid var(--borda); border-radius: 999px; padding: .25rem; }
-.topo .modo button { border: 0; background: none; padding: .45rem .9rem; border-radius: 999px; font-weight: 600; }
-.topo .modo button[aria-pressed="true"] { background: var(--ouro); color: #1a1a1a; }
-.ao-vivo { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--vermelho); color: #ffb3b0; font-size: .78rem; font-weight: 700; }
-.ao-vivo::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: var(--vermelho); }
-.prep { border-color: var(--laranja); color: #ffd59a; } .prep::before { background: var(--laranja); }
+/* ---------- cabeçalho com a paisagem do deserto ---------- */
+.of-cena { position: relative; height: 170px; overflow: hidden; border-bottom: 1px solid var(--borda); }
+.of-cena svg.paisagem { position: absolute; inset: 0; width: 100%; height: 100%; }
+.of-cena::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .14; mix-blend-mode: overlay;    /* granulado "de foto" */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); }
+.of-titulo { position: absolute; left: 1.4rem; top: 1.1rem; z-index: 2; display: flex; gap: .8rem; align-items: center; max-width: 60%;
+  padding: .55rem .9rem .6rem .7rem; border-radius: 14px; background: linear-gradient(90deg, rgba(20, 18, 16, .82), rgba(20, 18, 16, .35)); backdrop-filter: blur(2px); }
+.of-titulo .selo { width: 3rem; height: 3rem; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 1.5rem;
+  background: radial-gradient(circle at 35% 30%, #FFD54A, #E08B1F 70%); box-shadow: 0 0 0 3px rgba(255, 201, 40, .2), 0 0 18px rgba(255, 201, 40, .35); }
+.of-titulo h1 { color: var(--texto); text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
+.of-modo { position: absolute; right: 1.2rem; top: 1.1rem; z-index: 2; display: flex; gap: .3rem; padding: .25rem;
+  background: rgba(20, 18, 16, .85); border: 1px solid var(--borda); border-radius: 999px; }
+.of-modo button { border: 0; background: none; color: var(--texto); font: 600 .9rem var(--fonte-texto); padding: .45rem .9rem; border-radius: 999px; cursor: pointer; }
+.of-modo button[aria-pressed="true"] { background: var(--primaria); color: #1a1a1a; }
+/* o ratinho que pula até a aba escolhida */
+.of-ratinho { position: absolute; bottom: 4px; left: 0; width: 34px; z-index: 3; transform-origin: 50% 100%; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); }
+/* camelo e estrelas */
+.camelo { animation: camelo-anda 95s linear -40s infinite; }
+.camelo .passo { animation: camelo-balanca 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes camelo-anda { from { transform: translateX(-90px); } to { transform: translateX(1290px); } }
+@keyframes camelo-balanca { 50% { transform: translateY(-1.5px) rotate(1.5deg); } }
+.brilho { animation: pisca 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.brilho:nth-of-type(2n) { animation-delay: 1.1s; } .brilho:nth-of-type(3n) { animation-delay: 2s; }
+@keyframes pisca { 50% { opacity: .25; transform: scale(.6); } }
+.janela { animation: vela 2.4s ease-in-out infinite alternate; }
+@keyframes vela { to { opacity: .55; } }
 
-/* Abas da oficina */
-.abas { display: flex; gap: .2rem; padding: 0 1.2rem; border-bottom: 1px solid var(--borda); overflow-x: auto; }
-.abas button { border: 0; background: none; padding: .8rem .9rem; color: var(--suave); border-bottom: 3px solid transparent; white-space: nowrap; font-weight: 600; }
-.abas button[aria-selected="true"] { color: var(--ouro); border-bottom-color: var(--ouro); }
+/* ---------- abas ---------- */
+.of-abas { display: flex; gap: .15rem; padding: 0 1.2rem; overflow-x: auto; background: rgba(20, 18, 16, .9); border-bottom: 1px solid var(--borda); }
+.of-abas button { border: 0; background: none; color: var(--texto-suave); font: 600 .9rem var(--fonte-texto); padding: .8rem .85rem .75rem; cursor: pointer;
+  border-bottom: 3px solid transparent; white-space: nowrap; transition: color .15s; }
+.of-abas button .ic { display: inline-block; transition: transform .2s; }
+.of-abas button:hover .ic { animation: balanca .5s ease-in-out; }
+.of-abas button[aria-selected="true"] { color: var(--primaria); border-bottom-color: var(--primaria); }
+.of-abas button[aria-selected="true"] .ic { transform: translateY(-2px) scale(1.15); }
+@keyframes balanca { 25% { transform: rotate(-14deg); } 75% { transform: rotate(10deg); } }
 
-.cartao { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); padding: .9rem; }
-.cartao > header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .6rem; }
-.cartao h2 { font-size: 1.05rem; }
-.btn { background: var(--ouro); color: #1a1a1a; border: 0; border-radius: 8px; padding: .4rem .75rem; font-weight: 700; font-size: .82rem; }
-.btn-sec { background: none; color: var(--ouro); border: 1px solid var(--ouro); border-radius: 8px; padding: .35rem .7rem; font-weight: 600; font-size: .82rem; }
-.chip { display: inline-block; font-size: .7rem; padding: .05rem .45rem; border-radius: 999px; background: #3b2a12; color: #ffd59a; }
-.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
-.item { display: flex; align-items: center; gap: .6rem; padding: .55rem .6rem; border-radius: 10px; background: var(--cartao-2); border: 1px solid transparent; }
-.item[aria-current] { border-color: var(--ouro); box-shadow: inset 3px 0 0 var(--ouro); }
-.item .av { width: 2.4rem; height: 2.4rem; flex: none; border-radius: 10px; display: grid; place-items: center; font-size: 1.3rem; background: #2f2518; }
-.item .txt { flex: 1; min-width: 0; } .item .txt strong { display: block; }
-.ponto { width: .55rem; height: .55rem; border-radius: 50%; background: var(--verde); flex: none; } .ponto.off { background: #6b5d4c; }
+/* ---------- cartões com toque de areia ---------- */
+.of-cartao { position: relative; background: color-mix(in srgb, var(--cartao) 94%, transparent); border: 1px solid var(--borda); border-radius: var(--raio);
+  padding: .95rem; box-shadow: var(--sombra); }
+.of-cartao::before { content: ''; position: absolute; left: 14px; right: 14px; top: -1px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--areia), var(--primaria), var(--areia), transparent); opacity: .55; }
+.of-cartao > header .botao, .of-cartao > header .botao-sec { white-space: nowrap; }
+.of-cartao > header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .7rem; }
+.of-cartao h2 { color: var(--areia); display: flex; align-items: center; gap: .45rem; }
+.of-cartao h2::before { content: ''; width: .8rem; height: .8rem; background: var(--primaria); -webkit-mask: var(--estrela-8) center / contain no-repeat; mask: var(--estrela-8) center / contain no-repeat; }
+.of-chip { display: inline-block; font-size: .7rem; padding: .05rem .5rem; border-radius: 999px; background: #3b2a12; color: #ffd59a; }
+.of-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.of-item { display: flex; align-items: center; gap: .6rem; padding: .55rem .6rem; border-radius: 10px; background: var(--fundo-2); border: 1px solid transparent; cursor: pointer;
+  transition: transform .15s, border-color .15s; }
+.of-item:hover { transform: translateX(3px); border-color: color-mix(in srgb, var(--areia) 35%, transparent); }
+.of-item[aria-current] { border-color: var(--primaria); box-shadow: inset 3px 0 0 var(--primaria); }
+.of-item .av { width: 2.4rem; height: 2.4rem; flex: none; border-radius: 10px; display: grid; place-items: center; font-size: 1.3rem; background: linear-gradient(160deg, #3b2a12, #241a10); }
+.of-item .txt { flex: 1; min-width: 0; } .of-item .txt strong { display: block; }
+.ponto { width: .55rem; height: .55rem; border-radius: 50%; background: var(--neutro); flex: none; } .ponto.off { background: #6b5d4c; }
 
-/* VISÃO GERAL (oficina) — 3 colunas, como o wireframe */
-.oficina { display: grid; gap: .9rem; padding: 1rem 1.2rem 2rem; grid-template-columns: 280px minmax(0, 1fr) 330px; grid-template-areas:
-  "cenas cena lado" "ferr din notas"; }
-.a-cenas { grid-area: cenas; } .a-cena { grid-area: cena; } .a-lado { grid-area: lado; }
-.a-ferr { grid-area: ferr; } .a-din { grid-area: din; } .a-notas { grid-area: notas; }
-.seletor-sessao { width: 100%; background: var(--fundo); color: var(--texto); border: 1px solid var(--borda); border-radius: 8px; padding: .45rem; margin-bottom: .6rem; }
-.cena-topo { display: flex; gap: .8rem; align-items: center; }
-.cena-img { width: 120px; height: 80px; border-radius: 10px; flex: none; background: linear-gradient(135deg, #6b4a22, #2b1f12 70%), #333;
-  display: grid; place-items: center; font-size: 2rem; }
-.cena-topo h2 { font-size: 1.35rem; }
-.sub-abas { display: flex; gap: .3rem; margin: .8rem 0; border-bottom: 1px solid var(--borda); }
-.sub-abas span { padding: .45rem .7rem; color: var(--suave); font-weight: 600; } .sub-abas span.on { color: var(--ouro); border-bottom: 2px solid var(--ouro); }
-.cena-grade { display: grid; gap: .7rem; grid-template-columns: 1.3fr 1fr 1fr; }
-.caixa { background: var(--cartao-2); border-radius: 10px; padding: .6rem; }
-.caixa h3 { font: 700 .85rem var(--corpo); margin-bottom: .4rem; }
-.ambiente { height: 90px; border-radius: 8px; background: linear-gradient(160deg, #a8742e, #3a2a17); display: grid; place-items: end center; padding: .3rem; font-size: .75rem; }
-.check { display: flex; gap: .4rem; align-items: center; margin: .25rem 0; font-size: .85rem; }
-.duas { display: grid; gap: .7rem; grid-template-columns: 1fr 1fr; margin-top: .7rem; }
-.ferramentas { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
-.ferramentas button { background: var(--cartao-2); border: 1px solid var(--borda); border-radius: 10px; padding: .7rem .2rem; display: grid; gap: .2rem; justify-items: center; font-size: .78rem; }
-.ferramentas button span { font-size: 1.4rem; }
-.notas { width: 100%; min-height: 110px; background: var(--fundo); color: var(--texto); border: 1px solid var(--borda); border-radius: 8px; padding: .6rem; font: inherit; resize: vertical; }
-.resumo-mesa .linha { display: flex; justify-content: space-between; padding: .35rem 0; border-bottom: 1px dashed var(--borda); }
-.pendencia { background: #3b2a12; border-radius: 8px; padding: .45rem .6rem; margin-top: .4rem; font-size: .85rem; }
-.dado-evento { display: grid; grid-template-columns: 90px 1fr; gap: .6rem; align-items: center; margin-top: .6rem; }
-.d20 { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(#3b2a12, #1a140d); border: 2px solid var(--ouro); }
-.d20 b { font: 700 2rem var(--titulo); color: var(--ouro); line-height: 1; } .d20 small { font-size: .7rem; color: var(--suave); }
-.sucesso { background: #1f3317; border: 1px solid #4d7a35; border-radius: 10px; padding: .5rem .6rem; font-size: .85rem; }
-.itens-roubo { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; margin-top: .5rem; }
-.itens-roubo div { background: var(--cartao-2); border: 1px solid var(--borda); border-radius: 8px; padding: .4rem .2rem; text-align: center; font-size: .72rem; }
-.itens-roubo div.sel { border-color: var(--ouro); }
-.itens-roubo span { display: block; font-size: 1.3rem; }
+/* ---------- Visão geral ---------- */
+.of-grade { display: grid; gap: .9rem; padding: 1rem 1.2rem 2rem; grid-template-columns: 290px minmax(0, 1fr) 330px;
+  grid-template-areas: "cenas cena lado" "ferr din notas"; }
+.a-cenas { grid-area: cenas; } .a-cena { grid-area: cena; } .a-lado { grid-area: lado; } .a-ferr { grid-area: ferr; } .a-din { grid-area: din; } .a-notas { grid-area: notas; }
+.of-select { width: 100%; background: var(--fundo); color: var(--texto); border: 1px solid var(--borda); border-radius: 8px; padding: .45rem; margin-bottom: .6rem; font: inherit; }
+.of-cena-topo { display: flex; gap: .8rem; align-items: center; }
+.of-cena-img { width: 120px; height: 80px; border-radius: 10px; flex: none; overflow: hidden; }
+.of-cena-topo h2 { font-size: 1.35rem; color: var(--texto); } .of-cena-topo h2::before { display: none; }
+.of-sub { display: flex; gap: .3rem; margin: .8rem 0; border-bottom: 1px solid var(--borda); overflow-x: auto; }
+.of-sub span { padding: .45rem .7rem; color: var(--texto-suave); font-weight: 600; white-space: nowrap; } .of-sub span.on { color: var(--primaria); border-bottom: 2px solid var(--primaria); }
+.of-tres { display: grid; gap: .7rem; grid-template-columns: 1.3fr 1fr 1fr; }
+.of-duas { display: grid; gap: .7rem; grid-template-columns: 1fr 1fr; margin-top: .7rem; }
+.of-caixa { background: var(--fundo-2); border-radius: 10px; padding: .65rem; border: 1px dashed color-mix(in srgb, var(--areia) 18%, transparent); }
+.of-caixa h3 { font: 700 .85rem var(--fonte-texto); margin: 0 0 .4rem; display: flex; justify-content: space-between; align-items: center; gap: .4rem; }
+.of-check { display: flex; gap: .45rem; align-items: center; margin: .3rem 0; font-size: .85rem; }
+.of-check input { width: 1rem; height: 1rem; margin: 0; padding: 0; flex: none; accent-color: var(--primaria); }
+.of-ferramentas { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+.of-ferramentas button { background: var(--fundo-2); color: var(--texto); border: 1px solid var(--borda); border-radius: 10px; padding: .7rem .2rem; display: grid; gap: .2rem;
+  justify-items: center; font: .78rem var(--fonte-texto); cursor: pointer; transition: transform .15s, border-color .15s; }
+.of-ferramentas button:hover { transform: translateY(-3px); border-color: var(--primaria); }
+.of-ferramentas button span { font-size: 1.4rem; }
+.of-notas { width: 100%; min-height: 110px; color: var(--texto); border: 1px solid var(--borda); border-radius: 8px; padding: .6rem; font: inherit; resize: vertical;
+  background: repeating-linear-gradient(transparent 0 1.45rem, rgba(233, 185, 122, .08) 1.45rem calc(1.45rem + 1px)), var(--fundo); line-height: 1.45rem; }
+.of-linha { display: flex; justify-content: space-between; padding: .35rem 0; border-bottom: 1px dashed var(--borda); }
+.of-pend { background: #3b2a12; border-radius: 8px; padding: .45rem .6rem; margin-top: .4rem; font-size: .85rem; }
+.of-oasis { margin-top: .9rem; height: 70px; border-radius: 10px; overflow: hidden; }
+.estado-prep { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--destaque); color: #ffd59a; font-size: .78rem; font-weight: 700; }
+.estado-prep::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: var(--destaque); }
+.estado-vivo { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--vida); color: #ffb3b0; font-size: .78rem; font-weight: 700; }
+.estado-vivo::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: var(--vida); animation: pisca 1.6s infinite; }
 
-/* MESA AO VIVO (mestre) e MESA (jogador) */
-.vivo { display: grid; gap: .9rem; padding: 1rem 1.2rem 2rem; grid-template-columns: minmax(0, 1fr) 340px; }
-.mapa { min-height: 460px; border-radius: var(--raio); border: 1px solid var(--borda); position: relative; overflow: hidden;
-  background: repeating-linear-gradient(0deg, transparent 0 39px, rgba(0,0,0,.35) 39px 40px), repeating-linear-gradient(90deg, transparent 0 39px, rgba(0,0,0,.35) 39px 40px), linear-gradient(135deg, #7a6a52, #4b3d2c); }
-.token { position: absolute; width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--ouro); background: #2f2518; display: grid; place-items: center; font-size: 1.2rem; }
-.barra-cena { position: absolute; left: .7rem; top: .7rem; right: .7rem; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap;
-  background: rgba(20, 18, 16, .85); border: 1px solid var(--borda); border-radius: 10px; padding: .45rem .6rem; }
-.painel-lado .abinhas { display: flex; gap: .3rem; margin-bottom: .6rem; }
-.painel-lado .abinhas span { flex: 1; text-align: center; padding: .4rem; border-radius: 8px; background: var(--cartao-2); font-size: .82rem; }
-.painel-lado .abinhas span.on { background: var(--ouro); color: #1a1a1a; font-weight: 700; }
-.msg { padding: .35rem 0; border-bottom: 1px dashed var(--borda); font-size: .85rem; }
-.msg b { color: var(--ouro); }
-.rolagem { display: flex; gap: .5rem; align-items: center; padding: .35rem 0; border-bottom: 1px dashed var(--borda); font-size: .85rem; }
-.rolagem .t { min-width: 2.2rem; text-align: center; font: 700 1.1rem var(--titulo); background: var(--cartao-2); border-radius: 6px; }
+/* aba "vazia" do protótipo */
+.of-vazio { display: grid; justify-items: center; gap: .6rem; padding: 2.5rem 1rem 3rem; text-align: center; }
+.of-vazio img { width: 90px; animation: toca-pulo 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
 
-/* JOGADOR (celular) */
-.celular { width: 390px; margin: 1.2rem auto 3rem; border: 10px solid #000; border-radius: 34px; overflow: hidden; background: var(--fundo); min-height: 780px; position: relative; }
-.celular .topo { padding: .7rem .9rem; } .celular .topo h1 { font-size: 1.15rem; } .celular .topo .icone { font-size: 1.6rem; }
-.celular .conteudo { padding: .7rem; display: grid; gap: .7rem; padding-bottom: 5rem; }
-.celular .mapa { min-height: 300px; }
-.nav-baixo { position: absolute; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(5, 1fr); background: #0e0c0a; border-top: 1px solid var(--borda); }
-.nav-baixo span { display: grid; justify-items: center; padding: .5rem 0 .6rem; font-size: .68rem; color: var(--suave); }
-.nav-baixo span b { font-size: 1.25rem; font-weight: 400; }
-.nav-baixo span.on { color: var(--ouro); }
-.fab { position: absolute; right: .8rem; bottom: 4.6rem; width: 3.2rem; height: 3.2rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.5rem; background: var(--ouro); }
+/* ---------- Mesa ao vivo ---------- */
+.of-topo-simples { display: flex; align-items: center; gap: 1rem; padding: .9rem 1.4rem; border-bottom: 1px solid var(--borda); background: rgba(20, 18, 16, .88); }
+.of-topo-simples .of-modo { position: static; margin-left: auto; }
+.of-vivo { display: grid; gap: .9rem; padding: 1rem 1.2rem 2rem; grid-template-columns: minmax(0, 1fr) 340px; }
+.of-mapa { min-height: 460px; border-radius: var(--raio); border: 1px solid var(--borda); position: relative; overflow: hidden;
+  background: repeating-linear-gradient(0deg, transparent 0 39px, rgba(0,0,0,.3) 39px 40px), repeating-linear-gradient(90deg, transparent 0 39px, rgba(0,0,0,.3) 39px 40px), linear-gradient(135deg, #8a6c45, #4b3a26); }
+.of-token { position: absolute; width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--primaria); background: #2f2518; display: grid; place-items: center; font-size: 1.2rem; }
+.of-faixa { position: absolute; left: .7rem; top: .7rem; right: .7rem; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap;
+  background: rgba(20, 18, 16, .88); border: 1px solid var(--borda); border-radius: 10px; padding: .45rem .6rem; }
+.of-abinhas { display: flex; gap: .3rem; margin-bottom: .6rem; }
+.of-abinhas span { flex: 1; text-align: center; padding: .4rem; border-radius: 8px; background: var(--fundo-2); font-size: .82rem; }
+.of-abinhas span.on { background: var(--primaria); color: #1a1a1a; font-weight: 700; }
+.of-rol { display: flex; gap: .5rem; align-items: center; padding: .35rem 0; border-bottom: 1px dashed var(--borda); font-size: .85rem; }
+.of-rol .t { min-width: 2.2rem; text-align: center; font: 700 1.1rem var(--fonte-titulo); background: var(--fundo-2); border-radius: 6px; }
+.of-d20 { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(#3b2a12, #1a140d); border: 2px solid var(--primaria); }
+.of-d20 b { font: 700 2rem var(--fonte-titulo); color: var(--primaria); line-height: 1; }
+.of-sucesso { background: #1f3317; border: 1px solid #4d7a35; border-radius: 10px; padding: .5rem .6rem; font-size: .85rem; }
+.of-itens { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; margin-top: .5rem; }
+.of-itens div { background: var(--fundo-2); border: 1px solid var(--borda); border-radius: 8px; padding: .4rem .2rem; text-align: center; font-size: .72rem; }
+.of-itens div.sel { border-color: var(--primaria); } .of-itens span { display: block; font-size: 1.3rem; }
 
-.anotacao { margin: 0 1.2rem 1rem; padding: .7rem .9rem; border-left: 4px solid var(--ouro); background: #2a1f12; border-radius: 0 10px 10px 0; font-size: .9rem; }
-.anotacao b { color: var(--ouro); }
+/* ---------- Jogador (celular) ---------- */
+.of-cel { width: 390px; margin: 1.2rem auto 3rem; border: 10px solid #000; border-radius: 34px; overflow: hidden; min-height: 780px; position: relative;
+  background: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(255, 201, 40, .1), transparent 70%), var(--padrao), var(--fundo); }
+.of-cel .conteudo { padding: .7rem; display: grid; gap: .7rem; padding-bottom: 5rem; }
+.of-cel .of-mapa { min-height: 300px; }
+.of-nav { position: absolute; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(5, 1fr); background: #0e0c0a; border-top: 1px solid var(--borda); }
+.of-nav span { display: grid; justify-items: center; padding: .5rem 0 .6rem; font-size: .68rem; color: var(--texto-suave); }
+.of-nav span b { font-size: 1.25rem; font-weight: 400; } .of-nav span.on { color: var(--primaria); }
+.of-fab { position: absolute; right: .8rem; bottom: 4.6rem; width: 3.2rem; height: 3.2rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.5rem; background: var(--primaria); }
+
+/* ---------- Kit ---------- */
+.of-kit { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); padding: 1rem 1.2rem 3rem; }
+.of-kit code { display: block; margin-top: .7rem; padding: .5rem .6rem; background: var(--fundo); border-radius: 8px; font-size: .78rem; color: var(--areia); white-space: pre-wrap; }
+
+.of-nota { margin: 1rem 1.2rem; padding: .7rem .9rem; border-left: 4px solid var(--primaria); background: rgba(42, 31, 18, .9); border-radius: 0 10px 10px 0; font-size: .9rem; }
+.of-nota b { color: var(--primaria); }
 [hidden] { display: none !important; }
 @media (max-width: 1100px) {
-  .oficina { grid-template-columns: 1fr; grid-template-areas: "lado" "cenas" "cena" "din" "ferr" "notas"; }
-  .cena-grade, .duas { grid-template-columns: 1fr; }
-  .vivo { grid-template-columns: 1fr; }
+  .of-grade { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lado" "cenas" "cena" "din" "ferr" "notas"; }
+  .of-tres, .of-duas { grid-template-columns: 1fr; }
+  .of-vivo { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .of-cena { height: 190px; }
+  .of-titulo { max-width: calc(100% - 2rem); left: 1rem; } .of-titulo p { display: none; } .of-titulo h1 { font-size: 1.3rem; }
+  .of-modo { top: auto; bottom: 2.4rem; right: auto; left: 1rem; }
+  .of-cel { width: 100%; border: 0; border-radius: 0; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .camelo, .camelo .passo, .brilho, .janela, .of-vazio img, .of-abas button:hover .ic { animation: none; }
 }
 </style>
 </head>
-<body>
-<div class="proto" role="toolbar" aria-label="Escolha a visão do protótipo">
+<body data-tema="toca">
+<div class="of">
+<div class="of-proto" role="toolbar" aria-label="Escolha a visão do protótipo">
   <strong>PROTÓTIPO PARA DISCUSSÃO</strong>
   <button data-ver="oficina" aria-pressed="true">Mestre · 🛠 Oficina</button>
   <button data-ver="vivo" aria-pressed="false">Mestre · 🎬 Mesa ao vivo</button>
   <button data-ver="jogador" aria-pressed="false">Jogador · 📱 celular</button>
+  <button data-ver="kit" aria-pressed="false">🧰 Kit da Toca</button>
 </div>
 
 <!-- ============================== MESTRE: OFICINA ============================== -->
 <section id="v-oficina">
-  <header class="topo">
-    <span class="icone">🛠</span>
-    <div>
-      <h1>Oficina do Mestre</h1>
-      <span class="suave">A Crise em Arthen · prepare cenas, NPCs, itens e dinâmicas — só você vê</span>
+  <header class="of-cena">
+    <svg class="paisagem" viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1a1410" stop-opacity=".2"/><stop offset=".65" stop-color="#5a3414" stop-opacity=".55"/><stop offset="1" stop-color="#E08B1F" stop-opacity=".55"/>
+        </linearGradient>
+        <linearGradient id="torre" x1="0" x2="1"><stop offset=".5" stop-color="#C9822A"/><stop offset=".5" stop-color="#9a5810"/></linearGradient>
+        <radialGradient id="sol" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFC928" stop-opacity=".5"/><stop offset="1" stop-color="#FFC928" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="1200" height="170" fill="url(#ceu)"/>
+      <!-- lua e brilhos -->
+      <circle cx="840" cy="42" r="60" fill="url(#sol)"/>
+      <path d="M850 24a20 20 0 1 0 6 34 16 16 0 1 1-6-34z" fill="#F6E9D7" opacity=".9"/>
+      <g fill="#F6E9D7">
+        <path class="brilho" d="M700 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+        <path class="brilho" d="M820 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/>
+        <path class="brilho" d="M610 60l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/>
+        <path class="brilho" d="M1010 70l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/>
+        <path class="brilho" d="M1170 95l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/>
+        <circle cx="760" cy="55" r="1.2"/><circle cx="905" cy="25" r="1"/><circle cx="1150" cy="20" r="1.3"/><circle cx="660" cy="20" r="1"/>
+      </g>
+      <!-- dunas do fundo -->
+      <path d="M0 122 Q150 92 300 116 T600 110 T900 104 T1200 114 V170 H0Z" fill="#2b2015"/>
+      <!-- o camelo atravessa o deserto devagar -->
+      <g class="camelo"><g transform="translate(0 70)" fill="#1e150c">
+        <g class="passo">
+          <path d="M14 26 Q16 14 24 15 Q28 4 34 14 Q38 9 41 16 Q44 20 44 26 Q30 32 14 26Z"/>
+          <path d="M42 20 Q50 16 51 6" stroke="#1e150c" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <ellipse cx="54" cy="6" rx="5" ry="2.8"/>
+          <path d="M14 24 Q8 24 8 30" stroke="#1e150c" stroke-width="1.6" fill="none"/>
+          <path d="M18 27 L16 44 M23 27 L24 44 M37 27 L36 44 M41 26 L43 44" stroke="#1e150c" stroke-width="2.6" stroke-linecap="round"/>
+        </g>
+      </g></g>
+      <!-- a torre de areia -->
+      <g transform="translate(-250 14)">
+        <path d="M1012 140 V92 h22 V140Z" fill="#7a4610"/>
+        <path d="M1010 93 q13 -18 26 0Z" fill="#b8701c"/>
+        <rect x="928" y="60" width="54" height="90" fill="url(#torre)"/>
+        <path d="M928 60 h54 v-6 h-6 v4 h-6 v-4 h-6 v4 h-6 v-4 h-6 v4 h-6 v-4 h-6 v4 h-6 v-4 h-6Z" fill="#E9B97A"/>
+        <rect x="939" y="26" width="32" height="30" fill="url(#torre)"/>
+        <rect x="934" y="54" width="42" height="6" fill="#E9B97A"/>
+        <path d="M937 28 Q955 -4 973 28Z" fill="#E08B1F"/>
+        <path d="M955 7 v-8" stroke="#E9B97A" stroke-width="2"/>
+        <path d="M955 -6a4 4 0 1 0 3 7 3 3 0 1 1-3-7z" fill="#FFC928"/>
+        <path class="janela" d="M950 48 v-8 a5 5 0 0 1 10 0 v8Z" fill="#FFC928"/>
+        <path class="janela" d="M938 96 v-9 a5 5 0 0 1 10 0 v9Z" fill="#FFC928" style="animation-delay:.8s"/>
+        <path d="M962 96 v-9 a5 5 0 0 1 10 0 v9Z" fill="#2a1d10"/>
+        <path d="M945 150 V128 a10 10 0 1 1 20 0 V150Z" fill="#141210"/>
+        <path d="M943 128 a12 12 0 1 1 24 0" fill="none" stroke="#E9B97A" stroke-width="1.5" opacity=".7"/>
+      </g>
+      <!-- palmeira -->
+      <g transform="translate(600 86)">
+        <path d="M10 70 Q4 40 12 8" stroke="#5a3a1a" stroke-width="4" fill="none"/>
+        <g fill="#3d4a22"><path d="M12 8 Q-8 0 -20 14 Q-4 4 12 10Z"/><path d="M12 8 Q30 -4 42 10 Q26 2 12 10Z"/><path d="M12 8 Q4 -14 -10 -14 Q4 -8 12 9Z"/><path d="M12 8 Q24 -14 36 -10 Q22 -6 12 9Z"/></g>
+      </g>
+      <!-- dunas da frente -->
+      <path d="M0 142 Q200 118 420 138 T820 134 T1200 136 V170 H0Z" fill="#8a5216"/>
+      <path d="M0 158 Q260 140 520 156 T1000 150 T1200 156 V170 H0Z" fill="#c4781c"/>
+      <path d="M0 158 Q260 140 520 156 T1000 150 T1200 156" fill="none" stroke="#FFD59A" stroke-opacity=".35" stroke-width="1.5"/>
+    </svg>
+    <div class="of-titulo">
+      <span class="selo">🛠</span>
+      <div><h1>Oficina do Mestre</h1><p class="suave">A Crise em Arthen · prepare cenas, NPCs, itens e dinâmicas — só você vê</p></div>
     </div>
-    <div class="modo" role="group" aria-label="Modo do mestre">
+    <div class="of-modo" role="group" aria-label="Modo do mestre">
       <button aria-pressed="true">🛠 Oficina</button><button aria-pressed="false" data-ir="vivo">🎬 Mesa ao vivo</button>
     </div>
+    <img class="of-ratinho" src="../../assets/jerboa.svg" alt="">
   </header>
-  <nav class="abas" role="tablist" aria-label="Partes da oficina">
-    <button role="tab" aria-selected="true">🏠 Visão geral</button>
-    <button role="tab">📅 Sessões</button>
-    <button role="tab">🧙 Jogadores</button>
-    <button role="tab">👹 NPCs</button>
-    <button role="tab">🏞 Cenários</button>
-    <button role="tab">🎒 Itens</button>
-    <button role="tab">⚡ Eventos</button>
-    <button role="tab">🎲 Dinâmicas</button>
-    <button role="tab">🗺 Mapas</button>
-    <button role="tab">📔 Histórico</button>
-    <button role="tab">⚙ Campanha</button>
+  <nav class="of-abas" role="tablist" aria-label="Partes da oficina">
+    <button role="tab" aria-selected="true" data-aba="geral"><span class="ic">🏠</span> Visão geral</button>
+    <button role="tab" aria-selected="false"><span class="ic">📅</span> Sessões</button>
+    <button role="tab" aria-selected="false"><span class="ic">🧙</span> Jogadores</button>
+    <button role="tab" aria-selected="false"><span class="ic">👹</span> NPCs</button>
+    <button role="tab" aria-selected="false"><span class="ic">🏞</span> Cenários</button>
+    <button role="tab" aria-selected="false"><span class="ic">🎒</span> Itens</button>
+    <button role="tab" aria-selected="false"><span class="ic">⚡</span> Eventos</button>
+    <button role="tab" aria-selected="false"><span class="ic">🎲</span> Dinâmicas</button>
+    <button role="tab" aria-selected="false"><span class="ic">🗺</span> Mapas</button>
+    <button role="tab" aria-selected="false"><span class="ic">📔</span> Histórico</button>
+    <button role="tab" aria-selected="false"><span class="ic">⚙</span> Campanha</button>
   </nav>
-  <p class="anotacao"><b>Ideia:</b> a Visão geral é o “painel de preparo” de UMA sessão (escolhida no topo da coluna da esquerda). As outras abas são as <b>bibliotecas</b> da campanha (NPCs, itens, cenários…) que você reaproveita em várias cenas.</p>
 
-  <div class="oficina">
-    <section class="cartao a-cenas" aria-label="Cenas da sessão">
-      <header><h2>Cenas da sessão</h2><button class="btn">+ Nova cena</button></header>
-      <select class="seletor-sessao" aria-label="Sessão"><option>🛠 Sessão 4 — A crise em Arthen (preparo)</option><option>✅ Sessão 3 — A ponte</option></select>
-      <ul class="lista">
-        <li class="item" aria-current="true"><span class="av">🏪</span><span class="txt"><strong>Rua dos Mercadores</strong><span class="suave peq">Cena de abertura · 3 NPCs</span></span><span class="ponto"></span></li>
-        <li class="item"><span class="av">🔨</span><span class="txt"><strong>O Lar do Ferreiro</strong><span class="suave peq">2 NPCs · 1 evento</span></span><span class="ponto"></span></li>
-        <li class="item"><span class="av">🌀</span><span class="txt"><strong>O Portal Antigo</strong><span class="suave peq">1 evento · mapa</span></span><span class="ponto"></span></li>
-        <li class="item"><span class="av">💀</span><span class="txt"><strong>A Masmorra Esquecida</strong><span class="suave peq">opcional · 2 mapas</span></span><span class="ponto off"></span></li>
+  <div id="painel-aba">
+  <div id="aba-geral">
+  <p class="of-nota"><b>Ideia:</b> a Visão geral é o painel de preparo de UMA sessão (escolhida no topo da coluna da esquerda). As outras abas são as <b>bibliotecas</b> da campanha (NPCs, itens, cenários…). Clique nas abas: o ratinho pula até lá e aparece o carregamento padrão do Kit.</p>
+  <div class="of-grade">
+    <section class="of-cartao a-cenas" aria-label="Cenas da sessão">
+      <header><h2>Cenas da sessão</h2><button class="botao">+ Nova cena</button></header>
+      <select class="of-select" aria-label="Sessão"><option>🛠 Sessão 4 — A crise em Arthen (preparo)</option><option>✅ Sessão 3 — A ponte</option></select>
+      <ul class="of-lista">
+        <li class="of-item" aria-current="true"><span class="av">🏪</span><span class="txt"><strong>Rua dos Mercadores</strong><span class="suave peq">Cena de abertura · 3 NPCs</span></span><span class="ponto"></span></li>
+        <li class="of-item"><span class="av">🔨</span><span class="txt"><strong>O Lar do Ferreiro</strong><span class="suave peq">2 NPCs · 1 evento</span></span><span class="ponto"></span></li>
+        <li class="of-item"><span class="av">🌀</span><span class="txt"><strong>O Portal Antigo</strong><span class="suave peq">1 evento · mapa</span></span><span class="ponto"></span></li>
+        <li class="of-item"><span class="av">🏜</span><span class="txt"><strong>As Dunas Cantantes</strong><span class="suave peq">opcional · 2 mapas</span></span><span class="ponto off"></span></li>
       </ul>
-      <p class="suave peq" style="margin:.6rem 0 0">Arraste para mudar a ordem. 🟢 pronta · ⚪ rascunho</p>
+      <p class="suave peq" style="margin-top:.6rem">Arraste para mudar a ordem. 🟢 pronta · ⚪ rascunho</p>
     </section>
 
-    <section class="cartao a-cena" aria-label="Cena escolhida">
-      <div class="cena-topo">
-        <div class="cena-img">🏪</div>
-        <div style="flex:1"><h2>Rua dos Mercadores ✎</h2><p class="suave" style="margin:.2rem 0 0">Um movimentado mercado no centro da cidade.</p></div>
-        <span class="chip">🟢 pronta</span>
+    <section class="of-cartao a-cena" aria-label="Cena escolhida">
+      <div class="of-cena-topo">
+        <div class="of-cena-img"><svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><rect width="120" height="80" fill="#5a3414"/><circle cx="92" cy="20" r="12" fill="#FFC928" opacity=".8"/><path d="M0 50 Q30 38 60 48 T120 44 V80H0Z" fill="#8a5216"/><path d="M14 64 V40 l10 -8 10 8 V64Z M44 64 V36 h18 v28Z M70 64 V44 l8 -6 8 6 V64Z" fill="#2a1d10"/><path d="M0 66 Q40 58 80 66 T120 64 V80H0Z" fill="#c4781c"/></svg></div>
+        <div style="flex:1"><h2>Rua dos Mercadores ✎</h2><p class="suave" style="margin-top:.2rem">Um movimentado mercado no centro da cidade.</p></div>
+        <span class="of-chip">🟢 pronta</span>
       </div>
-      <div class="sub-abas"><span class="on">ℹ Informações</span><span>👹 NPCs (3)</span><span>⚡ Eventos (3)</span><span>🗺 Mapa</span><span>🏆 Conquistas</span></div>
-      <div class="cena-grade">
-        <div class="caixa"><h3>Descrição (o que você lê para a mesa)</h3><p style="margin:0">A Rua dos Mercadores é o coração comercial da cidade. Aqui, os rumores correm mais rápido que as moedas.</p></div>
-        <div class="caixa"><h3>Ambiente</h3><div class="ambiente">🖼 Trocar imagem</div><p class="suave peq" style="margin:.3rem 0 0">“Mostrar aos jogadores” abre na mesa deles.</p></div>
-        <div class="caixa"><h3>Momentos que podem acontecer</h3>
-          <label class="check"><input type="checkbox" checked> Negociação com mercadores</label>
-          <label class="check"><input type="checkbox"> Conflito entre guildas</label>
-          <label class="check"><input type="checkbox"> Roubo no mercado</label>
+      <div class="of-sub"><span class="on">ℹ Informações</span><span>👹 NPCs (3)</span><span>⚡ Eventos (3)</span><span>🗺 Mapa</span><span>🏆 Conquistas</span></div>
+      <div class="of-tres">
+        <div class="of-caixa"><h3>Descrição (o que você lê para a mesa)</h3><p>A Rua dos Mercadores é o coração comercial da cidade. Aqui, os rumores correm mais rápido que as moedas.</p></div>
+        <div class="of-caixa"><h3>Ambiente</h3>
+          <svg viewBox="0 0 160 90" style="width:100%;border-radius:8px;display:block" aria-hidden="true"><rect width="160" height="90" fill="#6b3f14"/><path d="M0 60 Q40 44 80 56 T160 50 V90H0Z" fill="#a8742e"/><path d="M20 70 v-26 l12 -10 12 10 v26Z M100 70 v-34 h22 v34Z" fill="#2a1d10"/><path d="M0 76 Q50 66 100 76 T160 72 V90H0Z" fill="#E08B1F"/></svg>
+          <p class="suave peq" style="margin-top:.3rem">🖼 Trocar · “Mostrar aos jogadores” abre na mesa deles.</p></div>
+        <div class="of-caixa"><h3>Momentos que podem acontecer</h3>
+          <label class="of-check"><input type="checkbox" checked> Negociação com mercadores</label>
+          <label class="of-check"><input type="checkbox"> Conflito entre guildas</label>
+          <label class="of-check"><input type="checkbox"> Roubo no mercado</label>
         </div>
       </div>
-      <div class="duas">
-        <div class="caixa"><h3 style="display:flex;justify-content:space-between">NPCs da cena <button class="btn-sec">+ Adicionar</button></h3>
-          <ul class="lista">
-            <li class="item"><span class="av">🧔</span><span class="txt"><strong>Duarte, o Mercador</strong><span class="chip">Comerciante</span></span><span class="ponto"></span></li>
-            <li class="item"><span class="av">👩‍🦳</span><span class="txt"><strong>Irmã Helena</strong><span class="chip">Sacerdotisa</span></span><span class="ponto off"></span></li>
-            <li class="item"><span class="av">💂</span><span class="txt"><strong>Capitão Vargas</strong><span class="chip">Guarda</span></span><span class="ponto"></span></li>
+      <div class="of-duas">
+        <div class="of-caixa"><h3>NPCs da cena <button class="botao-sec">+ Adicionar</button></h3>
+          <ul class="of-lista">
+            <li class="of-item"><span class="av">🧔</span><span class="txt"><strong>Duarte, o Mercador</strong><span class="of-chip">Comerciante</span></span><span class="ponto"></span></li>
+            <li class="of-item"><span class="av">👩‍🦳</span><span class="txt"><strong>Irmã Helena</strong><span class="of-chip">Sacerdotisa</span></span><span class="ponto off"></span></li>
+            <li class="of-item"><span class="av">💂</span><span class="txt"><strong>Capitão Vargas</strong><span class="of-chip">Guarda</span></span><span class="ponto"></span></li>
           </ul></div>
-        <div class="caixa"><h3 style="display:flex;justify-content:space-between">Eventos da cena <button class="btn-sec">+ Adicionar</button></h3>
-          <ul class="lista">
-            <li class="item"><span class="av">⚡</span><span class="txt"><strong>Negociação suspeita</strong></span></li>
-            <li class="item"><span class="av">⚡</span><span class="txt"><strong>Assalto ao mercado</strong></span></li>
-            <li class="item"><span class="av">⚡</span><span class="txt"><strong>Informação sobre o culto</strong></span></li>
+        <div class="of-caixa"><h3>Eventos da cena <button class="botao-sec">+ Adicionar</button></h3>
+          <ul class="of-lista">
+            <li class="of-item"><span class="av">⚡</span><span class="txt"><strong>Negociação suspeita</strong></span></li>
+            <li class="of-item"><span class="av">🌪</span><span class="txt"><strong>Tempestade de areia</strong></span></li>
+            <li class="of-item"><span class="av">📜</span><span class="txt"><strong>Informação sobre o culto</strong></span></li>
           </ul></div>
       </div>
     </section>
 
-    <aside class="cartao a-lado resumo-mesa" aria-label="Situação da mesa">
-      <header><h2>Situação da mesa</h2><span class="ao-vivo prep">Preparo</span></header>
-      <div class="linha"><span>Jogadores</span><b>4 · 3 online</b></div>
-      <div class="linha"><span>Fichas entregues</span><b>4 de 4</b></div>
-      <div class="linha"><span>Pacto</span><b>v2 · 3 de 4 aceitaram</b></div>
-      <div class="pendencia">🙋 Joana pediu mais uma ficha · <a href="#" style="color:var(--ouro)">responder</a></div>
-      <div class="pendencia">📅 Próxima sessão: sábado, 21/12</div>
-      <button class="btn" style="width:100%;margin-top:.8rem;padding:.7rem">▶ Começar a Sessão 4</button>
-      <p class="suave peq" style="margin:.5rem 0 0">Ao começar, você vai para a 🎬 Mesa ao vivo e tudo passa a ser registrado.</p>
+    <aside class="of-cartao a-lado" aria-label="Situação da mesa">
+      <header><h2>Situação da mesa</h2><span class="estado-prep">Preparo</span></header>
+      <div class="of-linha"><span>Jogadores</span><b>4 · 3 online</b></div>
+      <div class="of-linha"><span>Fichas entregues</span><b>4 de 4</b></div>
+      <div class="of-linha"><span>Pacto</span><b>v2 · 3 de 4 aceitaram</b></div>
+      <div class="of-pend">🙋 Joana pediu mais uma ficha · <a href="#">responder</a></div>
+      <div class="of-pend">📅 Próxima sessão: sábado, 21/12</div>
+      <button class="botao" id="comecar" style="width:100%;margin-top:.8rem;padding:.7rem;font-size:.95rem">▶ Começar a Sessão 4</button>
+      <p class="suave peq" style="margin-top:.5rem">Ao começar, você vai para a 🎬 Mesa ao vivo e tudo passa a ser registrado.</p>
+      <div class="of-oasis"><svg viewBox="0 0 300 70" width="100%" height="70" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="300" height="70" fill="#2b2015"/><path d="M0 48 Q75 34 150 46 T300 42 V70H0Z" fill="#8a5216"/><ellipse cx="150" cy="58" rx="46" ry="6" fill="#3f7f8a" opacity=".8"/><path d="M128 54 Q124 34 130 20" stroke="#5a3a1a" stroke-width="3" fill="none"/><g fill="#3d4a22"><path d="M130 20 Q114 14 104 26 Q118 18 130 22Z"/><path d="M130 20 Q146 10 156 22 Q142 16 130 22Z"/></g><image href="../../assets/jerboa.svg" x="190" y="36" width="26" height="23"/><text x="12" y="20" fill="#E9B97A" font-size="11" font-family="Montserrat">Tudo pronto? O oásis espera.</text></svg></div>
     </aside>
 
-    <section class="cartao a-ferr" aria-label="Ferramentas rápidas">
+    <section class="of-cartao a-ferr" aria-label="Ferramentas rápidas">
       <header><h2>Ferramentas rápidas</h2></header>
-      <div class="ferramentas">
-        <button><span>👹</span>NPC</button><button><span>⚡</span>Evento</button><button><span>🗺</span>Mapa</button><button><span>🎲</span>Dados</button>
-      </div>
+      <div class="of-ferramentas"><button><span>👹</span>NPC</button><button><span>⚡</span>Evento</button><button><span>🗺</span>Mapa</button><button><span>🎲</span>Dados</button></div>
     </section>
-    <section class="cartao a-din" aria-label="Dinâmicas da cena">
-      <header><h2>Dinâmicas da cena</h2><button class="btn">+ Criar dinâmica</button></header>
-      <ul class="lista">
-        <li class="item"><span class="av">🫳</span><span class="txt"><strong>Roubo ao mercador</strong><span class="suave peq">Teste de Prestidigitação CD 14 · Recompensa: itens do Duarte</span></span></li>
-        <li class="item"><span class="av">🤝</span><span class="txt"><strong>Negociação de aliança</strong><span class="suave peq">Persuasão CD 12 · Recompensa: informação</span></span></li>
-        <li class="item"><span class="av">⚔</span><span class="txt"><strong>Confronto no mercado</strong><span class="suave peq">Combate · Inimigos: 3 bandidos</span></span></li>
+    <section class="of-cartao a-din" aria-label="Dinâmicas da cena">
+      <header><h2>Dinâmicas da cena</h2><button class="botao">+ Criar dinâmica</button></header>
+      <ul class="of-lista">
+        <li class="of-item"><span class="av">🫳</span><span class="txt"><strong>Roubo ao mercador</strong><span class="suave peq">Prestidigitação CD 14 · Recompensa: itens do Duarte</span></span></li>
+        <li class="of-item"><span class="av">🤝</span><span class="txt"><strong>Negociação de aliança</strong><span class="suave peq">Persuasão CD 12 · Recompensa: informação</span></span></li>
+        <li class="of-item"><span class="av">⚔</span><span class="txt"><strong>Confronto no mercado</strong><span class="suave peq">Combate · Inimigos: 3 bandidos</span></span></li>
       </ul>
     </section>
-    <section class="cartao a-notas" aria-label="Notas do mestre">
-      <header><h2>📝 Notas do mestre</h2><span class="suave peq">só você vê</span></header>
-      <textarea class="notas">Lembrar de mostrar o mapa para os jogadores. O mercador pode virar um aliado no futuro.</textarea>
+    <section class="of-cartao a-notas" aria-label="Notas do mestre">
+      <header><h2>Notas do mestre</h2><span class="suave peq">só você vê</span></header>
+      <textarea class="of-notas">Lembrar de mostrar o mapa para os jogadores.
+O mercador pode virar um aliado no futuro.</textarea>
     </section>
+  </div>
+  </div>
+  <div id="aba-outra" hidden></div>
   </div>
 </section>
 
 <!-- ============================== MESTRE: MESA AO VIVO ============================== -->
 <section id="v-vivo" hidden>
-  <header class="topo">
-    <span class="icone">🎬</span>
-    <div><h1>Sessão 4 — A crise em Arthen</h1><span class="ao-vivo">Ao vivo · 1h12</span></div>
-    <div class="modo" role="group" aria-label="Modo do mestre">
+  <header class="of-topo-simples">
+    <span style="font-size:2rem">🎬</span>
+    <div><h1>Sessão 4 — A crise em Arthen</h1><span class="estado-vivo">Ao vivo · 1h12</span></div>
+    <div class="of-modo" role="group" aria-label="Modo do mestre">
       <button aria-pressed="false" data-ir="oficina">🛠 Oficina</button><button aria-pressed="true">🎬 Mesa ao vivo</button>
     </div>
   </header>
-  <p class="anotacao" style="margin-top:1rem"><b>Ideia:</b> na mesa ao vivo, o mestre vê o MESMO mapa e a mesma conversa que os jogadores, mais uma faixa de controle da cena (trocar cena, lançar evento/dinâmica, mostrar imagem) e as rolagens secretas. Nada de formulários de preparo aqui.</p>
-  <div class="vivo">
-    <div class="mapa" aria-label="Mapa da cena">
-      <div class="barra-cena">
+  <p class="of-nota"><b>Ideia:</b> na mesa ao vivo, o mestre vê o MESMO mapa e a mesma conversa que os jogadores, mais uma faixa de controle da cena e as rolagens secretas. Nada de formulários de preparo aqui.</p>
+  <div class="of-vivo">
+    <div class="of-mapa" aria-label="Mapa da cena">
+      <div class="of-faixa">
         <b>🏪 Cena: Rua dos Mercadores</b>
-        <button class="btn-sec">Próxima cena ▸</button>
-        <button class="btn-sec">⚡ Lançar evento</button>
-        <button class="btn-sec">🎲 Abrir dinâmica</button>
-        <button class="btn-sec">🖼 Mostrar imagem</button>
+        <button class="botao-sec">Próxima cena ▸</button><button class="botao-sec">⚡ Lançar evento</button><button class="botao-sec">🎲 Abrir dinâmica</button><button class="botao-sec">🖼 Mostrar imagem</button>
       </div>
-      <span class="token" style="left:42%;top:40%">🧝</span><span class="token" style="left:30%;top:60%">🧔</span><span class="token" style="left:58%;top:62%">🧙</span>
+      <span class="of-token" style="left:42%;top:40%">🧝</span><span class="of-token" style="left:30%;top:60%">🧔</span><span class="of-token" style="left:58%;top:62%">🧙</span>
     </div>
-    <aside class="cartao painel-lado" aria-label="Painel lateral">
-      <div class="abinhas"><span>💬 Conversa</span><span class="on">🎲 Rolagens</span><span>🧙 Fichas</span></div>
-      <div class="cartao" style="background:var(--cartao-2);margin-bottom:.7rem">
+    <aside class="of-cartao" aria-label="Painel lateral">
+      <div class="of-abinhas"><span>💬 Conversa</span><span class="on">🎲 Rolagens</span><span>🧙 Fichas</span></div>
+      <div class="of-caixa" style="margin-bottom:.7rem">
         <b>🫳 Dinâmica aberta: Roubo ao mercador</b>
-        <div class="dado-evento">
-          <div class="d20"><div style="text-align:center"><small>Rita · d20+5</small><br><b>18</b></div></div>
-          <div class="sucesso"><b style="color:#b9f08a">Sucesso!</b><br>Ela pode levar até 2 itens.</div>
+        <div style="display:grid;grid-template-columns:90px 1fr;gap:.6rem;align-items:center;margin-top:.6rem">
+          <div class="of-d20"><div style="text-align:center"><small>Rita · d20+5</small><br><b>18</b></div></div>
+          <div class="of-sucesso"><b style="color:#b9f08a">Sucesso!</b><br>Ela pode levar até 2 itens.</div>
         </div>
-        <div class="itens-roubo">
-          <div class="sel"><span>💰</span>Bolsa de moedas</div><div><span>🗝</span>Chave de metal</div><div><span>🗡</span>Faca curta</div><div><span>📜</span>Pergaminho</div>
-        </div>
-        <button class="btn" style="width:100%;margin-top:.5rem">Entregar itens à Rita</button>
-        <p class="suave peq" style="margin:.4rem 0 0">Os itens saem do NPC e entram no equipamento dela (o pacto permite). Fica no registro da sessão.</p>
+        <div class="of-itens"><div class="sel"><span>💰</span>Bolsa de moedas</div><div><span>🗝</span>Chave de metal</div><div><span>🗡</span>Faca curta</div><div><span>📜</span>Pergaminho</div></div>
+        <button class="botao" id="entregar" style="width:100%;margin-top:.5rem">Entregar itens à Rita</button>
+        <p class="suave peq" style="margin-top:.4rem">Os itens saem do NPC e entram no equipamento dela (se o pacto permitir). Fica no registro da sessão.</p>
       </div>
-      <div class="rolagem"><span class="t">18</span><span><b>Rita</b> — Prestidigitação (oficial)</span></div>
-      <div class="rolagem"><span class="t">🤫</span><span><b>Você</b> — Percepção do Duarte (secreta) · <a href="#" style="color:var(--ouro)">revelar</a></span></div>
-      <div class="rolagem"><span class="t">7</span><span><b>Bruno</b> — Atletismo (oficial)</span></div>
+      <div class="of-rol"><span class="t">18</span><span><b>Rita</b> — Prestidigitação (oficial)</span></div>
+      <div class="of-rol"><span class="t">🤫</span><span><b>Você</b> — Percepção do Duarte (secreta) · <a href="#">revelar</a></span></div>
+      <div class="of-rol"><span class="t">7</span><span><b>Bruno</b> — Atletismo (oficial)</span></div>
     </aside>
   </div>
 </section>
 
 <!-- ============================== JOGADOR (celular) ============================== -->
 <section id="v-jogador" hidden>
-  <p class="anotacao" style="margin-top:1rem"><b>Ideia:</b> o jogador NÃO vê Oficina, NPCs escondidos, eventos nem dinâmicas preparadas. Só 5 lugares, numa barra embaixo (como um app): <b>Mesa · Conversa · Personagem · Diário · Regras</b>. Os dados ficam sempre à mão (botão amarelo).</p>
-  <div class="celular">
-    <header class="topo"><span class="icone">🎲</span><div><h1>A Crise em Arthen</h1><span class="ao-vivo">Sessão 4 ao vivo</span></div></header>
+  <p class="of-nota"><b>Ideia:</b> o jogador NÃO vê Oficina, NPCs escondidos, eventos nem dinâmicas preparadas. Só 5 lugares, numa barra embaixo (como um app): <b>Mesa · Conversa · Personagem · Diário · Regras</b>. Os dados ficam sempre à mão (botão amarelo).</p>
+  <div class="of-cel">
+    <header class="of-topo-simples" style="padding:.7rem .9rem"><span style="font-size:1.6rem">🎲</span><div><h1 style="font-size:1.15rem">A Crise em Arthen</h1><span class="estado-vivo">Sessão 4 ao vivo</span></div></header>
     <div class="conteudo">
-      <div class="cartao" style="padding:.6rem"><b>🏪 Rua dos Mercadores</b><p class="suave peq" style="margin:.2rem 0 0">A Rua dos Mercadores é o coração comercial da cidade…</p></div>
-      <div class="mapa" aria-label="Mapa"><span class="token" style="left:42%;top:40%">🧝</span><span class="token" style="left:30%;top:62%">🧔</span></div>
-      <div class="cartao" style="padding:.6rem">
-        <div class="rolagem"><span class="t">18</span><span><b>Rita (você)</b> — Prestidigitação</span></div>
-        <div class="msg"><b>Mestre:</b> Duarte não percebe a sua mão na bolsa…</div>
+      <div class="of-cartao" style="padding:.6rem"><b>🏪 Rua dos Mercadores</b><p class="suave peq" style="margin-top:.2rem">A Rua dos Mercadores é o coração comercial da cidade…</p></div>
+      <div class="of-mapa" aria-label="Mapa"><span class="of-token" style="left:42%;top:40%">🧝</span><span class="of-token" style="left:30%;top:62%">🧔</span></div>
+      <div class="of-cartao" style="padding:.6rem">
+        <div class="of-rol"><span class="t">18</span><span><b>Rita (você)</b> — Prestidigitação</span></div>
+        <div class="of-rol"><span><b style="color:var(--primaria)">Mestre:</b> Duarte não percebe a sua mão na bolsa…</span></div>
       </div>
     </div>
-    <span class="fab">🎲</span>
-    <nav class="nav-baixo" aria-label="Navegação do jogador">
+    <span class="of-fab">🎲</span>
+    <nav class="of-nav" aria-label="Navegação do jogador">
       <span class="on"><b>🗺</b>Mesa</span><span><b>💬</b>Conversa</span><span><b>🧙</b>Personagem</span><span><b>📔</b>Diário</span><span><b>📖</b>Regras</span>
     </nav>
   </div>
 </section>
 
+<!-- ============================== KIT DA TOCA ============================== -->
+<section id="v-kit" hidden>
+  <p class="of-nota"><b>Kit da Toca:</b> peças prontas de carregamento. É só usar a classe (ou o componente React) e o visual vem igual em todo o site, inclusive no app. Guia: <code style="display:inline;padding:0;background:none">docs/KIT-DA-TOCA.md</code>.</p>
+  <div class="of-kit">
+    <section class="of-cartao"><header><h2>Carregando</h2></header>
+      <div class="carregando">Farejando suas campanhas…</div>
+      <code>&lt;div class="carregando"&gt;Farejando…&lt;/div&gt;
+React: &lt;Carregando texto="Farejando…" /&gt;</code></section>
+    <section class="of-cartao"><header><h2>Em linha</h2></header>
+      <p><span class="carregando em-linha">Procurando suas fichas na nuvem…</span></p>
+      <code>class="carregando em-linha"
+React: &lt;Carregando emLinha texto="…" /&gt;</code></section>
+    <section class="of-cartao"><header><h2>Esqueleto de areia</h2></header>
+      <div style="display:flex;gap:.7rem"><span class="esqueleto-avatar"></span><div style="flex:1"><span class="esqueleto-titulo"></span><span class="esqueleto-linha"></span><span class="esqueleto-linha"></span><span class="esqueleto-linha"></span></div></div>
+      <code>&lt;span class="esqueleto-linha"&gt;&lt;/span&gt; (+ -titulo, -avatar, -cartao)
+React: &lt;Esqueleto linhas={3} avatar /&gt;</code></section>
+    <section class="of-cartao"><header><h2>Botão esperando</h2></header>
+      <button class="botao" aria-busy="true">Salvando…</button> <button class="botao-sec" aria-busy="true">Enviando…</button>
+      <code>&lt;button aria-busy="true"&gt;Salvando…&lt;/button&gt;
+React: aria-busy={ocupado}</code></section>
+    <section class="of-cartao"><header><h2>Cortina (tela inteira)</h2></header>
+      <button class="botao" id="demo-cortina">Ver por 2 segundos</button>
+      <code>&lt;div class="cortina-carregando"&gt;…&lt;/div&gt;
+React: &lt;CortinaCarregando texto="Abrindo a toca…" /&gt;</code></section>
+    <section class="of-cartao"><header><h2>Estrela e “surgir”</h2></header>
+      <p><span class="estrela-girando"></span> &nbsp;A estrela de oito pontas, do padrão de fundo.</p>
+      <p class="surgir suave" style="margin-top:.5rem">Conteúdo novo entra subindo devagar.</p>
+      <code>&lt;span class="estrela-girando"&gt;&lt;/span&gt;
+&lt;div class="surgir"&gt;…&lt;/div&gt;</code></section>
+  </div>
+</section>
+</div>
+
 <script>
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   const ver = (qual) => {
-    for (const v of ['oficina', 'vivo', 'jogador']) document.getElementById(`v-${v}`).hidden = v !== qual;
-    document.querySelectorAll('.proto [data-ver]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ver === qual)));
+    for (const v of ['oficina', 'vivo', 'jogador', 'kit']) document.getElementById(`v-${v}`).hidden = v !== qual;
+    document.querySelectorAll('.of-proto [data-ver]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ver === qual)));
     scrollTo(0, 0);
+    if (qual === 'oficina') requestAnimationFrame(() => pular(false));
   };
   document.querySelectorAll('[data-ver]').forEach((b) => b.addEventListener('click', () => ver(b.dataset.ver)));
   document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => ver(b.dataset.ir)));
-  document.querySelectorAll('.abas [role="tab"]').forEach((t) => t.addEventListener('click', () => {
-    document.querySelectorAll('.abas [role="tab"]').forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+
+  // O ratinho pula pela duna até ficar em cima da aba escolhida.
+  const rato = document.querySelector('.of-ratinho');
+  const abas = document.querySelector('.of-abas');
+  let xAtual = null;
+  function pular(animar = true) {
+    const aba = abas.querySelector('[aria-selected="true"]');
+    const caixa = rato.parentElement.getBoundingClientRect();
+    const alvo = aba.getBoundingClientRect().left + aba.offsetWidth / 2 - caixa.left - rato.offsetWidth / 2;
+    const de = xAtual ?? alvo;
+    const lado = alvo < de ? -1 : 1;
+    xAtual = alvo;
+    if (!animar || quieto || Math.abs(alvo - de) < 2) { rato.style.transform = `translateX(${alvo}px) scaleX(${lado})`; return; }
+    const pulos = Math.max(1, Math.round(Math.abs(alvo - de) / 90));
+    const quadros = [];
+    for (let i = 0; i <= pulos; i++) {
+      const x = de + (alvo - de) * (i / pulos);
+      quadros.push({ transform: `translateX(${x}px) translateY(0) scaleX(${lado}) scaleY(.9)` });
+      if (i < pulos) quadros.push({ transform: `translateX(${x + (alvo - de) / pulos / 2}px) translateY(-22px) scaleX(${lado}) rotate(${-8 * lado}deg)` });
+    }
+    rato.animate(quadros, { duration: 260 * pulos, easing: 'ease-in-out', fill: 'forwards' });
+  }
+  addEventListener('resize', () => pular(false));
+
+  const geral = document.getElementById('aba-geral');
+  const outra = document.getElementById('aba-outra');
+  abas.querySelectorAll('[role="tab"]').forEach((t) => t.addEventListener('click', async () => {
+    abas.querySelectorAll('[role="tab"]').forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+    pular();
+    const nome = t.textContent.trim().replace(/^\S+\s/, '');
+    if (t.dataset.aba === 'geral') { outra.hidden = true; geral.hidden = false; geral.classList.remove('surgir'); void geral.offsetWidth; geral.classList.add('surgir'); return; }
+    geral.hidden = true; outra.hidden = false;
+    outra.innerHTML = `<div class="carregando" role="status">Abrindo ${nome}…</div>`;
+    await espera(700);
+    outra.innerHTML = `<div class="of-vazio surgir"><img src="../../assets/jerboa.svg" alt=""><h2 style="color:var(--areia)">${nome}</h2>
+      <p class="suave">Esta aba ainda é só ideia. Primeiro a gente combina, depois o ratinho constrói.</p></div>`;
   }));
-  document.querySelectorAll('.a-cenas .item').forEach((i) => i.addEventListener('click', () => {
-    document.querySelectorAll('.a-cenas .item').forEach((x) => x.removeAttribute('aria-current'));
+
+  document.querySelectorAll('.a-cenas .of-item').forEach((i) => i.addEventListener('click', () => {
+    document.querySelectorAll('.a-cenas .of-item').forEach((x) => x.removeAttribute('aria-current'));
     i.setAttribute('aria-current', 'true');
   }));
+  // botões que "esperam": estrela girando por um instante
+  for (const id of ['comecar', 'entregar']) {
+    const b = document.getElementById(id); const texto = b.textContent;
+    b.addEventListener('click', async () => { b.setAttribute('aria-busy', 'true'); b.textContent = 'Um instante…'; await espera(1200); b.removeAttribute('aria-busy'); b.textContent = texto; });
+  }
+  document.getElementById('demo-cortina').addEventListener('click', async () => {
+    const c = document.createElement('div'); c.className = 'cortina-carregando';
+    c.innerHTML = '<div class="carregando" role="status">Abrindo a toca…</div>';
+    document.body.append(c); await espera(2000); c.remove();
+  });
+  pular(false);
 </script>
 </body>
 </html>

@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import * as api from '../api.js';
 import { resumoDaFicha } from '../logica.js';
 import { obterFicha, gravarDaNuvem } from '../../js/armazenamento.js';
+import { Carregando } from './Carregando.jsx';
 
 export function PainelMesa({ canal, dono, eu, souMestre, campanhaId, aoVincular }) {
   const minha = canal.dono_id === eu.id;
@@ -67,7 +68,7 @@ export function EntregarFicha({ dono, eu, campanhaId, canalMesaId, aoVincular })
         ? <p>Nesta campanha: {ligadas.map((f) => <strong key={f.id}>{nome(f)}{f.id === dono?.ficha_id ? ' ⭐' : ''} </strong>)}
             <span className="texto-suave">({ligadas.length} de {liberadas} ficha(s) liberadas)</span></p>
         : <p>Entregue sua ficha ao mestre: ele passa a ver o seu personagem inteiro e acompanha as mudanças.</p>}
-      {fichas === null && <p className="vazio">Procurando suas fichas na nuvem…</p>}
+      {fichas === null && <Carregando emLinha texto="Procurando suas fichas na nuvem…" />}
       {fichas?.length === 0 && (
         <p className="aviso">Nenhuma ficha sua na nuvem ainda. Crie uma em <a href="fichas.html">Fichas</a> — com a conta ligada,
           ela sobe sozinha (dá para conferir na página <a href="conta.html">Conta</a>).</p>
@@ -86,7 +87,7 @@ export function EntregarFicha({ dono, eu, campanhaId, canalMesaId, aoVincular })
               </select>
             </>
           )}
-          <button className="botao botao-pequeno" disabled={estado.ocupado || !escolhida || (semVaga && !tirarValido)} onClick={entregar}>
+          <button className="botao botao-pequeno" disabled={estado.ocupado || !escolhida || (semVaga && !tirarValido)} aria-busy={!!estado.ocupado} onClick={entregar}>
             {estado.ocupado ? 'Entregando…' : jaLigada ? 'Entregar de novo' : semVaga ? 'Trocar' : 'Entregar ao mestre'}
           </button>
         </div>

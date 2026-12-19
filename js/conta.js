@@ -180,7 +180,7 @@ async function telaLogado(u, { recuperando = false } = {}) {
           </section>
           <section class="cartao">
             <div class="titulo-secao"><h2>🎲 Minhas campanhas</h2><a class="botao-sec botao-pequeno" href="campanhas.html">Ver todas</a></div>
-            <div id="minhas-campanhas"><p class="pequeno">Carregando…</p></div>
+            <div id="minhas-campanhas"><p class="carregando">Carregando…</p></div>
           </section>
         </div>
       </div>

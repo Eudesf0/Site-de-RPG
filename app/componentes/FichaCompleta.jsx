@@ -178,7 +178,7 @@ export function FichaCompleta({ ficha, pacto, podeEditar = false, bloqueio = '',
       {algumaEdicao && (
         <footer className="fc-salvar">
           {estado.msg && <p className="status" data-tipo={estado.tipo} role="status">{estado.msg}</p>}
-          <button className="botao" disabled={!nova || estado.ocupado} onClick={salvar}>
+          <button className="botao" disabled={!nova || estado.ocupado} aria-busy={!!estado.ocupado} onClick={salvar}>
             {estado.ocupado ? 'Salvando…' : nova ? 'Salvar mudanças na ficha' : 'Nada mudou ainda'}
           </button>
         </footer>

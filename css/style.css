@@ -1089,3 +1089,85 @@ body[data-tema="toca"] {
 .papeis h3 { margin: .4rem 0 .3rem; }
 .papeis ul { margin: 0; padding-left: 1.1rem; }
 .papeis li { margin-bottom: .25rem; }
+
+/* =====================================================================
+   v10 — Kit da Toca: carregamento e transições (use em qualquer página)
+   Guia com exemplos: docs/KIT-DA-TOCA.md · vitrine: docs/prototipos/oficina.html
+   ---------------------------------------------------------------------
+   .carregando             o ratinho pulando + o texto (bloco, centralizado)
+   .carregando.em-linha    versão pequena, ao lado do texto
+   .cortina-carregando     cobre a tela inteira (troca de página, recarregar)
+   .esqueleto (+ -linha, -titulo, -avatar, -cartao)   areia brilhando no lugar
+                           do conteúdo que ainda vai chegar
+   [aria-busy="true"]      num botão: a estrela gira e o botão espera
+   .estrela-girando        só a estrela de oito pontas, girando
+   .surgir                 conteúdo que acabou de chegar sobe devagar
+   ===================================================================== */
+:root {
+  --areia: #E9B97A;
+  --areia-escura: #B86A12;
+  --estrela-8: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7h10v10H7z'/%3E%3Cpath d='M12 4.9 19.1 12 12 19.1 4.9 12z'/%3E%3C/svg%3E");
+}
+.carregando {
+  display: flex; flex-direction: column; align-items: center; gap: .35rem;
+  padding: 1.4rem 1rem; color: var(--texto-suave); font-size: .9rem; text-align: center; list-style: none;
+}
+.carregando::before {           /* o ratinho */
+  content: ''; order: -2; width: 3.4rem; aspect-ratio: 150 / 134;
+  background: url("../assets/jerboa.svg") center bottom / contain no-repeat;
+  transform-origin: 50% 100%; animation: toca-pulo .8s cubic-bezier(.3, .6, .4, 1) infinite;
+}
+.carregando::after {            /* a sombrinha na areia */
+  content: ''; order: -1; width: 3.2rem; height: .4rem; margin-top: -.3rem; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--areia) 55%, transparent), transparent);
+  animation: toca-sombra .8s cubic-bezier(.3, .6, .4, 1) infinite;
+}
+.carregando.em-linha { flex-direction: row; display: inline-flex; padding: .2rem 0; gap: .45rem; }
+.carregando.em-linha::before { width: 1.5rem; }
+.carregando.em-linha::after { display: none; }
+[data-tema="fantasia"] .carregando::before { filter: brightness(.35) sepia(1); }   /* no pergaminho claro, ratinho escuro */
+
+.cortina-carregando {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--fundo, #141210) 88%, transparent); backdrop-filter: blur(3px);
+  animation: toca-surgir .25s ease-out both;
+}
+.cortina-carregando .carregando { font-size: 1rem; }
+.cortina-carregando .carregando::before { width: 5rem; }
+
+.esqueleto, .esqueleto-linha, .esqueleto-titulo, .esqueleto-avatar, .esqueleto-cartao {
+  display: block; border-radius: calc(var(--raio, 12px) / 2);
+  background: linear-gradient(100deg, var(--fundo-2) 35%, color-mix(in srgb, var(--areia) 18%, var(--fundo-2)) 50%, var(--fundo-2) 65%) 0 0 / 300% 100%;
+  animation: toca-areia 1.6s linear infinite;
+}
+.esqueleto-linha { height: .8em; margin: .45em 0; width: var(--largura, 100%); }
+.esqueleto-linha:nth-child(3n + 2) { --largura: 86%; }
+.esqueleto-linha:nth-child(3n) { --largura: 64%; }
+.esqueleto-titulo { height: 1.3em; width: 45%; margin: .2em 0 .7em; }
+.esqueleto-avatar { width: 2.4rem; height: 2.4rem; border-radius: 50%; flex: none; }
+.esqueleto-cartao { height: 6rem; border-radius: var(--raio, 12px); }
+
+button[aria-busy="true"], .botao[aria-busy="true"] { cursor: progress; opacity: .85; pointer-events: none; }
+button[aria-busy="true"]::before, .botao[aria-busy="true"]::before, .estrela-girando {
+  content: ''; display: inline-block; width: 1em; height: 1em; margin-right: .45em; vertical-align: -.15em;
+  background: currentColor; -webkit-mask: var(--estrela-8) center / contain no-repeat; mask: var(--estrela-8) center / contain no-repeat;
+  animation: toca-girar 1.2s linear infinite;
+}
+.estrela-girando { margin-right: 0; color: var(--primaria); }
+
+.surgir { animation: toca-surgir .35s ease-out both; }
+
+@keyframes toca-pulo {
+  0%, 100% { transform: translateY(0) scale(1.1, .9); }
+  20% { transform: translateY(-8%) scale(.95, 1.06); }
+  50% { transform: translateY(-55%) rotate(-6deg); }
+  80% { transform: translateY(-6%) scale(1); }
+}
+@keyframes toca-sombra { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.55); opacity: .45; } }
+@keyframes toca-areia { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+@keyframes toca-girar { to { transform: rotate(360deg); } }
+@keyframes toca-surgir { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .carregando::before, .carregando::after, .esqueleto, .esqueleto-linha, .esqueleto-titulo, .esqueleto-avatar, .esqueleto-cartao,
+  button[aria-busy="true"]::before, .botao[aria-busy="true"]::before, .estrela-girando, .surgir, .cortina-carregando { animation: none; }
+}

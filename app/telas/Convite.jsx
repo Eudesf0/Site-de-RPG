@@ -56,7 +56,7 @@ export function Convite({ codigo, ir }) {
       <div className="acoes">
         {convite.ja_sou_membro
           ? <button className="botao" onClick={() => ir({ tela: 'campanha', campanhaId: convite.campanha_id, aba: 'sala' }, { substituir: true })}>Você já está nela — abrir a sala</button>
-          : <button className="botao" disabled={ocupado || (convite.pacto_versao !== undefined && !concordo)} onClick={entrar}>{ocupado ? 'Entrando…' : 'Concordo e entrar como jogador'}</button>}
+          : <button className="botao" disabled={ocupado || (convite.pacto_versao !== undefined && !concordo)} aria-busy={ocupado} onClick={entrar}>{ocupado ? 'Entrando…' : 'Concordo e entrar como jogador'}</button>}
         <button className="botao-sec" onClick={() => ir({ tela: 'lista' })}>{convite.ja_sou_membro ? 'Agora não' : 'Não concordo / agora não'}</button>
       </div>
     </section>

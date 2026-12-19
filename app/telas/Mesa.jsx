@@ -18,6 +18,7 @@ import { MapaCanvas } from '../mesa/MapaCanvas.jsx';
 import { gradeDoMapa } from '../mesa/geometria.js';
 import { mestrePreparando, SINAL_DO_MESTRE_MS, sessaoPadraoParaMapa, tituloDaSessao, ESTADO_DA_SESSAO } from '../logica.js';
 import { prepararImagem, nomeDoArquivo, TEXTO_DOS_LIMITES } from '../mesa/imagem.js';
+import { Carregando } from '../componentes/Carregando.jsx';
 
 const ESCALAS = [[1.5, '1,5 m (padrão 5e)'], [1, '1 m'], [3, '3 m'], [5, '5 m']];
 
@@ -122,7 +123,7 @@ export function Mesa({ campanha, souMestre, visivel = true, aoAviso = () => {}, 
 
   const mestreTrabalhando = !souMestre && mestrePreparando(estadoMestre);
 
-  if (mapas === null) return <p className="vazio">Abrindo a mesa…</p>;
+  if (mapas === null) return <Carregando texto="Abrindo a mesa…" />;
 
   const semMapa = (
     <div className="cartao mesa-vazia">
@@ -338,7 +339,7 @@ function PainelDeMapas({ aberto, fechar, mapas, mapa, escolher, mudar, acao, cam
             </figcaption>
           </figure>
         )}
-        <button className="botao largura-total" disabled={!preparada || enviando}>{enviando ? 'Enviando…' : 'Adicionar mapa'}</button>
+        <button className="botao largura-total" disabled={!preparada || enviando} aria-busy={enviando}>{enviando ? 'Enviando…' : 'Adicionar mapa'}</button>
       </form>
     </aside>
   );

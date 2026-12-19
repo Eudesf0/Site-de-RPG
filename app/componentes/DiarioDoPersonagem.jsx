@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from 'react';
 import * as api from '../api.js';
 import { estatisticasDeRolagens, haQuanto } from '../logica.js';
 import { LinhaDeRolagem } from './Dados.jsx';
+import { Carregando } from './Carregando.jsx';
 
 export function DiarioDoPersonagem({ campanha, ficha, membro, souDono, sessoes = [], aoMudarMembro, aoFechar }) {
   const [notas, setNotas] = useState(null);
@@ -76,7 +77,7 @@ export function DiarioDoPersonagem({ campanha, ficha, membro, souDono, sessoes =
       )}
 
       <h4>Anotações</h4>
-      {notas === null && <p className="vazio">Abrindo…</p>}
+      {notas === null && <Carregando texto="Abrindo o diário…" />}
       {notas?.length === 0 && <p className="texto-suave pequeno">{souDono ? 'Nada anotado ainda.' : 'O jogador ainda não anotou nada.'}</p>}
       <ol className="lista-registros">
         {(notas || []).map((n) => (

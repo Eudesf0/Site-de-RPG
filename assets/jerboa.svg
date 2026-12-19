@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 82 150 134" aria-hidden="true">
+  <!-- O ratinho da Toca (um jerboa, o rato do deserto), recortado do logo.
+       Usado pelo kit de carregamento em css/style.css (.carregando). -->
+  <g fill="#F6E9D7">
+    <path d="M104 190 C 80 204, 50 200, 36 168" fill="none" stroke="#F6E9D7" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M36 168 c -6 -10 -6 -20 -1 -27 c 6 7 8 17 1 27z"/>
+    <path d="M35.5 150 c -2.6 -3.4 -3 -7 -1 -9.5 c 2.6 2.4 3.3 6 1 9.5z" fill="#141210"/>
+    <ellipse cx="124" cy="208" rx="22" ry="4.6"/>
+    <ellipse cx="122" cy="164" rx="21" ry="27" transform="rotate(-22 122 164)"/>
+    <ellipse cx="113" cy="186" rx="16" ry="19" stroke="#141210" stroke-width="2"/>
+    <ellipse cx="146" cy="160" rx="7" ry="3.2" transform="rotate(35 146 160)"/>
+    <ellipse cx="123" cy="104" rx="11" ry="17" transform="rotate(-24 123 104)"/>
+    <ellipse cx="123.5" cy="106" rx="6" ry="11" transform="rotate(-24 123 104)" fill="#E9B97A"/>
+    <ellipse cx="141" cy="101" rx="10.5" ry="16.5" transform="rotate(12 141 101)"/>
+    <ellipse cx="141" cy="103.5" rx="5.6" ry="10.5" transform="rotate(12 141 101)" fill="#E9B97A"/>
+    <circle cx="137" cy="129" r="17"/>
+    <ellipse cx="151" cy="134" rx="11" ry="8" transform="rotate(14 151 134)"/>
+    <circle cx="161" cy="134.5" r="2.1" fill="#141210"/>
+    <path d="M158 138 l14 -2 M158 140 l13 3 M157 141 l10 7" stroke="#F6E9D7" stroke-width="1" stroke-linecap="round" opacity=".8"/>
+    <circle cx="145.5" cy="125" r="3.8" fill="#141210"/>
+    <circle cx="146.8" cy="123.7" r="1.1"/>
+  </g>
+</svg>

@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from 'react';
 import * as api from '../api.js';
 import { ESTADO_DA_SESSAO, ABAS_DA_SESSAO, tituloDaSessao, haQuanto } from '../logica.js';
 import { LinhaDeRolagem } from '../componentes/Dados.jsx';
+import { Carregando } from '../componentes/Carregando.jsx';
 
 const dataCurta = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }) : '');
 
@@ -23,7 +24,7 @@ export function Sessoes({ campanha, souMestre, eu, membros, sessoes, recarregar,
     try { await fn(); recarregar(); } catch (e) { setErro(e.message); }
   };
 
-  if (sessoes === null) return <p className="vazio">Abrindo as sessões…</p>;
+  if (sessoes === null) return <Carregando texto="Abrindo as sessões…" />;
   if (sessoes === undefined) return <p className="aviso">Falta rodar no Supabase o SQL da migração 006 para usar as sessões.</p>;
 
   return (

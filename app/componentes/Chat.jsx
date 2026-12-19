@@ -4,6 +4,7 @@
 // =====================================================================
 import { useEffect, useRef, useState } from 'react';
 import { nomeDoMembro, horaCurta } from '../logica.js';
+import { Carregando } from './Carregando.jsx';
 
 export function Chat({ mensagens, membros, eu, aoEnviar, rotulo }) {
   const [texto, setTexto] = useState('');
@@ -27,7 +28,7 @@ export function Chat({ mensagens, membros, eu, aoEnviar, rotulo }) {
   return (
     <div className="chat">
       <ol ref={lista} className="chat-lista" aria-live="polite">
-        {mensagens === undefined && <li className="vazio">Carregando a conversa…</li>}
+        {mensagens === undefined && <Carregando como="li" texto="Carregando a conversa…" />}
         {mensagens?.length === 0 && <li className="vazio">Nada por aqui ainda. Diga olá!</li>}
         {mensagens?.map((m, i) => {
           const a = autor(m.autor_id);

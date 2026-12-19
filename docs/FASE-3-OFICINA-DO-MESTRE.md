@@ -40,6 +40,20 @@ No topo, o mestre tem uma chave **🛠 Oficina | 🎬 Mesa ao vivo**. Ao apertar
 
 > Diferença do wireframe: lá, o mapa ficava preso na coluna da direita. Aqui, o **mapa grande vai para a Mesa ao vivo**. Na Oficina, a direita mostra a situação da mesa.
 
+## Visual (rodada 2 — pedido do mestre)
+
+- **O fundo continua o mesmo do site:** o padrão mourisco com a estrela de oito pontas, sobre o escuro da toca. O protótipo agora usa o `css/style.css` de verdade.
+- **A Oficina ganhou cara de deserto:**
+  - no cabeçalho, uma paisagem de dunas com uma torre de areia, uma palmeira, a lua e estrelas piscando;
+  - um camelo atravessa o deserto devagar, e um granulado leve dá o ar "de foto";
+  - cores de areia (`--areia #E9B97A`, `--areia-escura #B86A12`) nos títulos dos cartões, com a estrelinha de oito pontas na frente.
+- **O ratinho (jerboa) mora na Oficina:**
+  - ele **pula pela duna até a aba escolhida**;
+  - aparece no carregamento, nas telas vazias e no oásis do cartão "Situação da mesa".
+- **Animações leves nas abas:** o ícone balança ao passar o mouse, a aba escolhida sobe um pouco, e o conteúdo novo entra subindo devagar (`.surgir`).
+- **Carregamento padrão:** virou o **Kit da Toca** (`docs/KIT-DA-TOCA.md`) e já está em uso no app.
+- Quem pede "menos movimento" no sistema vê tudo parado.
+
 ## Palavras que vamos usar
 
 - **Sessão**: um encontro de jogo (Sessão 4, no sábado).

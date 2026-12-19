@@ -84,7 +84,7 @@ export function BandejaDeDados({ campanha, souMestre, eu, membros, aberta, setAb
         <div className="bandeja-linha">
           <input id="rolagem-expr" value={expr} onChange={(e) => setExpr(e.target.value)} inputMode="text" autoComplete="off"
             placeholder="1d20+5" aria-invalid={!valida || undefined} />
-          <button className="botao" disabled={estado.ocupado || !valida}>{estado.ocupado ? '…' : 'Rolar'}</button>
+          <button className="botao" disabled={estado.ocupado || !valida} aria-busy={!!estado.ocupado}>{estado.ocupado ? '…' : 'Rolar'}</button>
         </div>
         <label htmlFor="rolagem-rotulo">Para quê? <small className="texto-suave">(opcional)</small></label>
         <input id="rolagem-rotulo" value={rotulo} maxLength={80} onChange={(e) => setRotulo(e.target.value)} placeholder="Furtividade, ataque, dano…" />

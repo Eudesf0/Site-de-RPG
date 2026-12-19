@@ -12,6 +12,7 @@ import { atualizarEspelhoDeCampanhas } from '../../js/sincronia.js';
 import { campanhasAntigas, removerCampanha } from '../../js/campanha.js';
 import { NOME_DO_PACOTE, TEMA_DO_PACOTE, configDaCampanha, PACTO_PADRAO } from '../logica.js';
 import { EditorDoPacto } from '../componentes/Pacto.jsx';
+import { Carregando } from '../componentes/Carregando.jsx';
 
 export function Lista({ eu, ir }) {
   const [campanhas, setCampanhas] = useState(null);
@@ -52,7 +53,7 @@ export function Lista({ eu, ir }) {
       </div>
 
       <h2 className="subtitulo">Minhas campanhas</h2>
-      {campanhas === null && <p className="vazio">Carregando…</p>}
+      {campanhas === null && <Carregando texto="Procurando suas campanhas…" />}
       {campanhas?.length === 0 && !erro && <p className="vazio">Você ainda não está em nenhuma campanha. Crie uma como mestre ou entre com o código do convite.</p>}
       <div className="grade-3">
         {campanhas?.map((c) => (
@@ -119,7 +120,7 @@ function NovaCampanha({ aoCriar }) {
       </details>
       <p className="texto-suave">Depois você ajusta classes, nomes e itens na aba <strong>Regras e itens</strong>, e o pacto na aba <strong>Personagens</strong>.</p>
       {erro && <p className="status" data-tipo="erro" role="alert">{erro}</p>}
-      <button className="botao-sec" disabled={ocupado || !nome.trim()}>{ocupado ? 'Criando…' : 'Criar campanha'}</button>
+      <button className="botao-sec" disabled={ocupado || !nome.trim()} aria-busy={ocupado}>{ocupado ? 'Criando…' : 'Criar campanha'}</button>
     </form>
   );
 }
