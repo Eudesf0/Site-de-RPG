@@ -18,12 +18,12 @@ Campanha
 │   └── Itens soltos .... Mapa rasgado, Poção
 │
 └── 📅 Sessões (o roteiro de cada noite de jogo)
-    └── Acontecimentos .. "Chegada à cidade", "O roubo no mercado"
-        └── Cenas ....... "Chegam à praça", "Exploram as barracas"
-            ├── Cenário + Local onde acontece
-            ├── NPCs presentes (com a variação daquela cena)
-            ├── Itens em jogo
-            └── Momentos (o roteiro: o que acontece, em ordem)
+    └── Cenas ........... "Chegam à praça", "Exploram as barracas"
+        ├── Cenário + Local onde acontece
+        ├── NPCs presentes (com a variação daquela cena)
+        ├── Itens em jogo
+        └── Blocos (narração, evento, teste, dinâmica, combate e
+            🔀 acontecimentos opcionais que levam a outras cenas)
 ```
 
 **Por que o Mundo separado da Sessão?** A Taverna e o Borin aparecem em várias sessões. Se
