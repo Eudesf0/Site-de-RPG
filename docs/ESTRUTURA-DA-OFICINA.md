@@ -166,21 +166,38 @@ alcança quem. O tabuleiro resolve isso **na tela**:
 - **Tudo vai para o histórico** do combate e o diário de cada personagem.
 - Vida dos jogadores: segue o pacto (o mestre só mexe se o pacto deixar).
 
-## 12. Dinâmica de roubo (minigame visual)
+## 12. Mecânica de roubo (dinâmica interativa)
 
-Exemplo: o ladino tenta roubar o bêbado na taverna.
+Não é uma regra para um NPC específico: é uma **mecânica** que vale para qualquer roubo. Jogador rouba NPC,
+NPC rouba jogador e **jogador rouba jogador**. O objetivo é criar a resenha: quem viu, quem desconfia,
+quem levou o quê.
 
-1. **O mestre lança a dinâmica** e escolhe o alvo (o bêbado). O site já sugere **vantagem**
-   (a variação "bêbado" pode marcar "distraído"). O mestre pode tirar ou trocar.
-2. **O jogador rola Furtividade** contra a CD que o mestre definiu.
-3. **Falhou:** o mestre decide a consequência (o bêbado grita, os guardas olham…). Com dado muito baixo,
-   o site lembra o mestre de uma penalidade opcional.
-4. **Passou:** abre o **checklist do que roubar**:
-   - **"Só o ouro"** → o site rola a quantia pela regra do mestre (por exemplo, `2d6` peças de ouro);
-   - **um item que ele viu** → pega aquele item;
-   - **"Qualquer coisa"** → a **roleta** gira com os itens do bêbado (estilo caça-níquel), e o sorteado cai na
-     bolsa do jogador.
-5. O item **sai do NPC e entra na ficha do jogador** (se o pacto deixar o mestre mexer no equipamento),
-   e o roubo fica no histórico.
+**Quem participa**
 
-A roleta e o checklist são ferramentas: o mestre pode pular, escolher o item na mão ou mudar a quantia.
+| Papel | Quem pode ser | O que faz |
+| --- | --- | --- |
+| 🦝 Ladrão | jogador ou NPC | tenta pegar algo |
+| 🎯 Alvo | jogador ou NPC | pode perceber (ou não) |
+| 👀 Testemunhas | quem está na cena | cada uma pode notar o roubo, em segredo |
+| 🎩 Mestre | sempre | aprova, ajusta a dificuldade e decide as consequências |
+
+**Passo a passo**
+
+1. **O jogador aperta 🤏 Tentar roubar** na tela dele (ou o mestre lança, se o ladrão for NPC).
+   Escolhe o alvo e a intenção: **ouro**, **um item que viu** ou **qualquer coisa**.
+2. **O mestre recebe o pedido** e confirma, mudando a dificuldade se quiser (alvo distraído, lugar cheio…).
+3. **O banco rola** a perícia do ladrão (Prestidigitação ou Furtividade) contra a Percepção do alvo
+   ou a CD que o mestre escolher.
+4. **As testemunhas rolam Percepção sozinhas**, sem saber por quê. Quem passa recebe um aviso **só para ele**:
+   *"Você viu a Lia mexendo na bolsa do Borin."* É daqui que sai a resenha.
+5. **Deu certo:** abre o checklist. **Ouro** rola a quantia pela regra do mestre; **item visto** leva aquele item;
+   **qualquer coisa** gira a **roleta** com os itens do alvo. O item muda de dono.
+6. **Deu errado:** o alvo percebe (e quem viu também). O mestre decide o que acontece.
+7. **Segredo:** os outros jogadores só sabem se perceberam. O mestre vê tudo e pode revelar depois.
+   No histórico, o roubo aparece como "algo sumiu da sua bolsa" para a vítima que não percebeu.
+
+**Regras de segurança**
+
+- **Jogador × jogador** só vale se o **pacto da campanha** tiver a opção "roubos entre jogadores".
+- O item só muda de ficha pela função do banco, como as rolagens: ninguém inventa o resultado.
+- O mestre pode desfazer um roubo.

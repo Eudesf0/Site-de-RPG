@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oficina — abas na horizontal × na vertical</title>
+<link rel="stylesheet" href="../../css/style.css">
+<style>
+  body { margin: 0; color: var(--texto); font-family: system-ui, sans-serif; }
+  .troca { display: flex; gap: .5rem; justify-content: center; padding: .6rem; background: #0009; position: sticky; top: 0; z-index: 9; }
+  .troca a { color: var(--texto); padding: .35rem .8rem; border: 1px solid var(--borda); border-radius: 99px; text-decoration: none; }
+  .troca a.ativa { background: var(--primaria); color: #1a1208; font-weight: 700; }
+
+  .oficina { display: grid; min-height: calc(100vh - 3rem); }
+  .topo { display: flex; align-items: center; gap: .8rem; padding: .7rem 1rem;
+          background: linear-gradient(180deg, #E9B97A33, transparent); border-bottom: 1px solid var(--borda); }
+  .topo h1 { font-size: 1.1rem; margin: 0; }
+  .topo .modo { margin-left: auto; display: flex; border: 1px solid var(--borda); border-radius: 99px; overflow: hidden; }
+  .topo .modo span { padding: .3rem .7rem; font-size: .85rem; }
+  .topo .modo .on { background: var(--primaria); color: #1a1208; font-weight: 700; }
+
+  .abas a { display: flex; align-items: center; gap: .5rem; color: var(--texto-suave); text-decoration: none;
+            padding: .55rem .8rem; border-radius: 10px; white-space: nowrap; }
+  .abas a.on { background: #E9B97A26; color: var(--primaria); font-weight: 700; }
+  .abas .ic { font-size: 1.15rem; }
+
+  /* A — horizontal */
+  .h { grid-template-rows: auto auto 1fr; }
+  .h .abas { display: flex; gap: .25rem; padding: .4rem 1rem; border-bottom: 1px solid var(--borda); overflow-x: auto; }
+
+  /* B — vertical */
+  .v { grid-template-columns: 210px 1fr; grid-template-rows: auto 1fr; }
+  .v .topo { grid-column: 1 / -1; }
+  .v .abas { display: flex; flex-direction: column; gap: .2rem; padding: .8rem .6rem; border-right: 1px solid var(--borda); background: #0003; }
+  .v .abas .grupo { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--texto-suave); margin: .8rem .8rem .2rem; }
+
+  .palco { padding: 1rem; display: grid; gap: 1rem; grid-template-columns: 260px 1fr 260px; align-items: start; }
+  .cartao { background: var(--cartao); border: 1px solid var(--borda); border-top: 3px solid var(--areia); border-radius: 12px; padding: .8rem; }
+  .cartao h2 { font-size: .95rem; margin: 0 0 .6rem; }
+  .arvore { list-style: none; margin: 0; padding: 0; font-size: .88rem; }
+  .arvore li { padding: .3rem .4rem; border-radius: 8px; }
+  .arvore li.on { background: #E9B97A26; color: var(--primaria); }
+  .arvore .sub { padding-left: 1.1rem; color: var(--texto-suave); }
+  .bloco { display: flex; gap: .6rem; align-items: flex-start; padding: .55rem .7rem; margin-bottom: .45rem;
+           border-radius: 10px; border-left: 4px solid; background: #ffffff08; font-size: .88rem; }
+  .bloco b { display: block; font-size: .8rem; }
+  .narr { border-color: #bba98f; } .ev { border-color: #E08B1F; } .te { border-color: #5aa0e0; }
+  .din { border-color: #c070e0; } .com { border-color: #e05a5a; } .ac { border-color: #6fc28a; margin-left: 1.2rem; }
+  .vida { display: grid; grid-template-columns: 1.6rem 1fr 3.2rem; gap: .4rem; align-items: center; font-size: .82rem; margin-bottom: .45rem; }
+  .barra { height: 8px; border-radius: 99px; background: #ffffff1a; overflow: hidden; }
+  .barra i { display: block; height: 100%; background: linear-gradient(90deg, #e05a5a, #f0c040, #6fc28a); }
+  .vez { outline: 2px solid var(--primaria); border-radius: 8px; padding: 2px; }
+  .mapa { height: 150px; border-radius: 10px; margin-bottom: .6rem;
+          background: repeating-linear-gradient(0deg, #0000 0 23px, #ffffff14 23px 24px),
+                      repeating-linear-gradient(90deg, #0000 0 23px, #ffffff14 23px 24px), #3a2a18; position: relative; }
+  .mapa span { position: absolute; font-size: 1.1rem; }
+
+  @media (max-width: 760px) {
+    .oficina { grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding-bottom: 64px; }
+    .h .abas { position: static; }
+    .v .abas { position: fixed; bottom: 0; left: 0; right: 0; flex-direction: row; justify-content: space-around;
+               border-right: 0; border-top: 1px solid var(--borda); background: #141210f2; padding: .3rem; z-index: 5; }
+    .v .abas .grupo, .v .abas .txt-longo { display: none; }
+    .v .abas a { flex-direction: column; gap: 0; font-size: .65rem; padding: .3rem .4rem; }
+    .h { grid-template-rows: auto auto 1fr; padding-bottom: 0; }
+    .palco { grid-template-columns: 1fr; padding: .7rem; }
+    .lado { display: none; }
+  }
+</style>
+</head>
+<body data-tema="toca">
+<nav class="troca">
+  <a href="?v=h" id="lh">A · Abas na horizontal</a>
+  <a href="?v=v" id="lv">B · Abas na vertical</a>
+</nav>
+
+<div class="oficina" id="oficina">
+  <header class="topo">
+    <h1>🛠 Oficina · As Dunas de Areia</h1>
+    <div class="modo"><span class="on">🛠 Oficina</span><span>🎬 Mesa</span></div>
+  </header>
+
+  <nav class="abas">
+    <span class="grupo">Preparar</span>
+    <a class="on" href="#"><span class="ic">📋</span><span>Roteiro</span></a>
+    <a href="#"><span class="ic">🗺</span><span>Palco</span></a>
+    <a href="#"><span class="ic">🌍</span><span>Mundo</span></a>
+    <span class="grupo">Mesa</span>
+    <a href="#"><span class="ic">🧙</span><span>Jogadores</span></a>
+    <a href="#"><span class="ic">📜</span><span>Histórico</span></a>
+    <a href="#"><span class="ic">⚙</span><span class="txt-longo">Campanha</span></a>
+  </nav>
+
+  <main class="palco">
+    <section class="cartao">
+      <h2>✦ Sessão 2 — Chegada</h2>
+      <ul class="arvore">
+        <li>🏛 Praça do Mercado</li>
+        <li class="sub">🎬 Chegam à praça</li>
+        <li class="sub">🎬 Exploram as barracas</li>
+        <li class="on">🍺 Taverna do Javali</li>
+        <li class="sub on">🎬 Noite na taverna</li>
+        <li class="sub">🔀 Padeiro no beco</li>
+      </ul>
+    </section>
+
+    <section class="cartao">
+      <h2>✦ Cena: Noite na taverna</h2>
+      <div class="mapa"><span style="left:30%;top:40%">🧔</span><span style="left:55%;top:30%">🍺</span><span style="left:70%;top:60%">🦝</span></div>
+      <div class="bloco narr">📜<div><b>Narração</b>A taverna está cheia, música alta, cheiro de cerveja.</div></div>
+      <div class="bloco din">🎰<div><b>Dinâmica · Roubo</b>Ladrão, alvo e testemunhas escolhidos na hora.</div></div>
+      <div class="bloco te">🎲<div><b>Teste</b>Percepção CD 13: notar o encapuzado no canto.</div></div>
+      <div class="bloco ac">🔀<div><b>Acontecimento</b>Se saírem pelos fundos → Padeiro assaltado no beco.</div></div>
+      <div class="bloco com">⚔<div><b>Combate</b>3 capangas × grupo · abre o tabuleiro.</div></div>
+    </section>
+
+    <section class="cartao lado">
+      <h2>✦ Na cena</h2>
+      <div class="vida vez"><span>🧝</span><div class="barra"><i style="width:80%"></i></div><small>16/20</small></div>
+      <div class="vida"><span>🛡</span><div class="barra"><i style="width:55%"></i></div><small>22/40</small></div>
+      <div class="vida"><span>👺</span><div class="barra"><i style="width:30%"></i></div><small>3/11</small></div>
+      <div class="vida"><span>👺</span><div class="barra"><i style="width:100%"></i></div><small>11/11</small></div>
+      <div class="vida"><span>🧔</span><div class="barra"><i style="width:100%"></i></div><small>8/8</small></div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const v = new URLSearchParams(location.search).get('v') === 'v' ? 'v' : 'h';
+  document.getElementById('oficina').classList.add(v);
+  document.getElementById('l' + v).classList.add('ativa');
+</script>
+</body>
+</html>
