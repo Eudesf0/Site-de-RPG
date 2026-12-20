@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oficina — sessão como livro, cenas em guias</title>
+<link rel="stylesheet" href="../../css/style.css">
+<style>
+  body { margin: 0; color: var(--texto); font-family: system-ui, sans-serif; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+
+  /* Menu da esquerda (estilo Notion) */
+  .menu { background: #0e0c0acc; border-right: 1px solid var(--borda); padding: .8rem .6rem; display: flex; flex-direction: column; gap: .15rem; }
+  .menu .camp { font-weight: 700; padding: .4rem .6rem .8rem; }
+  .menu .camp small { display: block; color: var(--texto-suave); font-weight: 400; }
+  .menu .grupo { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--texto-suave); margin: .9rem .6rem .25rem; }
+  .menu a { display: flex; gap: .5rem; align-items: center; padding: .4rem .6rem; border-radius: 8px; color: var(--texto-suave); text-decoration: none; font-size: .92rem; cursor: pointer; }
+  .menu a:hover { background: #ffffff0d; }
+  .menu a.on { background: #E9B97A26; color: var(--primaria); font-weight: 700; }
+  .menu a.sub { padding-left: 1.6rem; font-size: .86rem; }
+  .menu .novo { color: var(--areia); }
+  .menu .modo { margin-top: auto; display: flex; border: 1px solid var(--borda); border-radius: 99px; overflow: hidden; font-size: .82rem; }
+  .menu .modo span { flex: 1; text-align: center; padding: .35rem; }
+  .menu .modo .on { background: var(--primaria); color: #1a1208; font-weight: 700; }
+
+  /* Guias (estilo navegador) */
+  .area { display: flex; flex-direction: column; min-width: 0; }
+  .guias { display: flex; align-items: flex-end; gap: 2px; padding: .5rem .8rem 0; background: #0006; border-bottom: 1px solid var(--borda); overflow-x: auto; }
+  .guia { display: flex; align-items: center; gap: .4rem; padding: .45rem .8rem; border: 1px solid transparent; border-bottom: 0;
+          border-radius: 10px 10px 0 0; color: var(--texto-suave); cursor: pointer; white-space: nowrap; font-size: .88rem; background: #ffffff08; }
+  .guia.on { background: var(--cartao); border-color: var(--borda); color: var(--texto); margin-bottom: -1px; }
+  .guia.fixa { font-weight: 700; }
+  .guia .x { opacity: .5; border: 0; background: none; cursor: pointer; padding: 0 .1rem; }
+  .guia .x:hover { opacity: 1; }
+  .guia.mais { background: none; color: var(--areia); }
+  .tipo-combate { color: #e07a7a; }
+
+  .pagina { background: var(--cartao); flex: 1; padding: 1.6rem clamp(1rem, 4vw, 3rem); }
+  .livro { max-width: 820px; margin: 0 auto; }
+  .titulo { font-size: 1.9rem; font-weight: 800; background: none; border: 0; width: 100%; padding: 0; outline: none; }
+  .rotulo { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--areia); margin: 0 0 .2rem; }
+  .props { display: grid; grid-template-columns: 140px 1fr; gap: .5rem 1rem; margin: 1rem 0 1.4rem; font-size: .92rem; align-items: center; }
+  .props span:nth-child(odd) { color: var(--texto-suave); }
+  .props input, .props textarea { background: #ffffff08; border: 1px solid var(--borda); border-radius: 8px; padding: .4rem .6rem; width: 100%; box-sizing: border-box; }
+  .chave { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; }
+  .chave i { width: 34px; height: 20px; border-radius: 99px; background: #6fc28a; position: relative; }
+  .chave i::after { content: ""; position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  hr { border: 0; border-top: 1px solid var(--borda); margin: 1.2rem 0; }
+  h3 { margin: 0 0 .7rem; font-size: 1.05rem; }
+
+  .cena-linha { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: .7rem; align-items: center; padding: .7rem .8rem;
+                border: 1px solid var(--borda); border-radius: 12px; margin-bottom: .5rem; cursor: pointer; background: #ffffff05; }
+  .cena-linha:hover { border-color: var(--areia); }
+  .cena-linha .n { font-weight: 800; color: var(--areia); text-align: center; }
+  .cena-linha small { display: block; color: var(--texto-suave); }
+  .selo { justify-self: end; white-space: nowrap; font-family: system-ui, sans-serif; font-size: .75rem; padding: .15rem .55rem; border-radius: 99px; border: 1px solid var(--borda); }
+  .selo.combate { border-color: #e05a5a; color: #e07a7a; }
+  .selo.final { border-color: var(--primaria); color: var(--primaria); }
+  .nova { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .8rem; }
+  .nova button { border: 1px dashed var(--areia); background: none; border-radius: 10px; padding: .55rem .9rem; cursor: pointer; }
+  .nova button:hover { background: #E9B97A1a; }
+
+  .bloco { display: flex; gap: .6rem; padding: .6rem .8rem; margin-bottom: .45rem; border-radius: 10px; border-left: 4px solid; background: #ffffff08; font-size: .9rem; }
+  .bloco b { display: block; font-size: .8rem; }
+  .narr { border-color: #bba98f; } .ev { border-color: #E08B1F; } .te { border-color: #5aa0e0; } .din { border-color: #c070e0; } .ac { border-color: #6fc28a; }
+  .mapa { height: 220px; border-radius: 12px; margin-bottom: 1rem; position: relative; border: 1px solid var(--borda);
+          background: repeating-linear-gradient(0deg, #0000 0 27px, #ffffff14 27px 28px),
+                      repeating-linear-gradient(90deg, #0000 0 27px, #ffffff14 27px 28px), #3a2a18; }
+  .mapa span { position: absolute; font-size: 1.3rem; text-align: center; line-height: 1; }
+  .mapa span small { display: block; font-size: .6rem; background: #000a; border-radius: 4px; padding: 1px 3px; margin-top: 2px; }
+  .mapa .alcance { position: absolute; border: 2px dashed #e05a5a; border-radius: 50%; background: #e05a5a14; }
+  .combate { display: grid; grid-template-columns: 1fr 250px; gap: 1rem; align-items: start; }
+  .ini { border: 1px solid var(--borda); border-radius: 12px; padding: .6rem; }
+  .ini .linha { display: grid; grid-template-columns: 1.6rem 1fr; gap: .4rem; align-items: center; padding: .35rem; border-radius: 8px; font-size: .85rem; }
+  .ini .linha.vez { outline: 2px solid var(--primaria); }
+  .barra { height: 7px; border-radius: 99px; background: #ffffff1a; overflow: hidden; margin-top: 3px; }
+  .barra i { display: block; height: 100%; }
+  .acoes { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .6rem; }
+  .acoes button { border: 1px solid var(--borda); background: #ffffff0a; border-radius: 8px; padding: .4rem .7rem; cursor: pointer; font-size: .85rem; }
+
+  .abrir-menu { display: none; }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; }
+    .menu { position: fixed; inset: 0 25% 0 0; z-index: 20; transform: translateX(-105%); transition: transform .2s; }
+    .app.menu-aberto .menu { transform: none; box-shadow: 0 0 0 100vmax #0008; }
+    .abrir-menu { display: block; border: 0; background: none; font-size: 1.3rem; padding: .3rem .5rem; cursor: pointer; }
+    .props { grid-template-columns: 1fr; gap: .2rem; }
+    .props span:nth-child(odd) { margin-top: .5rem; }
+    .combate { grid-template-columns: 1fr; }
+    .titulo { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body data-tema="toca">
+<div class="app" id="app">
+  <nav class="menu">
+    <div class="camp">🐭 As Dunas de Areia<small>você é o mestre</small></div>
+    <span class="grupo">Sessões</span>
+    <a class="on">📖 Sessão 1 — Chegada</a>
+    <a>📖 Sessão 2 — O roubo</a>
+    <a class="novo">＋ Nova sessão</a>
+    <span class="grupo">Mundo</span>
+    <a>🏛 Cenários</a>
+    <a>🧑 NPCs</a>
+    <a>🎒 Itens</a>
+    <span class="grupo">Mesa</span>
+    <a>🧙 Jogadores</a>
+    <a>📜 Histórico</a>
+    <a>⚙ Campanha</a>
+    <div class="modo"><span class="on">🛠 Oficina</span><span>🎬 Mesa</span></div>
+  </nav>
+
+  <div class="area">
+    <div class="guias" id="guias"></div>
+    <main class="pagina"><div class="livro" id="pagina"></div></main>
+  </div>
+</div>
+
+<script>
+const cenas = [
+  { id: 1, nome: 'Chegam à praça do mercado', tipo: 'normal', resumo: 'Primeira impressão da cidade, o guarda e o mercador.' },
+  { id: 2, nome: 'Noite na taverna do Javali', tipo: 'normal', resumo: 'Música, cerveja e um encapuzado no canto.' },
+  { id: 3, nome: 'Emboscada no beco', tipo: 'combate', resumo: '3 capangas × o grupo.' },
+  { id: 4, nome: 'Encerramento da sessão', tipo: 'final', resumo: 'O que fica de gancho para a próxima.' },
+];
+let abertas = [2, 3];
+let atual = 'sessao';
+const hoje = new Date().toISOString().slice(0, 10);
+
+const nomeDaGuia = (c) => (c.tipo === 'combate' ? '⚔ ' : '🎬 ') + 'Cena ' + c.id;
+const selo = (c) => c.tipo === 'combate' ? '<span class="selo combate">⚔ combate</span>'
+  : c.tipo === 'final' ? '<span class="selo final">🏁 final</span>' : '<span class="selo">🎬 normal</span>';
+
+function desenharGuias() {
+  const g = document.getElementById('guias');
+  g.innerHTML = `<button class="abrir-menu" onclick="app.classList.toggle('menu-aberto')">☰</button>
+    <div class="guia fixa ${atual === 'sessao' ? 'on' : ''}" onclick="abrir('sessao')">📖 Sessão 1</div>` +
+    abertas.map((id) => { const c = cenas.find((x) => x.id === id);
+      return `<div class="guia ${atual === id ? 'on' : ''} ${c.tipo === 'combate' ? 'tipo-combate' : ''}" onclick="abrir(${id})">
+        ${nomeDaGuia(c)}<button class="x" title="Fechar" onclick="event.stopPropagation(); fechar(${id})">✕</button></div>`; }).join('') +
+    `<div class="guia mais" onclick="criar('normal')">＋</div>`;
+}
+
+function paginaDaSessao() {
+  return `<p class="rotulo">Sessão 1</p>
+  <input class="titulo" value="Chegada a Dunas Altas">
+  <div class="props">
+    <span>📝 Resumo</span><textarea rows="2">O grupo chega à cidade, descobre o roubo no mercado e termina a noite na taverna.</textarea>
+    <span>📅 Data</span><input type="date" value="${hoje}">
+    <span>🕖 Horário</span><input type="time" value="20:00">
+    <span>🔔 Notificar jogadores</span><label class="chave"><i></i> ligado · avisa quem aceitou notificações</label>
+  </div>
+  <hr>
+  <h3>Cenas</h3>
+  ${cenas.map((c) => `<div class="cena-linha" onclick="abrir(${c.id})"><span class="n">${c.id}</span>
+     <div>${c.nome}<small>${c.resumo}</small></div>${selo(c)}</div>`).join('')}
+  <div class="nova">
+    <button onclick="criar('normal')">🎬 ＋ Cena normal</button>
+    <button onclick="criar('combate')">⚔ ＋ Cena de combate</button>
+    <button onclick="criar('final')">🏁 ＋ Cena final</button>
+  </div>`;
+}
+
+function paginaDaCena(c) {
+  const cabeca = `<p class="rotulo">Cena ${c.id} · ${c.tipo === 'combate' ? '⚔ combate' : c.tipo === 'final' ? '🏁 final' : '🎬 normal'}</p>
+    <input class="titulo" value="${c.nome}">
+    <div class="props"><span>🏛 Cenário</span><input value="${c.tipo === 'combate' ? 'Beco atrás da taverna' : 'Taverna do Javali'}">
+    <span>📝 Resumo</span><input value="${c.resumo}"></div>`;
+  if (c.tipo === 'combate') return cabeca + `
+    <div class="combate">
+      <div>
+        <div class="mapa">
+          <div class="alcance" style="left:22%;top:20%;width:120px;height:120px"></div>
+          <span style="left:30%;top:38%">🧝<small>Lia</small></span>
+          <span style="left:18%;top:60%">🛡<small>Borin</small></span>
+          <span style="left:46%;top:30%">👺<small>Capanga 1</small></span>
+          <span style="left:62%;top:55%">👺<small>Capanga 2</small></span>
+          <span style="left:78%;top:25%">👺<small>Capanga 3</small></span>
+        </div>
+        <div class="bloco narr">📜<div><b>Narração</b>Três vultos saem das sombras com porretes.</div></div>
+      </div>
+      <div class="ini"><b>Ordem dos turnos</b>
+        ${[['🧝', 'Lia', 16, 20, 1], ['👺', 'Capanga 1', 3, 11, 0], ['🛡', 'Borin', 22, 40, 0], ['👺', 'Capanga 2', 11, 11, 0], ['👺', 'Capanga 3', 11, 11, 0]]
+          .map(([i, n, v, m, vez]) => `<div class="linha ${vez ? 'vez' : ''}"><span>${i}</span><div>${n} <small>${v}/${m}</small>
+            <div class="barra"><i style="width:${v / m * 100}%;background:${v / m > .5 ? '#6fc28a' : v / m > .25 ? '#f0c040' : '#e05a5a'}"></i></div></div></div>`).join('')}
+        <div class="acoes"><button>⚔ Atacar</button><button>✨ Magia</button><button>⏭ Próximo</button><button>↩ Desfazer</button></div>
+      </div>
+    </div>`;
+  return cabeca + `
+    <div class="mapa">
+      <span style="left:20%;top:35%">🍺<small>Balcão</small></span>
+      <span style="left:50%;top:55%">🧔<small>Bêbado</small></span>
+      <span style="left:75%;top:25%">🦝<small>Encapuzado</small></span>
+    </div>
+    <div class="bloco narr">📜<div><b>Narração</b>A taverna está cheia, música alta, cheiro de cerveja.</div></div>
+    <div class="bloco din">🎰<div><b>Dinâmica · Roubo</b>Ladrão, alvo e testemunhas escolhidos na hora.</div></div>
+    <div class="bloco te">🎲<div><b>Teste</b>Percepção CD 13: notar o encapuzado no canto.</div></div>
+    <div class="bloco ac">🔀<div><b>Acontecimento</b>Se saírem pelos fundos → abre a Cena 3 (Emboscada no beco).</div></div>`;
+}
+
+function abrir(id) {
+  atual = id;
+  if (id !== 'sessao' && !abertas.includes(id)) abertas.push(id);
+  document.getElementById('pagina').innerHTML = id === 'sessao' ? paginaDaSessao() : paginaDaCena(cenas.find((c) => c.id === id));
+  desenharGuias();
+}
+function fechar(id) {
+  abertas = abertas.filter((x) => x !== id);
+  if (atual === id) abrir('sessao'); else desenharGuias();
+}
+function criar(tipo) {
+  const id = cenas.length + 1;
+  cenas.push({ id, nome: tipo === 'combate' ? 'Nova cena de combate' : tipo === 'final' ? 'Encerramento' : 'Nova cena', tipo, resumo: '' });
+  abrir(id);
+}
+const app = document.getElementById('app');
+abrir(new URLSearchParams(location.search).get('abrir') ? Number(new URLSearchParams(location.search).get('abrir')) : 'sessao');
+</script>
+</body>
+</html>
