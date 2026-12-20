@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visão do jogador — sessão ao vivo, combate, diário e mundo</title>
+<link rel="stylesheet" href="../../css/style.css">
+<style>
+  body { margin: 0; color: var(--texto); font-family: system-ui, sans-serif; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .app { display: grid; grid-template-columns: 200px 1fr; min-height: 100vh; }
+
+  .menu { background: #0e0c0acc; border-right: 1px solid var(--borda); padding: .8rem .6rem; display: flex; flex-direction: column; gap: .15rem; }
+  .menu .eu { display: flex; gap: .6rem; align-items: center; padding: .3rem .5rem .9rem; }
+  .menu .eu .ret { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 1.4rem; background: #E9B97A33; border: 2px solid var(--areia); }
+  .menu .eu small { display: block; color: var(--texto-suave); }
+  .menu a { display: flex; gap: .5rem; align-items: center; padding: .5rem .6rem; border-radius: 8px; color: var(--texto-suave); text-decoration: none; }
+  .menu a.on { background: #E9B97A26; color: var(--primaria); font-weight: 700; }
+  .ao-vivo { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: #e05a5a; box-shadow: 0 0 0 3px #e05a5a40; }
+
+  .tela { padding: 1rem; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) 280px; align-items: start; }
+  .tela > * { min-width: 0; }
+  .tela .mapa-cena { grid-row: span 2; }
+  .cartao { background: var(--cartao); border: 1px solid var(--borda); border-radius: 12px; padding: .9rem; }
+  .rotulo { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--areia); margin: 0 0 .3rem; }
+  h2 { margin: 0 0 .4rem; font-size: 1.3rem; }
+
+  /* Cena de interpretação */
+  .imagem-cena { height: 240px; border-radius: 12px; display: flex; align-items: flex-end; padding: 1rem; margin-bottom: .8rem;
+                 background: radial-gradient(circle at 30% 30%, #f0a04055, transparent 60%), linear-gradient(160deg, #5a3a1a, #1d130a); font-size: 3rem; }
+  .narra { font-size: 1.05rem; line-height: 1.5; border-left: 3px solid var(--areia); padding-left: .8rem; margin: 0 0 1rem; }
+  .cartas { display: flex; gap: .7rem; flex-wrap: wrap; }
+
+  /* Carta de NPC */
+  .carta { width: 132px; border-radius: 12px; padding: 6px; background: linear-gradient(160deg, var(--cor), #1a140e); position: relative; }
+  .carta .face { border-radius: 8px; background: #120e0a; padding: .5rem; text-align: center; }
+  .carta .ret { height: 84px; display: grid; place-items: center; font-size: 2.6rem; border-radius: 6px; background: #ffffff0d; }
+  .carta b { display: block; font-size: .85rem; margin-top: .35rem; }
+  .carta small { color: var(--texto-suave); font-size: .72rem; }
+  .carta .papel { position: absolute; top: -8px; right: -6px; font-size: .62rem; padding: .1rem .4rem; border-radius: 99px; background: var(--cor); color: #120e0a; font-weight: 800; }
+  .aliado { --cor: #6fc28a; } .neutro { --cor: #E9B97A; } .inimigo { --cor: #e05a5a; } .chefe { --cor: #c070e0; }
+  .anim-respirar .ret { animation: respirar 3s ease-in-out infinite; }
+  .anim-flutuar .ret { animation: flutuar 2.6s ease-in-out infinite; }
+  .anim-aura { box-shadow: 0 0 0 0 var(--cor); animation: aura 2s infinite; }
+  .nova::after { content: "novo!"; position: absolute; top: -8px; left: -6px; font-size: .62rem; padding: .1rem .4rem; border-radius: 99px; background: var(--primaria); color: #120e0a; font-weight: 800; }
+  @keyframes respirar { 50% { transform: scale(1.06); } }
+  @keyframes flutuar { 50% { transform: translateY(-6px); } }
+  @keyframes aura { 70% { box-shadow: 0 0 0 10px #0000; } }
+
+  /* Combate */
+  .mapa { height: 380px; border-radius: 12px; position: relative; border: 1px solid var(--borda);
+          background: repeating-linear-gradient(0deg, #0000 0 37px, #ffffff14 37px 38px),
+                      repeating-linear-gradient(90deg, #0000 0 37px, #ffffff14 37px 38px), #2e2214; }
+  .boneco { position: absolute; transform: translate(-50%, -50%); text-align: center; font-size: 1.6rem; line-height: 1; border: 0; background: none; padding: 0; }
+  .boneco small { display: block; font-size: .62rem; background: #000b; border-radius: 4px; padding: 1px 4px; margin-top: 2px; }
+  .boneco.alvo { filter: drop-shadow(0 0 6px #e05a5a); animation: pulsa 1s infinite; }
+  .boneco.fora { opacity: .4; }
+  @keyframes pulsa { 50% { transform: translate(-50%, -50%) scale(1.15); } }
+  .alcance { position: absolute; border: 2px dashed #f0c040; border-radius: 50%; background: #f0c04012; transform: translate(-50%, -50%); pointer-events: none; }
+  .balao { position: absolute; transform: translate(-50%, -140%) rotate(-6deg); font-weight: 900; font-size: 1.6rem; padding: .2rem .7rem;
+           border-radius: 12px; border: 3px solid #120e0a; animation: estoura .9s ease-out forwards; pointer-events: none; }
+  .balao.tchak { background: #f0c040; color: #120e0a; } .balao.plao { background: #bba98f; color: #120e0a; }
+  @keyframes estoura { 0% { transform: translate(-50%, -100%) scale(.3); } 25% { transform: translate(-50%, -140%) scale(1.15) rotate(-6deg); } 100% { transform: translate(-50%, -170%) scale(1) rotate(-6deg); opacity: 0; } }
+
+  .ini .linha { display: grid; grid-template-columns: 1.6rem 1fr; gap: .4rem; align-items: center; padding: .4rem; border-radius: 8px; font-size: .85rem; }
+  .ini .linha.vez { outline: 2px solid var(--primaria); background: #f0c04014; }
+  .barra { height: 7px; border-radius: 99px; background: #ffffff1a; overflow: hidden; margin-top: 3px; }
+  .barra i { display: block; height: 100%; }
+  .estado { font-size: .72rem; color: var(--texto-suave); }
+
+  .minha-vez { display: flex; flex-direction: column; gap: .6rem; }
+  .minha-vez .pv { display: flex; justify-content: space-between; font-size: .9rem; }
+  .acoes { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+  .acoes button { border: 1px solid var(--borda); background: #ffffff0a; border-radius: 10px; padding: .55rem .4rem; text-align: left; font-size: .85rem; }
+  .acoes button small { display: block; color: var(--texto-suave); font-size: .72rem; }
+  .acoes button.on { border-color: var(--primaria); background: #f0c04022; }
+  .dica { font-size: .85rem; color: var(--primaria); min-height: 1.2em; }
+  .registro { font-size: .8rem; color: var(--texto-suave); border-top: 1px solid var(--borda); padding-top: .5rem; }
+
+  /* Diário / mundo */
+  .abas-int { display: flex; gap: .3rem; margin-bottom: .8rem; flex-wrap: wrap; }
+  .abas-int span { padding: .35rem .8rem; border-radius: 99px; border: 1px solid var(--borda); font-size: .85rem; }
+  .abas-int span.on { background: var(--primaria); color: #120e0a; font-weight: 700; border-color: var(--primaria); }
+  .relacao { display: grid; grid-template-columns: 132px 1fr; gap: 1rem; align-items: start; padding: .8rem 0; border-bottom: 1px solid var(--borda); }
+  .afinidade { font-size: 1.1rem; letter-spacing: .1em; }
+  .relacao p { margin: .3rem 0; font-size: .9rem; }
+  .relacao .comum { font-size: .8rem; color: var(--texto-suave); }
+  .bloqueado { opacity: .45; filter: grayscale(1); }
+
+  .barra-baixo { display: none; }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; padding-bottom: 62px; }
+    .menu { display: none; }
+    .tela { grid-template-columns: 1fr; padding: .6rem; }
+    .mapa { height: 300px; }
+    .ini { order: -1; }
+    .tela .mapa-cena { grid-row: auto; }
+    .ini .lista { display: flex; gap: .3rem; overflow-x: auto; }
+    .ini .linha { min-width: 92px; grid-template-columns: 1.4rem 1fr; }
+    .ini .estado-longo { display: none; }
+    .barra-baixo { display: flex; position: fixed; bottom: 0; left: 0; right: 0; justify-content: space-around; background: #141210f2;
+                   border-top: 1px solid var(--borda); padding: .3rem; z-index: 5; }
+    .barra-baixo a { display: flex; flex-direction: column; align-items: center; font-size: .65rem; color: var(--texto-suave); text-decoration: none; padding: .2rem .4rem; }
+    .barra-baixo a.on { color: var(--primaria); font-weight: 700; }
+    .barra-baixo a span { font-size: 1.2rem; }
+    .relacao { grid-template-columns: 100px 1fr; }
+    .relacao .carta { width: 100px; }
+    .imagem-cena { height: 170px; }
+  }
+</style>
+</head>
+<body data-tema="toca">
+<div class="app">
+  <nav class="menu">
+    <div class="eu"><span class="ret">🧝</span><div><b>Lia</b><small>Ladina · nível 3</small></div></div>
+    <a id="m-sessao" href="?ver=cena">🎬 Sessão <span class="ao-vivo"></span></a>
+    <a href="#">🧙 Personagem</a>
+    <a id="m-diario" href="?ver=diario">📔 Diário</a>
+    <a id="m-mundo" href="?ver=mundo">🌍 Mundo</a>
+    <a href="#">💬 Conversa</a>
+  </nav>
+  <main class="tela" id="tela"></main>
+</div>
+<nav class="barra-baixo">
+  <a id="b-sessao" href="?ver=cena"><span>🎬</span>Sessão</a>
+  <a href="#"><span>🧙</span>Personagem</a>
+  <a id="b-diario" href="?ver=diario"><span>📔</span>Diário</a>
+  <a id="b-mundo" href="?ver=mundo"><span>🌍</span>Mundo</a>
+  <a href="#"><span>💬</span>Conversa</a>
+</nav>
+
+<script>
+const carta = (ic, nome, sub, papel, extra = '') =>
+  `<div class="carta ${papel} ${extra}"><span class="papel">${papel}</span><div class="face"><div class="ret">${ic}</div><b>${nome}</b><small>${sub}</small></div></div>`;
+
+const telas = {
+  cena: () => `
+    <section class="cartao">
+      <p class="rotulo">Sessão 1 · ao vivo · Cena 2</p>
+      <h2>Noite na taverna do Javali</h2>
+      <div class="imagem-cena">🍺</div>
+      <p class="narra">A taverna está cheia, a música alta e o cheiro de cerveja forte. No canto, um encapuzado não tira os olhos de vocês.</p>
+      <p class="rotulo">Quem está aqui</p>
+      <div class="cartas">
+        ${carta('🧔', 'Gaspar', 'taverneiro', 'neutro', 'anim-respirar')}
+        ${carta('🥴', 'Bêbado', 'cliente', 'neutro', 'anim-respirar')}
+        ${carta('🦝', '???', 'encapuzado', 'inimigo', 'anim-aura nova')}
+      </div>
+    </section>
+    <aside class="cartao">
+      <p class="rotulo">O que posso fazer</p>
+      <div class="acoes" style="grid-template-columns:1fr">
+        <button>🎲 Rolar um teste<small>o mestre pediu: Percepção</small></button>
+        <button>🤏 Tentar roubar<small>escolher alvo</small></button>
+        <button>💬 Falar com alguém<small>abre a conversa</small></button>
+      </div>
+      <p class="registro">⚡ O mestre lançou: “Um copo se quebra no balcão.”</p>
+    </aside>`,
+
+  combate: () => `
+    <section class="cartao mapa-cena">
+      <p class="rotulo">Sessão 1 · ao vivo · Cena 3 · ⚔ combate</p>
+      <h2>Emboscada no beco</h2>
+      <div class="mapa" id="mapa">
+        <div class="alcance" id="alcance" style="left:34%;top:45%;width:230px;height:230px;display:none"></div>
+        <button class="boneco" style="left:34%;top:45%">🧝<small>Lia (você)</small></button>
+        <button class="boneco" style="left:20%;top:70%">🛡<small>Borin</small></button>
+        <button class="boneco inimigo" data-perto="1" style="left:48%;top:32%">👺<small>Capanga 1</small></button>
+        <button class="boneco inimigo" data-perto="1" style="left:44%;top:62%">👺<small>Capanga 2</small></button>
+        <button class="boneco inimigo" data-perto="0" style="left:80%;top:24%">👺<small>Capanga 3</small></button>
+      </div>
+    </section>
+    <aside class="cartao ini">
+      <p class="rotulo">Ordem dos turnos · rodada 2</p>
+      <div class="lista">
+        <div class="linha vez"><span>🧝</span><div>Lia <small>14/20</small><div class="barra"><i style="width:70%;background:#6fc28a"></i></div></div></div>
+        <div class="linha"><span>👺</span><div>Capanga 1<div class="estado">🩸 ferido</div></div></div>
+        <div class="linha"><span>🛡</span><div>Borin <small>22/40</small><div class="barra"><i style="width:55%;background:#f0c040"></i></div></div></div>
+        <div class="linha"><span>👺</span><div>Capanga 2<div class="estado">ileso</div></div></div>
+        <div class="linha"><span>👺</span><div>Capanga 3<div class="estado">ileso</div></div></div>
+      </div>
+    </aside>
+    <aside class="cartao vez">
+      <div class="minha-vez">
+        <b>⭐ Sua vez, Lia!</b>
+        <div class="acoes">
+          <button data-alc="1">🗡 Adaga<small>+5 · 1d4+3 · corpo a corpo</small></button>
+          <button data-alc="2">🏹 Arco curto<small>+5 · 1d6+3 · 24 m</small></button>
+          <button>🧪 Item<small>poção de cura</small></button>
+          <button>⏭ Encerrar turno</button>
+        </div>
+        <div class="dica" id="dica">Escolha um ataque.</div>
+        <div class="registro" id="registro">Rodada 1 · Borin acertou o Capanga 1 (TCHAK!).</div>
+      </div>
+    </aside>`,
+
+  diario: () => `
+    <section class="cartao" style="grid-column:1/-1">
+      <p class="rotulo">Diário de Lia</p>
+      <div class="abas-int"><span>Enredo</span><span class="on">Relações</span><span>Histórico</span><span>Anotações</span></div>
+      <div class="relacao">${carta('🛡', 'Borin', 'guerreiro · jogador', 'aliado')}
+        <div><b>Borin</b> <span class="afinidade">❤️❤️🤍</span>
+          <p>Salvou a minha vida no beco. Ronca alto.</p>
+          <p class="comum">Em comum: os dois foram expulsos da Guilda · 3 sessões juntos · 2 combates</p></div></div>
+      <div class="relacao">${carta('🧔', 'Gaspar', 'taverneiro', 'neutro', 'anim-respirar')}
+        <div><b>Gaspar</b> <span class="afinidade">❤️🤍🤍</span>
+          <p>Deu um quarto de graça. Sabe de tudo que acontece na cidade.</p>
+          <p class="comum">Conhecido na Sessão 1 · Cena 2</p></div></div>
+      <div class="relacao">${carta('🦝', 'O encapuzado', 'desconhecido', 'inimigo', 'anim-aura')}
+        <div><b>O encapuzado</b> <span class="afinidade">💔</span>
+          <p>Seguiu a gente até o beco. Quem mandou?</p>
+          <p class="comum">Visto na Sessão 1 · liberado pelo mestre agora</p></div></div>
+    </section>`,
+
+  mundo: () => `
+    <section class="cartao" style="grid-column:1/-1">
+      <p class="rotulo">O que vocês sabem do mundo</p>
+      <div class="abas-int"><span class="on">Tudo</span><span>Lugares</span><span>Pessoas</span><span>Facções</span><span>Lendas</span></div>
+      <div class="cartas">
+        ${carta('🏛', 'Dunas Altas', 'cidade', 'neutro')}
+        ${carta('🍺', 'Taverna do Javali', 'lugar', 'neutro')}
+        ${carta('🗡', 'Os Ratos de Areia', 'facção', 'inimigo', 'nova anim-aura')}
+        ${carta('🧔', 'Gaspar', 'taverneiro', 'neutro')}
+        <div class="carta neutro bloqueado"><div class="face"><div class="ret">❔</div><b>???</b><small>ainda não liberado</small></div></div>
+        <div class="carta neutro bloqueado"><div class="face"><div class="ret">❔</div><b>???</b><small>ainda não liberado</small></div></div>
+      </div>
+    </section>`,
+};
+
+const ver = new URLSearchParams(location.search).get('ver') || 'cena';
+document.getElementById('tela').innerHTML = telas[ver]();
+const lugar = ver === 'combate' || ver === 'cena' ? 'sessao' : ver;
+document.getElementById('m-' + lugar)?.classList.add('on');
+document.getElementById('b-' + lugar)?.classList.add('on');
+
+if (ver === 'combate') {
+  const dica = document.getElementById('dica'), registro = document.getElementById('registro'), mapa = document.getElementById('mapa');
+  let ataque = null;
+  document.querySelectorAll('[data-alc]').forEach((b) => b.onclick = () => {
+    document.querySelectorAll('[data-alc]').forEach((x) => x.classList.remove('on'));
+    b.classList.add('on'); ataque = b.firstChild.textContent.trim();
+    const curto = b.dataset.alc === '1';
+    const al = document.getElementById('alcance'); al.style.display = 'block';
+    al.style.width = al.style.height = curto ? '120px' : '520px';
+    document.querySelectorAll('.inimigo').forEach((i) => {
+      const pode = !curto || i.dataset.perto === '1';
+      i.classList.toggle('alvo', pode); i.classList.toggle('fora', !pode);
+    });
+    dica.textContent = curto ? 'Toque num inimigo ao alcance (os outros estão longe).' : 'Todos ao alcance do arco. Toque num alvo.';
+  });
+  document.querySelectorAll('.inimigo').forEach((i) => i.onclick = () => {
+    if (!ataque || !i.classList.contains('alvo')) return;
+    const d20 = 1 + Math.floor(Math.random() * 20), total = d20 + 5, acertou = d20 === 20 || total >= 13;
+    const b = document.createElement('div');
+    b.className = 'balao ' + (acertou ? 'tchak' : 'plao');
+    b.textContent = d20 === 20 ? 'CRÍTICO!' : acertou ? 'TCHAK!' : 'PLÃO…';
+    b.style.left = i.style.left; b.style.top = i.style.top; mapa.appendChild(b); setTimeout(() => b.remove(), 1000);
+    const dano = acertou ? 3 + 1 + Math.floor(Math.random() * 4) : 0;
+    const nome = i.querySelector('small').textContent;
+    registro.textContent = `Você atacou ${nome} com ${ataque}: ${d20}+5 = ${total} → ${acertou ? 'acertou, ' + dano + ' de dano' : 'errou'}. (vai para o seu Diário)`;
+    dica.textContent = '';
+  });
+}
+</script>
+</body>
+</html>
