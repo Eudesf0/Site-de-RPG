@@ -201,3 +201,29 @@ quem levou o quê.
 - **Jogador × jogador** só vale se o **pacto da campanha** tiver a opção "roubos entre jogadores".
 - O item só muda de ficha pela função do banco, como as rolagens: ninguém inventa o resultado.
 - O mestre pode desfazer um roubo.
+
+## 13. O que o jogador vê numa cena normal (decisão de 20/12/2026)
+
+- **As cartas de NPC são ferramenta do mestre.** O lado de encenação (o que o NPC quer, esconde, sabe)
+  **não aparece** para o jogador. Ele só conhece alguém pelo que acontece na mesa (e pelo Diário, se o mestre liberar).
+- **O jogador vê só o que o mestre deixou visível.** Na prática, isso é o **mapa do cenário**, se o mestre preparou um:
+  os locais, os bonecos e os itens que ele marcou como visíveis.
+- **Sem mapa**, a tela do jogador fica simples: o nome da cena, o texto que o mestre quiser mostrar
+  (ou uma imagem, se ele escolher) e os pedidos de teste. O resto acontece na conversa e na voz.
+- **A ficha fica aberta ao lado**, para rolar o que o mestre pedir sem trocar de tela.
+
+## 14. Itens no mapa (tamanho padrão)
+
+- O site tem uma **biblioteca de itens prontos para o mapa**: pergaminho, chave, baú, poção, moeda, espada,
+  livro, armadilha… Todos no **mesmo estilo** e no **tamanho da grade**.
+- Tamanhos: **miúdo** (¼ de quadrado, por exemplo uma chave), **pequeno** (1 quadrado, um pergaminho),
+  **grande** (2×2, um baú grande ou uma carroça). O item se ajusta sozinho à grade de cada mapa.
+- O mestre arrasta o item para o mapa e escolhe: **visível** ou **escondido**.
+- O item escondido pode ficar ligado a um **bloco de Teste**: *"Investigação CD 12 → se passar, revela o Pergaminho"*.
+
+**Exemplo:**
+1. O mestre pede **Investigação** e o pedido aparece na tela do jogador, com a perícia já destacada na ficha.
+2. O jogador toca em rolar. O banco rola e aparece **SUCESSO!** (ou **FALHA**) bem grande, como num jogo.
+3. Se passou, o **pergaminho surge no mapa** com um brilho. O jogador toca nele → **"Pegar"** → vai para o equipamento
+   da ficha (se o pacto deixar) e fica no histórico: *"Sessão 1 · Cena 2 · encontrou um pergaminho velho"*.
+4. O mestre pode revelar só para quem passou, ou para todos.

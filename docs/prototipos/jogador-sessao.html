@@ -47,6 +47,25 @@
   @keyframes flutuar { 50% { transform: translateY(-6px); } }
   @keyframes aura { 70% { box-shadow: 0 0 0 10px #0000; } }
 
+  .local { position: absolute; transform: translate(-50%, -50%); font-size: .75rem; background: #000a; border: 1px solid var(--borda); border-radius: 6px; padding: 2px 6px; }
+  .item { position: absolute; width: 38px; height: 38px; transform: translate(-50%, -50%); display: grid; place-items: center; font-size: 1.5rem; cursor: pointer;
+          border-radius: 8px; background: #f0c04022; border: 2px solid #f0c040; animation: surge .6s ease-out; }
+  .item.escondido { display: none; }
+  .item::after { content: ""; position: absolute; inset: -8px; border-radius: 12px; box-shadow: 0 0 14px #f0c040; animation: brilha 1.2s infinite alternate; }
+  @keyframes surge { from { transform: translate(-50%, -50%) scale(0) rotate(-40deg); } }
+  @keyframes brilha { from { opacity: .3; } }
+  .faixa-resultado { min-height: 0; text-align: center; font-weight: 900; font-size: 2rem; letter-spacing: .05em; }
+  .faixa-resultado.ok { color: #6fc28a; animation: estoura2 .5s ease-out; }
+  .faixa-resultado.ruim { color: #e07a7a; animation: estoura2 .5s ease-out; }
+  @keyframes estoura2 { from { transform: scale(2); opacity: 0; } }
+  .pedido { padding: .6rem .7rem; border-radius: 10px; background: #5aa0e01f; border: 1px solid #5aa0e0; font-size: .9rem; }
+  .pericias { display: grid; gap: .35rem; }
+  .pericias button { display: flex; justify-content: space-between; border: 1px solid var(--borda); background: #ffffff08; border-radius: 8px; padding: .45rem .6rem; }
+  .pericias .pedida { border-color: #5aa0e0; background: #5aa0e026; animation: pulsa2 1.2s infinite; }
+  @keyframes pulsa2 { 50% { box-shadow: 0 0 0 4px #5aa0e033; } }
+  .mochila { margin: 0; padding-left: 1.1rem; font-size: .9rem; line-height: 1.7; }
+  .mochila .novo { color: var(--primaria); font-weight: 700; }
+
   /* Combate */
   .mapa { height: 380px; border-radius: 12px; position: relative; border: 1px solid var(--borda);
           background: repeating-linear-gradient(0deg, #0000 0 37px, #ffffff14 37px 38px),
@@ -135,27 +154,39 @@ const carta = (ic, nome, sub, papel, extra = '') =>
 
 const telas = {
   cena: () => `
-    <section class="cartao">
+    <section class="cartao mapa-cena">
       <p class="rotulo">Sessão 1 · ao vivo · Cena 2</p>
       <h2>Noite na taverna do Javali</h2>
-      <div class="imagem-cena">🍺</div>
-      <p class="narra">A taverna está cheia, a música alta e o cheiro de cerveja forte. No canto, um encapuzado não tira os olhos de vocês.</p>
-      <p class="rotulo">Quem está aqui</p>
-      <div class="cartas">
-        ${carta('🧔', 'Gaspar', 'taverneiro', 'neutro', 'anim-respirar')}
-        ${carta('🥴', 'Bêbado', 'cliente', 'neutro', 'anim-respirar')}
-        ${carta('🦝', '???', 'encapuzado', 'inimigo', 'anim-aura nova')}
+      <div class="mapa" id="mapa">
+        <span class="local" style="left:18%;top:22%">🍺 Balcão</span>
+        <span class="local" style="left:70%;top:75%">🚪 Porta dos fundos</span>
+        <button class="boneco" style="left:30%;top:55%">🧝<small>Lia (você)</small></button>
+        <button class="boneco" style="left:42%;top:68%">🛡<small>Borin</small></button>
+        <div class="item escondido" id="pergaminho" style="left:62%;top:38%" title="Pergaminho velho">📜</div>
       </div>
+      <div class="faixa-resultado" id="resultado"></div>
     </section>
     <aside class="cartao">
-      <p class="rotulo">O que posso fazer</p>
-      <div class="acoes" style="grid-template-columns:1fr">
-        <button>🎲 Rolar um teste<small>o mestre pediu: Percepção</small></button>
-        <button>🤏 Tentar roubar<small>escolher alvo</small></button>
-        <button>💬 Falar com alguém<small>abre a conversa</small></button>
+      <p class="rotulo">Pedido do mestre</p>
+      <div class="pedido">🔎 <b>Investigação</b> · role para procurar pistas na mesa vazia</div>
+      <p class="rotulo" style="margin-top:1rem">Minha ficha · perícias</p>
+      <div class="pericias">
+        <button>Atletismo <b>+1</b></button>
+        <button>Furtividade <b>+5</b></button>
+        <button class="pedida" id="rolar">🎲 Investigação <b>+4</b></button>
+        <button>Percepção <b>+3</b></button>
       </div>
-      <p class="registro">⚡ O mestre lançou: “Um copo se quebra no balcão.”</p>
+      <p class="rotulo" style="margin-top:1rem">Mochila</p>
+      <ul class="mochila" id="mochila"><li>🗡 Adaga</li><li>🏹 Arco curto</li><li>🧪 Poção de cura</li></ul>
     </aside>`,
+
+  semmapa: () => `
+    <section class="cartao" style="grid-column:1/-1;text-align:center;padding:2.5rem 1rem">
+      <p class="rotulo">Sessão 1 · ao vivo · Cena 1</p>
+      <h2>Chegam à praça do mercado</h2>
+      <p class="narra" style="max-width:560px;margin:1rem auto;text-align:left">O mestre está narrando. Preste atenção na conversa e na voz.</p>
+      <p class="estado">Sem mapa nesta cena · quando o mestre pedir um teste, ele aparece aqui.</p>
+    </section>`,
 
   combate: () => `
     <section class="cartao mapa-cena">
@@ -229,10 +260,26 @@ const telas = {
 
 const ver = new URLSearchParams(location.search).get('ver') || 'cena';
 document.getElementById('tela').innerHTML = telas[ver]();
-const lugar = ver === 'combate' || ver === 'cena' ? 'sessao' : ver;
+const lugar = ['combate', 'cena', 'semmapa'].includes(ver) ? 'sessao' : ver;
 document.getElementById('m-' + lugar)?.classList.add('on');
 document.getElementById('b-' + lugar)?.classList.add('on');
 
+if (ver === 'cena') {
+  const r = document.getElementById('resultado'), item = document.getElementById('pergaminho');
+  document.getElementById('rolar').onclick = () => {
+    const d20 = 1 + Math.floor(Math.random() * 20), ok = d20 + 4 >= 12;
+    r.className = 'faixa-resultado ' + (ok ? 'ok' : 'ruim');
+    r.textContent = (ok ? 'SUCESSO!' : 'FALHA') + `  ${d20}+4 = ${d20 + 4}`;
+    document.getElementById('rolar').classList.remove('pedida');
+    if (ok) item.classList.remove('escondido');
+  };
+  item.onclick = () => {
+    if (!confirm('Pegar o Pergaminho velho?')) return;
+    item.remove();
+    document.getElementById('mochila').insertAdjacentHTML('beforeend', '<li class="novo">📜 Pergaminho velho · novo!</li>');
+    r.className = 'faixa-resultado'; r.textContent = '';
+  };
+}
 if (ver === 'combate') {
   const dica = document.getElementById('dica'), registro = document.getElementById('registro'), mapa = document.getElementById('mapa');
   let ataque = null;
