@@ -30,6 +30,7 @@ Configuração única no GitHub: **Settings → Pages → Build and deployment �
 
 ## Documentação de estudo
 
+- [`docs/OBJETIVO-DO-PROJETO.md`](docs/OBJETIVO-DO-PROJETO.md) — para que o projeto existe, onde cada coisa é guardada (Supabase × R2) e o plano de clean code.
 - [`docs/ESTUDO-APLICADO.md`](docs/ESTUDO-APLICADO.md) — diário: o que foi feito em cada etapa e o conceito estudado.
 - [`docs/MELHORIAS.md`](docs/MELHORIAS.md) — lista de melhorias da ficha: feitas, próximas e futuras.
 - [`docs/PLANO-VS-REALIDADE.md`](docs/PLANO-VS-REALIDADE.md) — o plano dos 13 blocos comparado com o que existe no código.
