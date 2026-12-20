@@ -121,13 +121,66 @@ Cenário **sem mapa**: mostra só a imagem representativa (por exemplo, a fachad
 Tudo isso entra numa **migração 008** nova. Nada do que existe se perde: as cenas de hoje ficam num
 acontecimento "Geral" criado sozinho.
 
-## 8. Perguntas para você decidir (com a minha sugestão)
+## 8. Decisões do DM MASTERS (20/12/2026)
 
-1. **Evento e Dinâmica** (abas de hoje) viram **momentos** dentro da cena? *Sugestão: sim. Somem as abas,
-   e o momento ganha o tipo: narração, evento, teste (dinâmica), combate.*
-2. Um **NPC pode estar em duas cenas** da mesma sessão com variações diferentes? *Sugestão: sim.*
-3. O **acontecimento** é obrigatório? *Sugestão: não. Sessão curta pode ir direto às cenas
-   (ficam num acontecimento "Geral" invisível).*
-4. Quantas **abas** a Oficina mantém? *Sugestão: 6. Visão geral (roteiro: acontecimentos → cenas) ·
-   🗺 Palco (cenário + mapa) · 🌍 Mundo (cenários, NPCs, itens, com filtro) · 🧙 Jogadores · 📜 Histórico ·
-   ⚙ Campanha.* Hoje são 11.
+1. **Evento e Dinâmica viram momentos** dentro da cena. ✅
+2. **Um NPC aparece em várias cenas, com variações diferentes**, se o mestre quiser
+   (o padeiro vendendo pão na praça de dia; o mesmo padeiro apanhando no beco à noite). ✅
+3. **Acontecimento não é obrigatório.** Ele é um **bloco** que o mestre encaixa onde quiser (seção 10). ✅
+4. **Abas: horizontal ou vertical?** Ainda em aberto. Vamos comparar num protótipo antes de decidir.
+
+## 9. Princípio: ferramentas, não trilhos
+
+A Oficina **não escreve a campanha**: o mestre escreve. O site dá **peças, atalhos e contas prontas**
+(rolar, somar dano, sortear um item), mas nada é obrigatório e nada acontece sem o mestre mandar.
+Todo campo é opcional; todo gatilho é um botão do mestre; todo número pode ser mudado na hora.
+
+## 10. Acontecimentos como blocos (estilo programação por blocos)
+
+A cena é uma pilha de **blocos** que o mestre monta e reorganiza arrastando:
+
+| Bloco | Para quê | Exemplo |
+| --- | --- | --- |
+| 📜 Narração | texto para ler ou resumir | "A praça está cheia de barracas…" |
+| ⚡ Evento | algo acontece | "Um grito vem do beco" |
+| 🎲 Teste | pede uma perícia, com CD | Percepção CD 12 |
+| 🎰 Dinâmica | minigame pronto (roubo, barganha…) | Roubar o bêbado |
+| ⚔ Combate | abre o tabuleiro com os lados prontos | Ladrões × grupo |
+| 🔀 Acontecimento | **caminho opcional**: "se os jogadores forem para…" leva a outra cena ou cenário | "Se forem para o lado contrário → Padeiro assaltado no beco (noite)" |
+
+O 🔀 pode ter dentro dele outros blocos, como um "se" da programação. Se os jogadores não forem
+por ali, ele fica guardado sem uso (e pode ser reaproveitado em outra sessão).
+
+## 11. Tabuleiro de combate (o "board game" do mestre)
+
+O que mais atrasa o mestre numa luta grande: lembrar a vida de todo mundo, de quem é a vez e quem
+alcança quem. O tabuleiro resolve isso **na tela**:
+
+- **Barra lateral de iniciativa:** todos na ordem dos turnos, cada um com a **barra de vida** (verde → vermelho),
+  CA e condições (caído, envenenado…). Jogadores e NPCs juntos. Quem está na vez fica destacado.
+- **Bonecos no mapa** com a vida em cima. O mestre arrasta, e o site mede o alcance pela grade.
+- **Turno do NPC em 3 toques:** escolhe o NPC → escolhe o ataque da carta ⚔ → os alvos ao alcance acendem →
+  toca no alvo → o banco rola o ataque e o dano → a vida cai sozinha → TCHAK! / PLÃO…
+- **Grupos iguais:** "6 goblins" entram de uma vez, numerados (Goblin 1…6), cada um com a própria vida.
+- **Botão desfazer** na última ação, porque mestre também erra.
+- **Tudo vai para o histórico** do combate e o diário de cada personagem.
+- Vida dos jogadores: segue o pacto (o mestre só mexe se o pacto deixar).
+
+## 12. Dinâmica de roubo (minigame visual)
+
+Exemplo: o ladino tenta roubar o bêbado na taverna.
+
+1. **O mestre lança a dinâmica** e escolhe o alvo (o bêbado). O site já sugere **vantagem**
+   (a variação "bêbado" pode marcar "distraído"). O mestre pode tirar ou trocar.
+2. **O jogador rola Furtividade** contra a CD que o mestre definiu.
+3. **Falhou:** o mestre decide a consequência (o bêbado grita, os guardas olham…). Com dado muito baixo,
+   o site lembra o mestre de uma penalidade opcional.
+4. **Passou:** abre o **checklist do que roubar**:
+   - **"Só o ouro"** → o site rola a quantia pela regra do mestre (por exemplo, `2d6` peças de ouro);
+   - **um item que ele viu** → pega aquele item;
+   - **"Qualquer coisa"** → a **roleta** gira com os itens do bêbado (estilo caça-níquel), e o sorteado cai na
+     bolsa do jogador.
+5. O item **sai do NPC e entra na ficha do jogador** (se o pacto deixar o mestre mexer no equipamento),
+   e o roubo fica no histórico.
+
+A roleta e o checklist são ferramentas: o mestre pode pular, escolher o item na mão ou mudar a quantia.
