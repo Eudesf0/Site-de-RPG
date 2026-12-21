@@ -16,11 +16,9 @@
 .jerboa .c-bigode { fill: none; stroke-width: 1.2; }
 
 .jerboa .ac { display: none; }
-.jerboa[data-figurino="toca"] .ac-toca,
 .jerboa[data-figurino="fantasia"] .ac-fantasia,
 .jerboa[data-figurino="oitentista"] .ac-oitentista,
 .jerboa[data-figurino="cyberpunk"] .ac-cyberpunk { display: inline; }
-.jerboa .c-lenco { fill: #c4282f; stroke-width: 1.8; }
 .jerboa .c-chapeu { fill: #3b2a6e; }
 .jerboa .c-estrela { fill: #FFC928; }
 .jerboa .c-vara { fill: none; stroke: #5a3a1e; stroke-width: 2.6; }

@@ -45,6 +45,6 @@ Os outros temas (Fantasia, Arquivo 1985, Neon 2099) trocam só os valores, nunca
 - Desenho em SVG com contorno grosso (`--contorno`), cores do pelo por variável (`--pelo`, `--pelo-escuro`, `--pelo-claro`, `--rosa`).
 - Poses previstas: ocioso, pulo (feliz), triste, agindo (investiga, conjura).
 - Figurino por tema: chapéu de mago (Fantasia), fedora e lupa (Arquivo), visor e LED (Neon).
-- No site: `app/componentes/Jerboa.jsx` (o figurino vem do `[data-tema]` mais próximo; Toca usa lenço vermelho).
+- No site: `app/componentes/Jerboa.jsx` (o figurino vem do `[data-tema]` mais próximo; na Toca ele fica sem adereço). Chapéus vão na testa, inclinados para a frente, na frente das orelhas (que continuam inteiras atrás).
 - Reações ao d20 natural (`ReacaoDoD20`, estilos em `app/jerboa.css`): **20** = farma aura (chama, raios, óculos escuros caindo, "+AURA"); **1** = o dado cai na cabeça (galo, olhos em X, estrelinhas, nuvem de chuva, fica cinza).
 - Quando houver um desenho feito à mão, ele vira a referência e este guia é atualizado.
