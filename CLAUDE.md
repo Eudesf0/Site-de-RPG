@@ -22,6 +22,7 @@ Converse e escreva commits em **português**, de forma simples. Objetivo e plano
 - Imagens passam só por `criarMapa`, `urlDaImagem`, `apagarMapa` em `app/api.js` (para trocar o Storage pelo R2 sem mexer nas telas).
 - Carregamentos usam o Kit da Toca (`app/componentes/Carregando.jsx`, `docs/KIT-DA-TOCA.md`), sem inventar outro.
 - Visual próprio (deserto, ratinho, padrão mourisco). Inspiração sim, cópia de jogo ou marca existente não.
+- Antes de qualquer trabalho visual (CSS, tela, animação, mascote), ler `docs/GUIA-VISUAL.md`.
 - Sem identificador de modelo em commits.
 
 ## Jeito de escrever código

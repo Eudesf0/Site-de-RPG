@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toca do Queijo — vitrine de microinterações</title>
+<meta name="claude:search" content="Vitrine interativa de microinterações para um site de RPG de mesa com tema de deserto à noite e um mascote ratinho-do-deserto. A pessoa rola um d20, tira e cura vida, recebe uma carta de NPC, sobe de nível e salva, e troca entre quatro temas, cada um com versão clara e escura, e o mascote muda de figurino e a rolagem muda de efeito em cada tema. Parece um guia de estilo vivo ou página de componentes de um jogo.">
+<link rel="stylesheet" href="../../css/fontes.css">
+<!-- Fontes experimentais (só no protótipo; no site, só entra a que for escolhida, salva na pasta fonts) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Syncopate:wght@700&family=Michroma&family=Marcellus+SC&family=Big+Shoulders+Display:wght@700;900&family=Courier+Prime:wght@700&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Base (Toca escuro) */
+:root{color-scheme:dark;--fundo:#141210;--cartao:#1d1813;--cartao-elevado:#262017;--borda:#3a2f22;--texto:#F6E9D7;--texto-suave:#bba98f;--primaria:#FFC928;--primaria-texto:#141210;--destaque:#E08B1F;--areia:#E9B97A;--areia-escura:#B86A12;--sucesso:#8fc275;--perigo:#e0574d;--brilho:rgba(255,201,40,.35);--sombra-cor:rgba(0,0,0,.45);--fonte-titulo:"Playfair Display",Georgia,serif;--raio-p:6px;--raio-m:12px;--raio-g:20px;--dur-p:150ms;--dur-m:260ms;--dur-g:600ms;--curva-suave:cubic-bezier(.2,.7,.3,1);--curva-pulo:cubic-bezier(.34,1.56,.64,1);--mourisco:.07;--contorno:#24180f;--pelo:#E2A95E;--pelo-escuro:#B8742E;--pelo-claro:#FBEBD2;--rosa:#F2A0A0}
+/* Toca claro */
+body[data-modo=claro]{color-scheme:light;--fundo:#f5e8d2;--cartao:#fcf4e6;--cartao-elevado:#f0e0c4;--borda:#dcc29a;--texto:#2a1e12;--texto-suave:#6e5536;--primaria:#F2B200;--primaria-texto:#2a1e12;--destaque:#c8661a;--areia:#d9a35e;--areia-escura:#a65d10;--brilho:rgba(242,178,0,.35);--sombra-cor:rgba(90,60,20,.18);--mourisco:.08}
+/* Fantasia: claro = pergaminho, escuro = vinho e ouro */
+body[data-tema=fantasia]{color-scheme:light;--fundo:#f3ead8;--cartao:#fbf5e8;--cartao-elevado:#efe3c9;--borda:#d6c29b;--texto:#2b1d12;--texto-suave:#6b5238;--primaria:#8b1e1e;--primaria-texto:#fbf5e8;--destaque:#b8862b;--areia:#c79a4a;--areia-escura:#8a5a22;--brilho:rgba(184,134,43,.4);--sombra-cor:rgba(80,50,20,.18);--mourisco:.06}
+body[data-tema=fantasia][data-modo=escuro]{color-scheme:dark;--fundo:#170d10;--cartao:#211419;--cartao-elevado:#2d1b21;--borda:#4a2c33;--texto:#f3e6d0;--texto-suave:#c2a98f;--primaria:#d9a84e;--primaria-texto:#170d10;--destaque:#c0413f;--areia:#c9a15a;--areia-escura:#7a4a1f;--brilho:rgba(217,168,78,.4);--sombra-cor:rgba(0,0,0,.55);--mourisco:.07}
+/* Arquivo 1985: claro = pasta bege, escuro = noir */
+body[data-tema=arquivo]{color-scheme:light;--fundo:#e9dfc7;--cartao:#f6efdc;--cartao-elevado:#e2d5b6;--borda:#c2b28d;--texto:#1f2421;--texto-suave:#55594f;--primaria:#c4282f;--primaria-texto:#fff;--destaque:#14857e;--areia:#b3a88d;--areia-escura:#6f6752;--brilho:rgba(196,40,47,.25);--sombra-cor:rgba(40,30,10,.18);--fonte-titulo:"Courier Prime","Courier New",monospace;--mourisco:.05;--raio-m:4px;--raio-g:6px;--contorno:#111;--pelo:#a9a59c;--pelo-escuro:#6f6c66;--pelo-claro:#efeee9;--rosa:#d9a3a3}
+body[data-tema=arquivo][data-modo=escuro]{color-scheme:dark;--fundo:#111213;--cartao:#1a1b1d;--cartao-elevado:#232527;--borda:#36383b;--texto:#e8e4da;--texto-suave:#a3a097;--primaria:#d8343b;--primaria-texto:#fff;--destaque:#3fb3a9;--areia:#8d8a82;--areia-escura:#4a4b47;--brilho:rgba(216,52,59,.3);--sombra-cor:rgba(0,0,0,.6)}
+/* Neon 2099: escuro = noite, claro = laboratório */
+body[data-tema=neon]{color-scheme:light;--fundo:#eef0fb;--cartao:#ffffff;--cartao-elevado:#e3e6f7;--borda:#c5cbee;--texto:#12142a;--texto-suave:#4d5480;--primaria:#e0125a;--primaria-texto:#fff;--destaque:#0097a7;--areia:#7fd3de;--areia-escura:#5a3fd1;--brilho:rgba(0,151,167,.35);--sombra-cor:rgba(20,20,80,.15);--fonte-titulo:"Chakra Petch",sans-serif;--mourisco:.08;--raio-m:2px;--raio-g:4px;--contorno:#0b0b1e;--pelo:#bdb6e6;--pelo-escuro:#7d74b8;--pelo-claro:#f1efff;--rosa:#ff8fb3}
+body[data-tema=neon][data-modo=escuro]{color-scheme:dark;--fundo:#07080f;--cartao:#0e1020;--cartao-elevado:#161a33;--borda:#252a52;--texto:#e6f1ff;--texto-suave:#8f9ccc;--primaria:#ff2a6d;--primaria-texto:#07080f;--destaque:#05d9e8;--areia:#1f6f8a;--areia-escura:#3b1f7a;--brilho:rgba(5,217,232,.45);--sombra-cor:rgba(0,0,0,.6)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip;transition:background var(--dur-g),color var(--dur-g)}
+h1,h2,h3{font-family:var(--fonte-titulo);line-height:1.1;margin:0}
+button{font:600 15px Montserrat,sans-serif;min-height:44px;padding:0 18px;border-radius:var(--raio-p);border:1.5px solid var(--borda);background:var(--cartao-elevado);color:var(--texto);cursor:pointer;transition:transform var(--dur-p) var(--curva-pulo),background var(--dur-p)}
+button:active{transform:scale(.95)}button.prim{background:var(--primaria);color:var(--primaria-texto);border-color:transparent}
+:focus-visible{outline:2px dashed var(--primaria);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-tema="toca" data-modo="escuro">
+
+<style>
+.mour{position:fixed;inset:0;z-index:-1;opacity:var(--mourisco);pointer-events:none;transition:opacity var(--dur-g)}
+.mour::before{content:"";position:absolute;inset:0;background-size:64px 64px;background-image:var(--mour-img)}
+header{position:relative;overflow:hidden;padding:28px 16px 0;background:var(--fundo)}
+.topo{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.topo h1{font-size:clamp(28px,1.2rem + 2.4vw,48px);overflow-wrap:anywhere;hyphens:auto}
+.topo p{color:var(--texto-suave);max-width:46ch;margin:12px 0 18px}
+.temas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.temas button[aria-pressed=true]{border-color:var(--primaria);box-shadow:0 0 0 3px var(--brilho)}
+.cena{height:240px;margin:8px -16px 0}
+.cena svg{display:block;width:100%;height:100%}
+.lua{fill:var(--lua,var(--primaria))}body[data-tema=fantasia]{--lua:#e8c36a}body[data-tema=fantasia][data-modo=escuro]{--lua:#d9a84e}.cratera{fill:var(--fundo);opacity:.12}
+.estrela{fill:var(--texto);animation:cintilar 3.2s ease-in-out infinite}
+@keyframes cintilar{50%{opacity:.15}}
+.duna-fundo{fill:var(--areia-escura);opacity:.28}
+.torre{fill:var(--areia-escura);opacity:.45;fill-rule:evenodd}
+.crista{fill:none;stroke:var(--areia);stroke-width:1.5;opacity:.35}
+.crista.clara{stroke:var(--texto);opacity:.45}
+.silh,.orelha-c{fill:color-mix(in srgb,var(--areia-escura) 45%,var(--fundo))}
+.perna,.cauda-c{fill:none;stroke:color-mix(in srgb,var(--areia-escura) 45%,var(--fundo));stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.perna.b{stroke:color-mix(in srgb,var(--areia-escura) 30%,var(--fundo))}
+.cauda-c{stroke-width:1.6}
+.manta{fill:var(--destaque)}.franja{stroke:var(--primaria);stroke-width:2;stroke-dasharray:1.5 2.5}
+.camelo-anda{animation:caminhar 80s linear infinite}
+.camelo{animation:balanco 1.2s ease-in-out infinite}
+.perna{transform-box:fill-box;transform-origin:50% 0;animation:passo 1.2s ease-in-out infinite alternate}
+.perna.b{animation-delay:-.6s}
+@keyframes caminhar{0%{transform:translateX(-100px);opacity:0}4%,96%{opacity:1}100%{transform:translateX(1150px);opacity:0}}
+@keyframes balanco{50%{transform:translateY(-1.2px)}}
+@keyframes passo{from{transform:rotate(14deg)}to{transform:rotate(-14deg)}}
+.tronco{fill:color-mix(in srgb,var(--areia-escura) 55%,var(--fundo))}
+.aneis{stroke:var(--fundo);stroke-width:1.5;opacity:.5}
+.copa use{fill:color-mix(in srgb,#4f6b3a 55%,var(--fundo))}
+.coco{fill:color-mix(in srgb,var(--areia-escura) 70%,#000)}
+.copa{animation:balancar 5s ease-in-out infinite}
+@keyframes balancar{50%{transform:rotate(3deg)}}
+.vento circle{fill:var(--texto);opacity:0;animation:vento 6s linear infinite}
+@keyframes vento{10%{opacity:.5}100%{transform:translate(240px,-14px);opacity:0}}
+.rot{font:600 13px Montserrat;color:var(--texto-suave);margin:0 0 8px}
+.lista-fontes{display:grid;gap:8px;margin-bottom:24px}
+.lista-fontes button{display:flex;align-items:center;gap:14px;text-align:left;padding:8px 14px;height:auto}
+.lista-fontes b{font-size:24px;min-width:120px;color:var(--primaria);letter-spacing:.02em}
+.lista-fontes small{font:500 13px Montserrat;color:var(--texto-suave)}
+.lista-fontes button[aria-pressed=true]{border-color:var(--primaria);box-shadow:0 0 0 3px var(--brilho)}
+.aovivo{display:inline-flex;align-items:center;gap:8px;font:600 13px Montserrat;padding:4px 12px 4px 8px;border-radius:999px;background:var(--cartao);border:1px solid var(--borda)}
+.fogo{position:relative;width:16px;height:18px}
+.fogo i{position:absolute;bottom:0;width:8px;height:14px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:var(--destaque);transform-origin:bottom;animation:chama .9s ease-in-out infinite alternate}
+.fogo i:nth-child(1){left:0;height:10px;animation-delay:.2s}.fogo i:nth-child(2){left:4px;background:var(--primaria)}.fogo i:nth-child(3){left:8px;height:11px;animation-delay:.45s}
+@keyframes chama{to{transform:scaleY(.7) skewX(6deg)}}
+@media(max-width:720px){.topo{grid-template-columns:1fr}.cena{height:170px}}
+</style>
+<div class="mour" aria-hidden="true"></div>
+<header>
+  <div class="topo">
+    <div>
+      <span class="aovivo"><span class="fogo"><i></i><i></i><i></i></span>Sessão ao vivo · Cena 3</span>
+      <h1 style="margin-top:14px">A Toca do Queijo: vitrine de microinterações</h1>
+      <p>Toque nos botões para ver cada efeito. Tudo é CSS com variáveis; troque o tema e veja o mesmo layout ganhar outra personalidade.</p>
+      <div class="temas" role="group" aria-label="Tema">
+        <button data-t="toca" aria-pressed="true">Toca</button>
+        <button data-t="fantasia" aria-pressed="false">Fantasia Clássica</button>
+        <button data-t="arquivo" aria-pressed="false">Arquivo 1985</button>
+        <button data-t="neon" aria-pressed="false">Neon 2099</button>
+      </div>
+      <div class="temas" role="group" aria-label="Modo">
+        <button data-m="escuro" aria-pressed="true">Escuro</button>
+        <button data-m="claro" aria-pressed="false">Claro</button>
+      </div>
+    </div>
+    <div class="fontes">
+      <p class="rot">Fonte dos títulos</p>
+      <div class="lista-fontes" role="group" aria-label="Fonte dos títulos">
+        <button data-f='"Playfair Display",serif' aria-pressed="true"><b style="font-family:'Playfair Display'">TOCA</b><small>Playfair · a do site hoje</small></button>
+        <button data-f='"Cinzel",serif' aria-pressed="false"><b style="font-family:Cinzel">TOCA</b><small>Cinzel · místico, gravado em pedra</small></button>
+        <button data-f='"Syncopate",sans-serif' aria-pressed="false"><b style="font-family:Syncopate">TOCA</b><small>Syncopate · larga, pegada de Duna</small></button>
+        <button data-f='"Michroma",sans-serif' aria-pressed="false"><b style="font-family:Michroma">TOCA</b><small>Michroma · larga e futurista</small></button>
+        <button data-f='"Big Shoulders Display",sans-serif' aria-pressed="false"><b style="font-family:'Big Shoulders Display';font-weight:900">TOCA</b><small>Big Shoulders · art déco, pegada de Deadlock</small></button>
+        <button data-f='"Marcellus SC",serif' aria-pressed="false"><b style="font-family:'Marcellus SC'">TOCA</b><small>Marcellus SC · clássica e elegante</small></button>
+      </div>
+    </div>
+  </div>
+  <div class="cena" aria-hidden="true">
+    <svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <radialGradient id="halo"><stop offset="0" style="stop-color:var(--primaria);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--primaria);stop-opacity:0"/></radialGradient>
+        <linearGradient id="duna-frente" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--areia)"/><stop offset="1" style="stop-color:var(--areia-escura)"/></linearGradient>
+        <linearGradient id="duna-meio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--areia-escura)"/><stop offset="1" style="stop-color:var(--fundo)"/></linearGradient>
+        <path id="fr" d="M0 0Q26-16 56 6L50 4 52 12 44 6 44 15 36 7 35 16 28 7 25 14 20 6Q10 2 0 4Z"/>
+      </defs>
+      <g class="ceu">
+        <circle cx="700" cy="84" r="58" fill="url(#halo)"/>
+        <circle class="lua" cx="700" cy="84" r="26"/>
+        <circle class="cratera" cx="691" cy="77" r="5.5"/><circle class="cratera" cx="710" cy="92" r="3.6"/><circle class="cratera" cx="704" cy="73" r="2.3"/>
+        <circle class="estrela" cx="380" cy="30" r="1.6"/><circle class="estrela" style="animation-delay:-1s" cx="460" cy="74" r="1.1"/><circle class="estrela" style="animation-delay:-2s" cx="540" cy="22" r="1.4"/><circle class="estrela" style="animation-delay:-.4s" cx="600" cy="96" r="1"/><circle class="estrela" style="animation-delay:-2.6s" cx="810" cy="30" r="1.5"/><circle class="estrela" style="animation-delay:-1.6s" cx="860" cy="84" r="1.1"/><circle class="estrela" style="animation-delay:-.9s" cx="200" cy="50" r="1.3"/><circle class="estrela" style="animation-delay:-2.2s" cx="1000" cy="40" r="1.4"/><circle class="estrela" style="animation-delay:-1.3s" cx="1100" cy="90" r="1"/><circle class="estrela" style="animation-delay:-.2s" cx="90" cy="96" r="1.1"/>
+      </g>
+      <path class="duna-fundo" d="M0 150C200 110 380 140 520 125S860 100 1000 130 1150 120 1200 115V240H0Z"/>
+      <path class="torre" d="M552 124V92Q552 86 557 84 563 78 564 70 565 78 571 84 576 86 576 92V124ZM561 98h6v8h-6Z"/>
+      <path d="M0 165C200 150 400 158 600 160S1000 152 1200 156V240H0Z" fill="url(#duna-meio)"/>
+      <path class="crista" d="M0 165C200 150 400 158 600 160S1000 152 1200 156"/>
+      <g transform="translate(0 162) scale(1.1)"><g class="camelo-anda"><g class="camelo">
+        <path class="perna b" d="M15-20 14-9 16 0"/><path class="perna a" d="M52-21 53-10 52 0"/>
+        <path class="silh" d="M8-24Q6-34 14-38 22-52 31-44 36-38 46-35 54-33 58-38 60-46 67-47L72-46Q77-45 77-42 77-40 74-40H69Q65-38 64-32 62-24 55-21 44-16 30-17 16-16 8-24Z"/>
+        <path class="manta" d="M17-38Q24-50 32-42L33-31Q24-35 16-31Z"/><path class="franja" d="M16-31 33-31"/>
+        <path class="orelha-c" d="M66-47 64-51 68-48Z"/>
+        <path class="cauda-c" d="M9-26Q4-22 6-14"/>
+        <path class="perna a" d="M20-19 21-9 19 0"/><path class="perna b" d="M56-21 57-10 58 0"/>
+      </g></g></g>
+      <path d="M0 215C220 185 420 200 640 210S1000 195 1200 200V240H0Z" fill="url(#duna-frente)"/>
+      <path class="crista clara" d="M0 215C220 185 420 200 640 210S1000 195 1200 200"/>
+      <g class="vento"><circle cx="300" cy="200" r="1.5"/><circle style="animation-delay:-2s" cx="520" cy="214" r="1.2"/><circle style="animation-delay:-4s" cx="760" cy="206" r="1.4"/><circle style="animation-delay:-1s" cx="980" cy="210" r="1.1"/></g>
+      <g transform="translate(830 206)">
+        <path class="tronco" d="M-6 0Q-4-60 14-118L19-116Q4-60 6 0Z"/>
+        <path class="aneis" d="M-5-18h10M-3-40h10M1-62h10M6-84h9M11-104h8"/>
+        <g transform="translate(16 -117)"><g class="copa">
+          <use href="#fr" transform="rotate(-80) scale(.8)"/><use href="#fr" transform="rotate(-35)"/><use href="#fr" transform="rotate(-5)"/><use href="#fr" transform="rotate(28)"/><use href="#fr" transform="rotate(58) scale(.85)"/>
+          <use href="#fr" transform="scale(-1 1) rotate(-35)"/><use href="#fr" transform="scale(-1 1) rotate(-5)"/><use href="#fr" transform="scale(-1 1) rotate(28)"/><use href="#fr" transform="scale(-1 1) rotate(58) scale(.85)"/>
+          <circle class="coco" cx="-3" cy="6" r="3.4"/><circle class="coco" cx="4" cy="5" r="3.4"/><circle class="coco" cx="0" cy="11" r="3.2"/>
+        </g></g>
+      </g>
+      <g id="toca-jerboa" transform="translate(330 122)"></g>
+    </svg>
+  </div>
+</header>
+
+<style>
+main{max-width:1180px;margin:auto;padding:24px 16px 120px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.card{position:relative;background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio-m);padding:20px;box-shadow:0 1px 2px var(--sombra-cor);transition:background var(--dur-g),border-color var(--dur-g)}
+.card h2{font-size:22px;margin-bottom:4px;overflow-wrap:anywhere}
+.card .sub{color:var(--texto-suave);font-size:14px;margin:0 0 16px}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.amostra{font-size:13px;color:var(--texto-suave);margin-top:10px}
+</style>
+<main>
+
+<style>
+.mesa{position:relative;height:190px;display:grid;place-items:center;background:var(--cartao-elevado);border-radius:var(--raio-p);overflow:hidden}
+.dado{width:84px;height:84px;display:grid;place-items:center;font:800 38px var(--fonte-titulo);color:var(--primaria-texto);background:var(--primaria);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.dado.rolando{animation:cair 600ms var(--curva-pulo)}
+@keyframes cair{0%{transform:translateY(-110px) rotate(-200deg)}60%{transform:translateY(0) rotate(12deg)}75%{transform:translateY(-12px) rotate(0)}100%{transform:none}}
+.poeira{position:absolute;bottom:42px;left:50%;width:120px;height:20px;margin-left:-60px;border-radius:50%;background:var(--areia);opacity:0;filter:blur(6px)}
+.rolando~.poeira{animation:poeira 700ms ease-out 330ms}
+@keyframes poeira{0%{opacity:.6;transform:scale(.4)}100%{opacity:0;transform:scale(1.4) translateY(-6px)}}
+.balao{position:absolute;top:10px;right:10px;padding:6px 14px;font:800 22px var(--fonte-titulo);color:#141210;background:#fff;border:3px solid #141210;border-radius:18px;transform:scale(0) rotate(-8deg);transform-origin:bottom left}
+.balao::after{content:"";position:absolute;left:12px;bottom:-12px;border:8px solid transparent;border-top-color:#141210}
+.balao.on{animation:pop 420ms var(--curva-pulo) forwards}
+.balao.critico{background:var(--primaria);animation:pop 420ms var(--curva-pulo) forwards,tremer 300ms 420ms 3}
+.balao.erro{background:#cfc6b8;animation:murchar 900ms var(--curva-suave) forwards}
+@keyframes pop{to{transform:scale(1) rotate(-4deg)}}
+@keyframes tremer{50%{translate:3px 0}}
+@keyframes murchar{30%{transform:scale(1) rotate(-4deg)}100%{transform:scale(.85) rotate(6deg) translateY(10px);opacity:.75}}
+.flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,var(--brilho),transparent 70%);opacity:0}
+.flash.on{animation:flash 700ms ease-out}
+@keyframes flash{30%{opacity:1}}
+.est{position:absolute;top:50%;left:50%;width:10px;height:10px;background:var(--primaria);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);opacity:0}
+.est.on{animation:voar 900ms var(--curva-suave) forwards}
+@keyframes voar{0%{opacity:1;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.4) rotate(180deg)}}
+.mesa .jerboa{position:absolute;left:4px;bottom:0;width:104px;height:104px;z-index:2}
+.jerboa{overflow:visible}
+.jerboa :is(ellipse,circle,path){stroke:var(--contorno);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.jerboa .sem{stroke:none}
+.c-pelo{fill:var(--pelo)}.c-escuro{fill:var(--pelo-escuro)}.c-claro{fill:var(--pelo-claro)}.c-rosa{fill:var(--rosa)}
+.c-olho{fill:var(--contorno)}.jerboa .c-brilho{fill:#fff;stroke:none}
+.c-cauda-fora{fill:none;stroke-width:6.5!important}.c-cauda{fill:none;stroke:var(--pelo)!important;stroke-width:2.6!important}
+.c-bigode{fill:none;stroke-width:1.2!important}
+.j-fechado{fill:none;stroke-width:2.2!important;display:none}
+.ac{display:none}
+body[data-tema=fantasia] .ac-fantasia,body[data-tema=arquivo] .ac-arquivo,body[data-tema=neon] .ac-neon{display:inline}
+.c-chapeu{fill:#3b2a6e}.c-estrela{fill:#FFC928}.c-vara{fill:none;stroke:#5a3a1e!important;stroke-width:2.6!important}
+.c-fedora{fill:#2b2b2d}.c-faixa{fill:#c4282f}.c-casaco{fill:#b49a72}.c-vidro{fill:rgba(190,225,235,.45)}
+.c-visor{fill:var(--primaria);opacity:.92;filter:drop-shadow(0 0 3px var(--primaria))}
+.c-led{fill:var(--destaque);filter:drop-shadow(0 0 3px var(--destaque))}
+.c-circuito{fill:none;stroke:var(--destaque)!important;stroke-width:1.4!important;opacity:.85}
+.j-corpo{transform-box:fill-box;transform-origin:50% 100%}
+.j-olho{transform-box:fill-box;transform-origin:center;animation:piscar-olho 5s infinite}
+@keyframes piscar-olho{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.orelha{transform-box:fill-box;transform-origin:50% 100%;transition:transform 350ms var(--curva-pulo)}
+.orelha.tras{animation:mexer 6s infinite}
+@keyframes mexer{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-12deg)}93%{transform:rotate(5deg)}}
+.j-cauda{transform-box:fill-box;transform-origin:100% 90%;animation:cauda 4s ease-in-out infinite}
+@keyframes cauda{50%{transform:rotate(7deg)}}
+.jerboa.ocioso .j-corpo{animation:saltinho 7s var(--curva-pulo) infinite}
+@keyframes saltinho{0%,90%,100%{transform:none}93%{transform:translateY(-10px)}96%{transform:translateY(0) scaleY(.94)}}
+.jerboa.feliz .j-corpo{animation:pular 480ms var(--curva-pulo) 2}
+@keyframes pular{40%{transform:translateY(-30px) scaleY(1.05)}80%{transform:translateY(0) scaleY(.92)}}
+.jerboa.triste .orelha.frente{transform:rotate(-58deg)}
+.jerboa.triste .orelha.tras{transform:rotate(-48deg);animation:none}
+.jerboa.triste .j-olho{display:none}.jerboa.triste .j-fechado{display:inline}
+.varinha,.lupa{transform-box:fill-box;transform-origin:0 100%}
+.jerboa.agindo .varinha{animation:feitico 600ms var(--curva-pulo)}
+@keyframes feitico{30%{transform:rotate(-35deg)}60%{transform:rotate(15deg)}}
+.jerboa.agindo .lupa{animation:investigar 700ms var(--curva-pulo)}
+@keyframes investigar{40%{transform:scale(1.35) translate(4px,-4px)}}
+.jerboa.agindo .c-visor{animation:visor 500ms steps(2) 2}
+.jerboa.agindo .c-led{animation:visor 160ms steps(2) 5}
+@keyframes visor{50%{opacity:.2}}
+.resultado{text-align:center;font:700 18px var(--fonte-titulo);margin-top:12px;min-height:28px}
+.resultado b{color:var(--primaria)}
+.magia,.foto,.scan{position:absolute;pointer-events:none;opacity:0}
+.magia{width:200px;height:200px;left:50%;top:50%;margin:-100px 0 0 -100px;fill:none;stroke:var(--primaria);stroke-width:1.5}
+.foto{inset:0;background:#fff}
+.scan{left:0;right:0;height:3px;top:0;background:var(--destaque);box-shadow:0 0 12px var(--destaque)}
+/* Fantasia: o dado levita dentro de um círculo mágico */
+body[data-tema=fantasia] .dado{background:radial-gradient(circle at 50% 35%,#ffe9a8,var(--destaque) 70%);color:#2b1d12}
+body[data-tema=fantasia] .dado.rolando{animation:levitar 800ms var(--curva-suave)}
+@keyframes levitar{0%{transform:translateY(20px) scale(.4) rotate(-180deg);opacity:0;filter:brightness(2)}55%{transform:translateY(-18px) scale(1.08) rotate(20deg);opacity:1}100%{transform:none}}
+body[data-tema=fantasia] .mesa.rolando .magia{animation:circulo 1.1s var(--curva-suave)}
+@keyframes circulo{0%{opacity:0;transform:scale(.3) rotate(0)}40%{opacity:.9}100%{opacity:0;transform:scale(1.1) rotate(120deg)}}
+body[data-tema=fantasia] .balao{background:var(--cartao);color:var(--primaria);border-color:var(--destaque);font-style:italic}
+body[data-tema=fantasia] .balao::after{border-top-color:var(--destaque)}
+/* Arquivo 1985: flash de câmera, foto em preto e branco e carimbo */
+body[data-tema=arquivo] .dado{clip-path:none;border-radius:4px;background:var(--cartao);color:var(--texto);border:2px solid var(--texto);box-shadow:4px 4px 0 var(--sombra-cor);font-family:"Courier Prime",monospace}
+body[data-tema=arquivo] .dado.rolando{animation:jogado 550ms var(--curva-pulo)}
+@keyframes jogado{0%{transform:translate(-60px,-50px) rotate(-30deg) scale(1.3);opacity:0}70%{transform:rotate(4deg) scale(.96);opacity:1}100%{transform:rotate(-2deg)}}
+body[data-tema=arquivo] .mesa.rolando .foto{animation:clique 500ms ease-out 420ms}
+@keyframes clique{0%{opacity:.95}100%{opacity:0}}
+body[data-tema=arquivo] .mesa.rolando{animation:revelar 1.4s ease-out 420ms}
+@keyframes revelar{0%{filter:grayscale(1) contrast(1.3) sepia(.3)}100%{filter:none}}
+body[data-tema=arquivo] .balao{background:transparent;color:var(--primaria);border:3px double var(--primaria);border-radius:4px;font-family:"Courier Prime",monospace;letter-spacing:.08em}
+body[data-tema=arquivo] .balao::after{display:none}
+body[data-tema=arquivo] .balao.on,body[data-tema=arquivo] .balao.critico,body[data-tema=arquivo] .balao.erro{animation:carimbar 260ms cubic-bezier(.5,0,.75,0) forwards}
+@keyframes carimbar{0%{transform:scale(2.6) rotate(-14deg);opacity:0}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+/* Neon 2099: holograma com falha (glitch) e varredura */
+body[data-tema=neon] .dado{background:color-mix(in srgb,var(--destaque) 18%,var(--cartao));color:var(--destaque);filter:drop-shadow(0 0 8px var(--destaque));font-family:"Chakra Petch",monospace}
+body[data-tema=neon] .dado.rolando{animation:holograma 700ms steps(1)}
+@keyframes holograma{0%{opacity:0}10%{opacity:1;transform:skewX(20deg) translateX(-8px);text-shadow:3px 0 var(--primaria),-3px 0 var(--destaque)}20%{opacity:.3}30%{opacity:1;transform:skewX(-12deg) translateX(6px)}45%{transform:scaleY(.4)}55%{transform:none;opacity:.6}70%{opacity:1;text-shadow:-2px 0 var(--primaria),2px 0 var(--destaque)}100%{transform:none;text-shadow:none}}
+body[data-tema=neon] .mesa.rolando .scan{animation:varrer 700ms linear}
+@keyframes varrer{0%{opacity:1;top:0}100%{opacity:1;top:100%}}
+body[data-tema=neon] .balao{background:transparent;color:var(--destaque);border:2px solid var(--destaque);border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);font-family:"Chakra Petch",monospace;text-shadow:2px 0 var(--primaria)}
+body[data-tema=neon] .balao::after{display:none}
+body[data-tema=neon] .balao.critico{color:var(--primaria);border-color:var(--primaria);text-shadow:2px 0 var(--destaque)}
+</style>
+<section class="card">
+  <h2>Rolagem de dado</h2>
+  <p class="sub">Dado quica e solta areia, e o balão de quadrinho dá o veredito.</p>
+  <div class="mesa">
+    <div class="flash" id="flash"></div>
+    <svg class="magia" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="70" stroke-dasharray="4 10"/><path d="M100 18 171 141H29Z M100 182 29 59H171Z"/></svg>
+    <div class="foto" aria-hidden="true"></div>
+    <div class="scan" aria-hidden="true"></div>
+    <div class="dado" id="dado">?</div>
+    <div class="poeira"></div>
+    <div class="balao" id="balao">TCHAK!</div>
+    <svg class="jerboa" id="jerboa" viewBox="0 0 100 100" aria-hidden="true">
+      <g class="j-corpo">
+        <g class="j-cauda"><path class="c-cauda-fora" d="M34 86Q12 94 7 76 4 63 11 53"/><path class="c-cauda" d="M34 86Q12 94 7 76 4 63 11 53"/><ellipse class="c-escuro" cx="12" cy="47" rx="5" ry="8.5" transform="rotate(-12 12 47)"/><ellipse class="c-claro sem" cx="11" cy="43" rx="2.4" ry="3.4" transform="rotate(-12 11 43)"/></g>
+        <g class="orelha tras"><ellipse class="c-escuro" cx="49" cy="28" rx="8" ry="18" transform="rotate(-22 49 28)"/></g>
+        <ellipse class="c-pelo" cx="43" cy="75" rx="17" ry="17"/>
+        <ellipse class="c-claro sem" cx="51" cy="78" rx="7" ry="10"/>
+        <g class="ac ac-arquivo"><path class="c-casaco" d="M29 67Q40 60 54 64L59 74 54 90Q40 94 29 88Z"/><path class="c-casaco" d="M50 63 57 73 61 64Z"/></g>
+        <g class="ac ac-neon"><path class="c-circuito" d="M34 70h6v6h6M38 82h8l3-3"/></g>
+        <ellipse class="c-pelo" cx="37" cy="83" rx="11" ry="9"/>
+        <path class="c-escuro" d="M28 91Q48 88 67 92Q71 96 65 98H31Q24 96 28 91Z"/>
+        <g class="ac ac-fantasia"><g class="varinha"><path class="c-vara" d="M58 80 77 64"/><path class="c-estrela" d="M78 57l2 4.5 4.8.4-3.7 3 1.2 4.7-4.3-2.5-4.2 2.6 1.1-4.8-3.6-3.1 4.8-.3Z"/></g></g>
+        <g class="ac ac-arquivo"><g class="lupa"><path class="c-vara" d="M59 80 70 73"/><circle class="c-vidro" cx="76" cy="69" r="7"/></g></g>
+        <ellipse class="c-claro" cx="58" cy="79" rx="4" ry="3"/>
+        <g class="ac ac-fantasia"><path class="c-chapeu" d="M38 40Q38 22 26 6Q48 16 58 37Z"/><path class="c-estrela sem" d="M41 22l1.2 2.6 2.8.3-2.1 1.8.7 2.8-2.6-1.5-2.4 1.5.6-2.8-2.1-1.8 2.8-.2Z"/></g>
+        <path class="c-pelo" d="M44 53A17 17 0 0 1 73 41Q85 47 85 56Q84 63 75 64Q67 71 59 70A17 17 0 0 1 44 53Z"/>
+        <ellipse class="c-claro sem" cx="73" cy="61" rx="8" ry="4.2"/>
+        <g class="orelha frente"><ellipse class="c-pelo" cx="60" cy="24" rx="9.5" ry="20" transform="rotate(8 60 24)"/><ellipse class="c-rosa sem" cx="60.5" cy="26" rx="5" ry="13.5" transform="rotate(8 60.5 26)"/><circle class="ac ac-neon c-led" cx="62.5" cy="5.5" r="2.6"/></g>
+        <g class="ac ac-fantasia"><ellipse class="c-chapeu" cx="49" cy="39.5" rx="15" ry="3.6" transform="rotate(-8 49 39.5)"/></g>
+        <g class="ac ac-arquivo"><path class="c-fedora" d="M47 38Q47 24 60 24 73 24 73 38Z"/><path class="c-faixa sem" d="M47.4 33h25.2v4.2H47.4Z"/><ellipse class="c-fedora" cx="60" cy="38.5" rx="20" ry="4.3"/></g>
+        <g class="j-olho"><ellipse class="c-olho" cx="68" cy="50" rx="3.2" ry="4.4"/><circle class="c-brilho" cx="69.2" cy="48.3" r="1.2"/></g>
+        <path class="j-fechado" d="M64.5 51q3.5 3 7 0"/>
+        <g class="ac ac-neon"><path class="c-visor" d="M61 44.5H87Q89 49 85 54H63Q58.5 49.5 61 44.5Z"/></g>
+        <circle class="c-rosa" cx="85" cy="55" r="2.6"/>
+        <ellipse class="c-rosa sem" cx="70" cy="58.5" rx="3.4" ry="1.9" opacity=".5"/>
+        <path class="c-bigode" d="M80 60l10-2M80 62l10 2.5"/>
+      </g>
+    </svg>
+  </div>
+  <div class="resultado" id="resultado" aria-live="polite">&nbsp;</div>
+  <div class="acoes">
+    <button class="prim" id="rolar">Rolar d20 +4</button>
+    <button id="forcar20">Forçar 20</button>
+    <button id="forcar1">Forçar 1</button>
+  </div>
+</section>
+
+<style>
+.ficha{display:grid;gap:18px}
+.pers{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center}
+.pers.treme{animation:tremer 90ms 4}
+.ava{width:52px;height:52px;display:grid;place-items:center;font:800 20px var(--fonte-titulo);color:var(--primaria);background:var(--cartao-elevado);border:2px solid var(--areia);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.inimigo .ava{color:var(--perigo);border-color:var(--perigo)}
+.nome{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 15px var(--fonte-titulo);letter-spacing:.03em}
+.nome span{white-space:nowrap;font:700 13px Montserrat;color:var(--texto-suave);font-variant-numeric:tabular-nums}
+.vida{position:relative;height:18px;margin-top:6px;background:linear-gradient(#0006,#0003),var(--cartao-elevado);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);box-shadow:inset 0 2px 4px #0008}
+.vida i{position:absolute;inset:0 auto 0 0;width:var(--v)}
+.vida .rastro{background:#fff;transition:width 700ms var(--curva-suave) 350ms}
+.vida.batida .rastro{background:var(--destaque)}
+.vida .atual{background:linear-gradient(to bottom,color-mix(in srgb,var(--cor) 70%,#fff) 0 35%,var(--cor) 36% 100%);transition:width 140ms ease-out,background var(--dur-m)}
+.vida::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#0007 calc(10% - 2px) 10%);pointer-events:none}
+.vida.cura .atual{filter:brightness(1.4) drop-shadow(0 0 6px var(--cor))}
+.pers{--cor:#5fbf6a}.pers.meio{--cor:var(--primaria)}.pers.baixo{--cor:var(--perigo)}
+.pers.baixo .vida .atual{animation:pulsar 900ms ease-in-out infinite}
+@keyframes pulsar{50%{filter:brightness(1.35)}}
+.flutua{position:absolute;right:8px;top:-6px;font:800 22px var(--fonte-titulo);color:var(--perigo);text-shadow:0 2px 0 #000;pointer-events:none;animation:subir 900ms var(--curva-suave) forwards}
+.flutua.verde{color:#7fd88a}
+@keyframes subir{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-28px)}}
+.estado{font-size:13px;color:var(--texto-suave)}
+.inimigo .vida{display:none}
+.pers.caido{opacity:.45;filter:grayscale(1);transition:opacity var(--dur-m),filter var(--dur-m)}
+</style>
+<section class="card">
+  <h2>Barra de vida com rastro</h2>
+  <p class="sub">O dano corta na hora; o rastro laranja mostra quanto se perdeu. Para o jogador, o inimigo aparece só como estado.</p>
+  <div class="ficha">
+    <div class="pers" id="p1"><div class="ava">L</div><div><div class="nome">Lira, a cartógrafa <span id="hp1">24 / 24</span></div><div class="vida" id="v1" style="--v:100%"><i class="rastro"></i><i class="atual"></i></div></div></div>
+    <div class="pers inimigo" id="p2"><div class="ava">?</div><div><div class="nome">Escorpião de vidro <span class="estado" id="est2">ileso</span></div><div class="vida" id="v2" style="--v:100%"><i class="rastro"></i><i class="atual"></i></div></div></div>
+  </div>
+  <div class="acoes"><button class="prim" id="dano">Levar dano</button><button id="curar">Curar</button><button id="atacar">Atacar escorpião</button></div>
+  <p class="amostra">Personagens de exemplo.</p>
+</section>
+
+<style>
+.palco{perspective:900px;display:grid;place-items:center;height:250px;background:var(--cartao-elevado);border-radius:var(--raio-p)}
+.carta{position:relative;width:150px;height:210px;transform-style:preserve-3d;transition:transform 700ms var(--curva-pulo)}
+.carta.virada{transform:rotateY(180deg)}
+.carta.chegando{animation:chegar 500ms var(--curva-suave)}
+@keyframes chegar{from{transform:translateY(-140px) rotate(-14deg);opacity:0}}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--raio-m);display:grid;place-items:center;text-align:center;padding:12px}
+.verso{background:var(--cartao);border:2px solid var(--borda);background-image:repeating-linear-gradient(45deg,transparent 0 10px,color-mix(in srgb,var(--areia) 18%,transparent) 10px 12px)}
+.verso b{font:700 34px var(--fonte-titulo);color:var(--areia)}
+.frente{transform:rotateY(180deg);background:var(--cartao);border:4px solid var(--papel);box-shadow:0 0 18px color-mix(in srgb,var(--papel) 50%,transparent);align-content:space-between}
+.frente h3{font-size:17px}
+.frente .papel{font:600 12px Montserrat;padding:2px 10px;border-radius:99px;background:var(--papel);color:#fff}
+.retrato{width:74px;height:74px;border-radius:50%;margin:auto;background:radial-gradient(circle at 50% 38%,var(--areia) 0 30%,transparent 31%),radial-gradient(circle at 50% 110%,var(--areia) 0 46%,transparent 47%),var(--cartao-elevado)}
+.nova{position:absolute;top:-8px;right:-8px;font:700 11px Montserrat;padding:3px 8px;border-radius:99px;background:var(--primaria);color:var(--primaria-texto);transform:scale(0);transition:transform 300ms var(--curva-pulo) 600ms}
+.virada .nova{transform:scale(1)}
+.respira .frente{animation:respirar 3.5s ease-in-out infinite}
+@keyframes respirar{50%{box-shadow:0 0 30px color-mix(in srgb,var(--papel) 70%,transparent)}}
+</style>
+<section class="card">
+  <h2>Carta nova de NPC</h2>
+  <p class="sub">A carta chega virada, dá meia-volta e revela a moldura na cor do papel. A aura liga e desliga.</p>
+  <div class="palco"><div class="carta" id="carta" style="--papel:#7a4fc2">
+    <div class="face verso"><b>❖</b></div>
+    <div class="face frente"><span class="nova">NOVA</span><span class="papel" id="papel">Chefe</span><div class="retrato"></div><h3 id="npc">Rainha das Dunas</h3></div>
+  </div></div>
+  <div class="acoes"><button class="prim" id="receber">Receber carta</button><button id="aura" aria-pressed="false">Aura: desligada</button></div>
+  <p class="amostra">NPC de exemplo.</p>
+</section>
+
+<style>
+.nivel{position:relative;height:170px;display:grid;place-items:center;overflow:hidden;background:var(--cartao-elevado);border-radius:var(--raio-p)}
+.nivel .num{font:800 64px var(--fonte-titulo);color:var(--texto);position:relative}
+.nascer{position:absolute;left:50%;bottom:-140px;width:240px;height:240px;margin-left:-120px;border-radius:50%;background:radial-gradient(circle,var(--brilho),transparent 65%);opacity:0}
+.nivel.sobe .nascer{animation:nascer 1.2s var(--curva-suave)}
+.nivel.sobe .num{animation:numero 700ms var(--curva-pulo)}
+@keyframes nascer{40%{opacity:1;transform:translateY(-60px)}100%{opacity:0;transform:translateY(-90px)}}
+@keyframes numero{0%{transform:translateY(30px) scale(.6);opacity:0}}
+.grao{position:absolute;bottom:20px;width:5px;height:5px;border-radius:50%;background:var(--areia);opacity:0}
+.grao.on{animation:grao 1s var(--curva-suave) forwards}
+@keyframes grao{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+.salvar{position:relative;min-width:170px}
+.salvar svg{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
+.salvar path{stroke-dasharray:24;stroke-dashoffset:24}
+.salvar.ok path{animation:tracar 400ms var(--curva-suave) forwards}
+@keyframes tracar{to{stroke-dashoffset:0}}
+.aviso{font-size:13px;color:var(--texto-suave);opacity:0;transition:opacity var(--dur-m)}
+.aviso.on{opacity:1}
+</style>
+<section class="card">
+  <h2>Subir de nível e salvar</h2>
+  <p class="sub">A lua nasce atrás do número e grãos de areia sobem. O salvar desenha um ✓ à mão.</p>
+  <div class="nivel" id="nivel"><div class="nascer"></div><div class="num" id="num">4</div></div>
+  <div class="acoes" style="align-items:center">
+    <button class="prim" id="subir">Subir de nível</button>
+    <button class="salvar" id="salvar">Salvar cena</button>
+    <span class="aviso" id="aviso">Guardado na toca</span>
+  </div>
+</section>
+
+</main>
+
+<style>
+.barra{position:fixed;inset:auto 0 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:color-mix(in srgb,var(--cartao) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--borda);padding-bottom:env(safe-area-inset-bottom)}
+.barra a{display:grid;justify-items:center;gap:2px;min-height:58px;padding:8px 0;font:600 11px Montserrat;color:var(--texto-suave);text-decoration:none}
+.barra a[aria-current]{color:var(--primaria)}
+.barra svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:1024px){.barra{inset:auto auto 20px 50%;transform:translateX(-50%);width:520px;border:1px solid var(--borda);border-radius:var(--raio-g);box-shadow:0 12px 32px var(--sombra-cor)}}
+</style>
+<nav class="barra" aria-label="Navegação do jogador">
+  <a href="#" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-4M20 18h-4"/><circle cx="18" cy="11" r="1"/></svg>Sessão</a>
+  <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><circle cx="19" cy="4" r="1"/></svg>Personagem</a>
+  <a href="#"><svg viewBox="0 0 24 24"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M9 3v18M12 8h3"/><circle cx="20.5" cy="8" r="1"/></svg>Diário</a>
+  <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg>Mundo</a>
+  <a href="#"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><circle cx="9" cy="10.5" r=".6"/><circle cx="13" cy="10.5" r=".6"/></svg>Conversa</a>
+</nav>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const mour=document.querySelector('.mour');
+function pintarMourisco(){
+  const c=encodeURIComponent(getComputedStyle(document.body).getPropertyValue('--areia').trim()||'#E9B97A');
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g fill='none' stroke='${c}' stroke-width='1.4'><rect x='18' y='18' width='28' height='28'/><rect x='18' y='18' width='28' height='28' transform='rotate(45 32 32)'/><circle cx='32' cy='32' r='5'/><path d='M0 0l8 8M64 0l-8 8M0 64l8-8M64 64l-8-8'/></g></svg>`;
+  mour.style.setProperty('--mour-img',`url("data:image/svg+xml,${svg.replace(/</g,'%3C').replace(/>/g,'%3E')}")`);
+}
+pintarMourisco();
+{
+  const clone=$('jerboa').cloneNode(true);
+  clone.removeAttribute('id');clone.querySelector('defs')?.remove();
+  clone.setAttribute("width","78");clone.setAttribute("height","78");
+  clone.classList.add('ocioso');
+  $('toca-jerboa').appendChild(clone);
+}
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{
+  document.body.dataset.tema=b.dataset.t;
+  document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  pintarMourisco();
+}));
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{
+  document.body.dataset.modo=b.dataset.m;
+  document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  pintarMourisco();
+}));
+
+const reiniciar=(el,cls)=>{el.classList.remove(...cls.split(' '));void el.offsetWidth;el.classList.add(...cls.split(' '));};
+const mesa=document.querySelector('.mesa');
+function estrelas(n){
+  for(let i=0;i<n;i++){const s=document.createElement('span');s.className='est';const a=Math.PI*2*i/n;s.style.setProperty('--x',Math.cos(a)*120+'px');s.style.setProperty('--y',Math.sin(a)*80+'px');mesa.appendChild(s);requestAnimationFrame(()=>s.classList.add('on'));setTimeout(()=>s.remove(),1000);}
+}
+let timersDaRolagem=[];
+function rolar(forcado){
+  timersDaRolagem.forEach(t=>{clearTimeout(t);clearInterval(t);});
+  timersDaRolagem=[];
+  const d=forcado||Math.ceil(Math.random()*20),total=d+4,cd=14;
+  const dado=$('dado'),balao=$('balao'),jer=$('jerboa'),res=$('resultado');
+  balao.className='balao';jer.classList.remove('feliz','triste');res.innerHTML='&nbsp;';
+  const tema=document.body.dataset.tema;
+  reiniciar(dado,'rolando');reiniciar(mesa,'rolando');reiniciar(jer,'agindo');
+  timersDaRolagem.push(setTimeout(()=>jer.classList.remove('agindo'),800));
+  if(tema==='neon'){let k=0;const t=setInterval(()=>{dado.textContent=Math.ceil(Math.random()*20);if(++k>7){clearInterval(t);dado.textContent=d;}},70);timersDaRolagem.push(t);}
+  else dado.textContent=d;
+  const espera={toca:420,fantasia:650,arquivo:480,neon:620}[tema]||420;
+  timersDaRolagem.push(setTimeout(()=>{
+    if(d===20){balao.textContent='CRÍTICO!';balao.classList.add('on','critico');reiniciar($('flash'),'on');estrelas(8);jer.classList.add('feliz');res.innerHTML='<b>CRÍTICO!</b> 20+4 = 24';}
+    else if(d===1||total<cd){balao.textContent='PLÃO…';balao.classList.add('erro');jer.classList.add('triste');res.textContent=`FALHA. ${d}+4 = ${total}`;}
+    else{balao.textContent='TCHAK!';balao.classList.add('on');res.innerHTML=`<b>SUCESSO!</b> ${d}+4 = ${total}`;}
+  },espera));
+}
+$('rolar').addEventListener('click',()=>rolar());
+$('forcar20').addEventListener('click',()=>rolar(20));
+$('forcar1').addEventListener('click',()=>rolar(1));
+
+let hp1=24,hp2=30;
+function vida(bar,pers,hp,max,delta){
+  const v=$(bar),p=$(pers),r=Math.max(0,hp)/max;
+  v.classList.toggle('batida',delta<0);
+  v.style.setProperty('--v',r*100+'%');
+  p.classList.toggle('meio',r<=.6&&r>.3);p.classList.toggle('baixo',r<=.3);
+  if(delta){const f=document.createElement('span');f.className='flutua'+(delta>0?' verde':'');f.textContent=(delta>0?'+':'')+delta;p.appendChild(f);setTimeout(()=>f.remove(),950);}
+}
+$('dano').addEventListener('click',()=>{if(hp1<=0)return;const d=Math.min(hp1,3+Math.ceil(Math.random()*5));hp1-=d;vida('v1','p1',hp1,24,-d);$('hp1').textContent=hp1?`${hp1} / 24`:'caída';$('p1').classList.toggle('caido',hp1===0);reiniciar($('p1'),'treme');});
+$('curar').addEventListener('click',()=>{const c=Math.min(6,24-hp1);if(!c)return;hp1+=c;$('p1').classList.remove('caido');vida('v1','p1',hp1,24,c);$('hp1').textContent=`${hp1} / 24`;reiniciar($('v1'),'cura');setTimeout(()=>$('v1').classList.remove('cura'),500);});
+$('atacar').addEventListener('click',()=>{if(hp2<=0)return;const d=Math.min(hp2,4+Math.ceil(Math.random()*6));hp2-=d;vida('v2','p2',hp2,30,-d);$('est2').textContent=estadoDoInimigo(hp2,30);$('p2').classList.toggle('caido',hp2===0);reiniciar($('p2'),'treme');if(hp2===0)setTimeout(()=>{hp2=30;vida('v2','p2',30,30,0);$('est2').textContent=estadoDoInimigo(30,30);$('p2').classList.remove('caido');},1800);});
+function estadoDoInimigo(hp,max){
+  if(hp<=0)return 'caído';
+  if(hp===max)return 'ileso';
+  return hp/max>.3?'ferido':'quase caindo';
+}
+document.querySelectorAll('.lista-fontes button').forEach(b=>b.addEventListener('click',()=>{
+  document.documentElement.style.setProperty('--fonte-titulo',b.dataset.f);
+  document.querySelectorAll('.lista-fontes button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+}));
+
+const npcs=[['Rainha das Dunas','Chefe','#7a4fc2'],['Velho Tamareiro','Aliado','#3f8f4f'],['Mercador de Sal','Neutro','#b07a3c'],['Bandido da Lua','Inimigo','#b8322c']];
+let ni=0,timerDaCarta;
+$('receber').addEventListener('click',()=>{
+  const c=$('carta');const [n,p,cor]=npcs[ni++%npcs.length];
+  clearTimeout(timerDaCarta);
+  c.classList.remove('virada');reiniciar(c,'chegando');
+  timerDaCarta=setTimeout(()=>{$('npc').textContent=n;$('papel').textContent=p;c.style.setProperty('--papel',cor);c.classList.add('virada');},520);
+});
+$('aura').addEventListener('click',e=>{const on=$('carta').classList.toggle('respira');e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent='Aura: '+(on?'ligada':'desligada');});
+
+let nv=4;
+$('subir').addEventListener('click',()=>{
+  nv++;$('num').textContent=nv;reiniciar($('nivel'),'sobe');
+  for(let i=0;i<14;i++){const g=document.createElement('span');g.className='grao';g.style.left=20+Math.random()*60+'%';g.style.setProperty('--x',(Math.random()*60-30)+'px');g.style.setProperty('--y',-(60+Math.random()*90)+'px');g.style.animationDelay=Math.random()*300+'ms';$('nivel').appendChild(g);requestAnimationFrame(()=>g.classList.add('on'));setTimeout(()=>g.remove(),1400);}
+});
+let timerDoSalvar;
+$('salvar').addEventListener('click',()=>{
+  const b=$('salvar');clearTimeout(timerDoSalvar);b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Salvo';
+  reiniciar(b,'ok');$('aviso').classList.add('on');
+  timerDoSalvar=setTimeout(()=>{$('aviso').classList.remove('on');b.classList.remove('ok');b.textContent='Salvar cena';},1800);
+});
+document.querySelectorAll('.barra a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.querySelectorAll('.barra a').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','page');}));
+}
+</script>
+</body>
+</html>
