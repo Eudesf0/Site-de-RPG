@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toca do Queijo — o jerboa em 4 estilos</title>
+<link rel="stylesheet" href="../../css/fontes.css">
+<style>
+:root{color-scheme:dark;--fundo:#141210;--cartao:#1d1813;--cartao-elevado:#262017;--borda:#3a2f22;--texto:#F6E9D7;--texto-suave:#bba98f;--primaria:#FFC928;--primaria-texto:#141210;--destaque:#E08B1F;--areia:#E9B97A;--areia-escura:#B86A12;--curva-pulo:cubic-bezier(.34,1.56,.64,1);--curva-suave:cubic-bezier(.2,.7,.3,1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.6 Montserrat,system-ui,sans-serif}
+h1,h2{font-family:"Playfair Display",Georgia,serif;line-height:1.15;margin:0}
+button{font:600 15px Montserrat,sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:1.5px solid var(--borda);background:var(--cartao-elevado);color:var(--texto);cursor:pointer;transition:transform 150ms var(--curva-pulo)}
+button:active{transform:scale(.95)}
+button[aria-pressed=true]{border-color:var(--primaria);box-shadow:0 0 0 3px rgba(255,201,40,.3)}
+:focus-visible{outline:2px dashed var(--primaria);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.topo{max-width:1180px;margin:auto;padding:32px 16px 8px}
+.topo h1{font-size:clamp(28px,1.2rem + 2vw,44px)}
+.topo p{color:var(--texto-suave);max-width:60ch;margin:10px 0 18px}
+.poses{display:flex;flex-wrap:wrap;gap:8px}
+main{max-width:1180px;margin:auto;padding:20px 16px 64px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.estilo{background:var(--cartao);border:1px solid var(--borda);border-radius:12px;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+.estilo.escolhido{border-color:var(--primaria);box-shadow:0 0 0 3px rgba(255,201,40,.3)}
+.texto{padding:16px 18px 18px;display:grid;gap:8px;align-content:start}
+.texto h2{font-size:21px}
+.texto p{margin:0;font-size:14px;color:var(--texto-suave)}
+.texto b{color:var(--texto)}
+.esforco{font:700 12px Montserrat;color:var(--areia)}
+.texto button{margin-top:6px;justify-self:start}
+
+.palco{position:relative;height:230px;overflow:hidden;display:grid;place-items:end center}
+.palco svg.bicho{position:relative;width:170px;height:170px;margin-bottom:6px;overflow:visible}
+.zz{position:absolute;right:28%;top:22%;font:800 20px "Playfair Display",serif;color:var(--texto);opacity:0}
+
+/* Poses: valem para os 4 estilos */
+.j-corpo{transform-box:fill-box;transform-origin:50% 100%}
+.orelha{transform-box:fill-box;transform-origin:50% 100%;transition:transform 350ms var(--curva-pulo)}
+.j-olho{transform-box:fill-box;transform-origin:center}
+:is(.j-fechado,.px-fechado){display:none}
+.j-cauda{transform-box:fill-box;transform-origin:100% 90%}
+[data-pose=ocioso] .j-corpo{animation:saltinho 4s var(--curva-pulo) infinite}
+[data-pose=ocioso] .j-olho{animation:piscar 4s infinite}
+[data-pose=ocioso] .j-cauda{animation:cauda 3s ease-in-out infinite}
+[data-pose=pular] .j-corpo{animation:pular 700ms var(--curva-pulo) infinite}
+[data-pose=pular] .orelha{animation:orelha-vento 700ms ease-in-out infinite}
+[data-pose=triste] .orelha.frente{transform:rotate(-58deg)}
+[data-pose=triste] .orelha.tras{transform:rotate(-48deg)}
+[data-pose=triste] .j-corpo{transform:translateY(3px) scaleY(.96)}
+[data-pose=dormir] .j-corpo{animation:respirar 2.6s ease-in-out infinite}
+[data-pose=dormir] .orelha.frente{transform:rotate(-24deg)}
+[data-pose=dormir] .orelha.tras{transform:rotate(-30deg)}
+:is([data-pose=triste],[data-pose=dormir]) :is(.j-olho,.px-olho){display:none}
+:is([data-pose=triste],[data-pose=dormir]) :is(.j-fechado,.px-fechado){display:inline}
+[data-pose=dormir] .zz{animation:zz 2.6s ease-out infinite}
+@keyframes saltinho{0%,82%,100%{transform:none}87%{transform:translateY(-14px)}93%{transform:scaleY(.93)}}
+@keyframes piscar{0%,90%,100%{transform:scaleY(1)}93%{transform:scaleY(.1)}}
+@keyframes cauda{50%{transform:rotate(8deg)}}
+@keyframes pular{0%,100%{transform:scaleY(.9)}45%{transform:translateY(-46px) scaleY(1.06)}}
+@keyframes orelha-vento{45%{transform:rotate(-16deg)}}
+@keyframes respirar{50%{transform:scaleY(.95)}}
+@keyframes zz{0%{opacity:0;transform:translate(0,8px) scale(.6)}30%{opacity:.8}100%{opacity:0;transform:translate(14px,-26px) scale(1.1)}}
+
+.estilo .bicho .c-cauda-fora{stroke-width:6.5}
+.estilo .bicho .c-bigode{stroke-width:1.2}
+.estilo .bicho .j-fechado{stroke-width:2.2}
+
+/* 1. Chibi de contorno grosso */
+.est-chibi .palco{background:radial-gradient(circle at 78% 26%,rgba(255,201,40,.9) 0 18px,rgba(255,201,40,.15) 19px 46px,transparent 47px),linear-gradient(transparent 70%,#B86A12 70% 80%,#E9B97A 80%),#1a1511}
+.est-chibi .bicho :is(ellipse,circle,path){stroke:#24180f;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.est-chibi .bicho .sem{stroke:none}
+.est-chibi{--pelo:#E2A95E;--pelo-escuro:#B8742E;--pelo-claro:#FBEBD2;--rosa:#F2A0A0;--olho:#24180f}
+
+/* 2. Silhueta contra a lua */
+.est-silhueta .palco{background:radial-gradient(circle at 50% 62%,#FFC928 0 84px,rgba(255,201,40,.18) 85px 112px,transparent 113px),linear-gradient(transparent 82%,#0c0a08 82%),#141210}
+.est-silhueta{--pelo:#0c0a08;--pelo-escuro:#0c0a08;--pelo-claro:#0c0a08;--rosa:#2a2018;--olho:#FFC928}
+.est-silhueta .bicho :is(ellipse,circle,path){stroke:none}
+.est-silhueta .bicho :is(.c-brilho,.c-bigode,.c-bochecha){display:none}
+.est-silhueta .bicho .c-cauda-fora{stroke:#0c0a08;stroke-width:4}
+.est-silhueta .bicho .j-fechado{stroke:#FFC928;stroke-width:2}
+.est-silhueta .zz{color:#141210}
+
+/* 3. Livro ilustrado (aquarela) */
+.est-livro .palco{background:#f1e3c8}
+.est-livro .palco::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 30% at 50% 100%,rgba(196,138,78,.55),transparent 70%),radial-gradient(circle at 22% 24%,rgba(233,185,122,.55),transparent 22%);filter:url(#papel)}
+.est-livro{--pelo:#e7b77a;--pelo-escuro:#c48a4e;--pelo-claro:#fbf1df;--rosa:#ec9e98;--olho:#4a2f18}
+.est-livro .bicho .j-corpo{filter:url(#tremido)}
+.est-livro .bicho :is(ellipse,circle,path){stroke:#6b4423;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round;fill-opacity:.88}
+.est-livro .bicho .sem{stroke:none}
+.est-livro .zz{color:#6b4423}
+
+/* 4. Pixel art */
+.est-pixel .palco{background:linear-gradient(transparent 78%,#B86A12 78% 84%,#E9B97A 84%),#1b1730;image-rendering:pixelated}
+.est-pixel .palco::before{content:"";position:absolute;left:20%;top:18%;width:24px;height:24px;background:#FFC928;box-shadow:8px -40px 0 -9px #fff,120px 10px 0 -10px #fff,170px -20px 0 -9px #fff}
+.est-pixel .bicho{width:168px;height:168px;shape-rendering:crispEdges}
+.est-pixel .palco[data-pose=ocioso] .j-corpo{animation:saltinho 4s steps(3) infinite}
+.est-pixel .palco[data-pose=pular] .j-corpo{animation:pular 700ms steps(4) infinite}
+.est-pixel .zz{font-family:monospace}
+
+.dica{max-width:1180px;margin:0 auto 48px;padding:0 16px;color:var(--texto-suave);font-size:14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="tremido"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+  <filter id="papel"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="9"/><feDisplacementMap in="SourceGraphic" scale="26"/></filter>
+</svg>
+
+<header class="topo">
+  <h1>O jerboa em 4 estilos</h1>
+  <p>O mesmo ratinho-canguru, a mesma alma, quatro traços diferentes. Troque a pose e veja qual estilo aguenta melhor as emoções. Marque o que você gostou.</p>
+  <div class="poses" role="group" aria-label="Pose">
+    <button data-pose="ocioso" aria-pressed="true">Ocioso</button>
+    <button data-pose="pular" aria-pressed="false">Pulando</button>
+    <button data-pose="triste" aria-pressed="false">Triste</button>
+    <button data-pose="dormir" aria-pressed="false">Dormindo</button>
+  </div>
+</header>
+
+<main>
+  <article class="estilo est-chibi">
+    <div class="palco" data-pose="ocioso"><span class="zz">z</span></div>
+    <div class="texto">
+      <h2>1. Chibi de contorno grosso</h2>
+      <p class="esforco">Esforço: já existe</p>
+      <p><b>Bom para:</b> reações na mesa (sucesso, falha), adesivos, figurinos por tema.</p>
+      <p><b>Cuidado:</b> é o estilo mais comum em sites e apps; precisa de um detalhe próprio para não parecer genérico.</p>
+      <button aria-pressed="false">Gostei deste</button>
+    </div>
+  </article>
+  <article class="estilo est-silhueta">
+    <div class="palco" data-pose="ocioso"><span class="zz">z</span></div>
+    <div class="texto">
+      <h2>2. Silhueta contra a lua</h2>
+      <p class="esforco">Esforço: baixo</p>
+      <p><b>Bom para:</b> logo, ícone do app, tela de carregamento. Fica reconhecível até bem pequeno.</p>
+      <p><b>Cuidado:</b> sem rosto, a emoção vem só da pose e das orelhas.</p>
+      <button aria-pressed="false">Gostei deste</button>
+    </div>
+  </article>
+  <article class="estilo est-livro">
+    <div class="palco" data-pose="ocioso"><span class="zz">z</span></div>
+    <div class="texto">
+      <h2>3. Livro ilustrado</h2>
+      <p class="esforco">Esforço: médio</p>
+      <p><b>Bom para:</b> diário do personagem, capa de sessão, tema Fantasia. Parece desenhado à mão.</p>
+      <p><b>Cuidado:</b> o tremido pesa um pouco no celular; usar só em lugares de destaque.</p>
+      <button aria-pressed="false">Gostei deste</button>
+    </div>
+  </article>
+  <article class="estilo est-pixel">
+    <div class="palco" data-pose="ocioso"><span class="zz">z</span></div>
+    <div class="texto">
+      <h2>4. Pixel art</h2>
+      <p class="esforco">Esforço: médio (cada pose é um desenho)</p>
+      <p><b>Bom para:</b> tema Arquivo 1985, tokens no mapa de batalha, conquistas.</p>
+      <p><b>Cuidado:</b> é o mais fácil de você desenhar à mão: basta pintar quadradinhos.</p>
+      <button aria-pressed="false">Gostei deste</button>
+    </div>
+  </article>
+</main>
+<p class="dica">Dá para misturar: por exemplo, silhueta como logo, chibi nas reações da mesa e pixel no tema Arquivo 1985.</p>
+
+<template id="vetor">
+  <svg class="bicho" viewBox="0 0 100 100" aria-hidden="true">
+    <g class="j-corpo">
+      <g class="j-cauda"><path class="c-cauda-fora" fill="none" stroke-width="6.5" d="M34 86Q12 94 7 76 4 63 11 53"/><path class="c-cauda sem" fill="none" style="stroke:var(--pelo);stroke-width:2.6" d="M34 86Q12 94 7 76 4 63 11 53"/><ellipse fill="var(--pelo-escuro)" cx="12" cy="47" rx="5" ry="8.5" transform="rotate(-12 12 47)"/><ellipse class="sem" fill="var(--pelo-claro)" cx="11" cy="43" rx="2.4" ry="3.4" transform="rotate(-12 11 43)"/></g>
+      <g class="orelha tras"><ellipse fill="var(--pelo-escuro)" cx="49" cy="28" rx="8" ry="18" transform="rotate(-22 49 28)"/></g>
+      <ellipse fill="var(--pelo)" cx="43" cy="75" rx="17" ry="17"/>
+      <ellipse class="sem" fill="var(--pelo-claro)" cx="51" cy="78" rx="7" ry="10"/>
+      <ellipse fill="var(--pelo)" cx="37" cy="83" rx="11" ry="9"/>
+      <path fill="var(--pelo-escuro)" d="M28 91Q48 88 67 92Q71 96 65 98H31Q24 96 28 91Z"/>
+      <ellipse fill="var(--pelo-claro)" cx="58" cy="79" rx="4" ry="3"/>
+      <path fill="var(--pelo)" d="M44 53A17 17 0 0 1 73 41Q85 47 85 56Q84 63 75 64Q67 71 59 70A17 17 0 0 1 44 53Z"/>
+      <ellipse class="sem" fill="var(--pelo-claro)" cx="73" cy="61" rx="8" ry="4.2"/>
+      <g class="orelha frente"><ellipse fill="var(--pelo)" cx="60" cy="24" rx="9.5" ry="20" transform="rotate(8 60 24)"/><ellipse class="sem" fill="var(--rosa)" cx="60.5" cy="26" rx="5" ry="13.5" transform="rotate(8 60.5 26)"/></g>
+      <g class="j-olho"><ellipse class="sem" fill="var(--olho)" cx="68" cy="50" rx="3.2" ry="4.4"/><circle class="c-brilho sem" fill="#fff" cx="69.2" cy="48.3" r="1.2"/></g>
+      <path class="j-fechado" fill="none" style="stroke:var(--olho)" stroke-width="2.2" d="M64.5 51q3.5 3 7 0"/>
+      <circle fill="var(--rosa)" cx="85" cy="55" r="2.6"/>
+      <ellipse class="c-bochecha sem" fill="var(--rosa)" cx="70" cy="58.5" rx="3.4" ry="1.9" opacity=".5"/>
+      <path class="c-bigode" fill="none" stroke-width="1.2" d="M80 60l10-2M80 62l10 2.5"/>
+    </g>
+  </svg>
+</template>
+
+<script>
+{
+const vetor=document.getElementById('vetor');
+document.querySelectorAll('.est-chibi .palco,.est-silhueta .palco,.est-livro .palco')
+  .forEach(palco=>palco.prepend(vetor.content.cloneNode(true)));
+
+// Pixel art: cada letra é um quadradinho. Dá para desenhar outro jerboa só trocando as letras.
+function quadrado(x,y,cor){
+  const q=document.createElementNS(ns,'rect');
+  Object.entries({x,y,width:1,height:1,fill:cor}).forEach(([a,v])=>q.setAttribute(a,v));
+  corpo.append(q);
+  return q;
+}
+const DESENHO=[
+  '..............kk........',
+  '.........kk..kprk.......',
+  '........kddk.kprk.......',
+  '........kddk.kprk.......',
+  '.........kddkkprk.......',
+  '.........kddkpprk.......',
+  '..........kdkpprk.......',
+  '...........kppppkkkk....',
+  '..........kpppppppppk...',
+  '.kk......kpppppppppppk..',
+  'kddk.....kpppppppppppk..',
+  'kddk.....kppppppppOOpk..',
+  '.kdk.....kppppppppOOppk.',
+  '..k.......kppppccccccrk.',
+  '..k...kkkkkppccccccckk..',
+  '..k..kpppppppkkkkkkk....',
+  '..k.kpppppppcccpk.......',
+  '..kkpppppppcccccck......',
+  '...kppppppdcccccpk......',
+  '...kpppppddcccccpkk.....',
+  '...kppppdddcccccppk.....',
+  '....kpppddddcccppk......',
+  '.....kkddddddkkkkkkkkk..',
+  '.....kdddddddddddddddrk.',
+  '......kkkkkkkkkkkkkkkk..'
+];
+const CORES={k:'#24180f',p:'#E2A95E',d:'#B8742E',c:'#FBEBD2',r:'#F2A0A0',O:'#24180f'};
+const ns='http://www.w3.org/2000/svg';
+const svg=document.createElementNS(ns,'svg');
+svg.setAttribute('class','bicho');svg.setAttribute('viewBox','0 0 24 25');svg.setAttribute('aria-hidden','true');
+const corpo=document.createElementNS(ns,'g');corpo.setAttribute('class','j-corpo');svg.append(corpo);
+DESENHO.forEach((linha,y)=>[...linha].forEach((letra,x)=>{
+  if(!CORES[letra])return;
+  if(letra==='O'){quadrado(x,y,CORES.p);quadrado(x,y,CORES.O).setAttribute('class','px-olho');return;}
+  quadrado(x,y,CORES[letra]);
+}));
+quadrado(18,12,CORES.k).setAttribute('class','px-fechado');
+quadrado(19,12,CORES.k).setAttribute('class','px-fechado');
+document.querySelector('.est-pixel .palco').prepend(svg);
+
+document.querySelectorAll('[data-pose]').forEach(botao=>{
+  if(botao.tagName!=='BUTTON')return;
+  botao.addEventListener('click',()=>{
+    document.querySelectorAll('.palco').forEach(p=>p.dataset.pose=botao.dataset.pose);
+    document.querySelectorAll('button[data-pose]').forEach(b=>b.setAttribute('aria-pressed',b===botao));
+  });
+});
+document.querySelectorAll('.estilo button').forEach(botao=>botao.addEventListener('click',()=>{
+  const marcado=botao.closest('.estilo').classList.toggle('escolhido');
+  botao.setAttribute('aria-pressed',marcado);
+  botao.textContent=marcado?'Gostei ✓':'Gostei deste';
+}));
+}
+</script>
+</body>
+</html>
