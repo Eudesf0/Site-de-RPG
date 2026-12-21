@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toca do Queijo — quem é o nosso jerboa?</title>
+<link rel="stylesheet" href="../../css/fontes.css">
+<style>
+:root{color-scheme:dark;--fundo:#141210;--cartao:#1d1813;--cartao-elevado:#262017;--borda:#3a2f22;--texto:#F6E9D7;--texto-suave:#bba98f;--primaria:#FFC928;--areia:#E9B97A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.6 Montserrat,system-ui,sans-serif}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.15;margin:0}
+button{font:600 15px Montserrat,sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:1.5px solid var(--borda);background:var(--cartao-elevado);color:var(--texto);cursor:pointer}
+button[aria-pressed=true]{border-color:var(--primaria);box-shadow:0 0 0 3px rgba(255,201,40,.3)}
+:focus-visible{outline:2px dashed var(--primaria);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.topo,.dna,main{max-width:1180px;margin:auto;padding:0 16px}
+.topo{padding-top:32px}
+.topo h1{font-size:clamp(28px,1.2rem + 2vw,44px)}
+.topo p{color:var(--texto-suave);max-width:66ch;margin:10px 0 0}
+main{padding-top:24px;padding-bottom:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}
+.conceito{background:var(--cartao);border:1px solid var(--borda);border-radius:12px;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+.conceito.escolhido{border-color:var(--primaria);box-shadow:0 0 0 3px rgba(255,201,40,.3)}
+.conceito svg.arte{display:block;width:100%;aspect-ratio:1}
+.texto{padding:16px 18px 18px;display:grid;gap:6px;align-content:start}
+.texto h2{font-size:22px}
+.estilo{font:700 12px Montserrat;color:var(--areia);text-transform:uppercase;letter-spacing:.06em}
+.texto p{margin:0;font-size:14px;color:var(--texto-suave)}
+.texto b{color:var(--texto)}
+.texto button{margin-top:8px;justify-self:start}
+.dna{padding-bottom:64px}
+.dna h2{font-size:26px;margin:16px 0 8px}
+.dna ul{color:var(--texto-suave);padding-left:20px;max-width:70ch}
+.dna li b{color:var(--texto)}
+
+.arte .respira{transform-box:fill-box;transform-origin:50% 100%;animation:respira 3.2s ease-in-out infinite}
+.arte .balanca{transform-box:fill-box;transform-origin:0 50%;animation:balanca 2.4s ease-in-out infinite}
+.arte .brilha{animation:brilha 2.2s ease-in-out infinite}
+.arte .flutua{animation:flutua 3s ease-in-out infinite}
+@keyframes respira{50%{transform:scaleY(.97)}}
+@keyframes balanca{50%{transform:rotate(-6deg)}}
+@keyframes brilha{50%{opacity:.45}}
+@keyframes flutua{50%{transform:translateY(-4px)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="tinta"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+  <filter id="recorte" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="1.6" dy="2.6" stdDeviation="1.2" flood-color="#2a1d12" flood-opacity=".45"/></filter>
+  <pattern id="retícula" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" fill="#0e1020"/></pattern>
+  <pattern id="ladrilho" width="40" height="40" patternUnits="userSpaceOnUse"><g fill="none" stroke="#3a2f22" stroke-width="1"><rect x="12" y="12" width="16" height="16"/><rect x="12" y="12" width="16" height="16" transform="rotate(45 20 20)"/></g></pattern>
+</svg>
+
+<header class="topo">
+  <h1>Quem é o nosso jerboa?</h1>
+  <p>Seis personagens diferentes, não só seis filtros: muda a proporção do corpo, o traço, a personalidade e o acessório. As fotos que você mandou entraram como inspiração de clima e figurino (alquimista, cyber, sombrio, nanquim, o seu rascunho de braços abertos). Escolha um ou misture pedaços.</p>
+</header>
+
+<main>
+  <!-- 1. Nanquim -->
+  <article class="conceito">
+    <svg class="arte" viewBox="0 0 200 200" role="img" aria-label="Jerboa magro desenhado em nanquim, com cauda em espiral">
+      <rect width="200" height="200" fill="#efe6d2"/>
+      <path d="M36 170C70 166 110 170 150 167" stroke="#141210" stroke-width="1.6" fill="none" opacity=".5" filter="url(#tinta)"/>
+      <g filter="url(#tinta)">
+        <g class="balanca" style="transform-origin:62px 120px">
+          <path d="M60 120C28 128 16 160 40 176C62 190 106 184 106 164C106 150 88 146 82 156" fill="none" stroke="#141210" stroke-width="3" stroke-linecap="round"/>
+          <path d="M82 156C70 152 64 140 70 130C74 142 80 146 85 149C82 139 86 131 94 127C91 140 90 150 82 156Z" fill="#141210"/>
+        </g>
+        <g class="respira">
+          <path d="M126 70C112 46 110 20 120 14C130 10 138 40 136 66Z" fill="#141210"/>
+          <ellipse cx="76" cy="116" rx="20" ry="15" fill="#141210"/>
+          <path d="M58 118C54 96 76 80 102 82C120 84 130 94 128 106C126 120 108 128 90 128C74 129 62 128 58 118Z" fill="#141210"/>
+          <path d="M94 121C107 119 117 113 122 104M88 116C100 114 108 109 112 102" stroke="#efe6d2" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <path d="M80 126 70 158" stroke="#141210" stroke-width="5" stroke-linecap="round"/>
+          <path d="M70 158 106 164" stroke="#141210" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M120 108C125 114 123 121 118 125" stroke="#141210" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M118 82C118 66 134 60 146 64C156 68 164 78 162 86C156 92 142 94 130 92C122 90 118 87 118 82Z" fill="#141210"/>
+          <path d="M134 66C130 36 138 12 152 12C164 16 154 44 144 68Z" fill="#141210"/>
+          <path d="M141 60C139 40 143 25 151 19" stroke="#efe6d2" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+          <circle cx="146" cy="76" r="6.2" fill="#efe6d2"/><circle cx="147.6" cy="76" r="3" fill="#141210"/>
+          <path d="M160 86 179 80M160 88 180 91" stroke="#141210" stroke-width=".8"/>
+        </g>
+      </g>
+      <g transform="translate(172 176)"><rect x="-11" y="-11" width="22" height="22" rx="2" fill="#b8322c"/><g fill="none" stroke="#efe6d2" stroke-width="1.3"><rect x="-5" y="-5" width="10" height="10"/><rect x="-5" y="-5" width="10" height="10" transform="rotate(45)"/></g></g>
+    </svg>
+    <div class="texto">
+      <span class="estilo">Nanquim · magro e elegante</span>
+      <h2>O Escriba da Areia</h2>
+      <p><b>Quem é:</b> um cronista silencioso que anota tudo o que acontece na mesa. A ponta da cauda é um pincel de tinta.</p>
+      <p><b>Assinatura:</b> cauda em espiral com tufo-pincel; carimbo mourisco vermelho.</p>
+      <p><b>Combina com:</b> diário, histórico, tela de carregamento, tema Fantasia.</p>
+      <button aria-pressed="false">Gostei deste</button>
+    </div>
+  </article>
+
+  <!-- 2. Alquimista do queijo -->
+  <article class="conceito">
+    <svg class="arte" viewBox="0 0 200 200" role="img" aria-label="Jerboa de pé com capa de casca de queijo, cinto de frascos e lanterna em forma de dado">
+      <defs><radialGradient id="vinho" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#8a2a36"/><stop offset="1" stop-color="#3e1018"/></radialGradient>
+      <radialGradient id="luz"><stop offset="0" stop-color="#ffd56a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd56a" stop-opacity="0"/></radialGradient></defs>
+      <rect width="200" height="200" fill="#2a1d18"/>
+      <ellipse cx="100" cy="104" rx="84" ry="96" fill="url(#vinho)"/>
+      <ellipse cx="100" cy="182" rx="56" ry="6" fill="#000" opacity=".3"/>
+      <g stroke="#2b1810" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+        <g class="balanca" style="transform-origin:70px 168px"><path d="M70 168C40 172 26 150 30 128C33 112 26 104 18 108" fill="none" stroke-width="5"/><path d="M70 168C40 172 26 150 30 128C33 112 26 104 18 108" fill="none" stroke="#c9a07a" stroke-width="2.4"/><path d="M18 108C10 104 10 94 16 90C18 96 22 98 24 100C22 94 26 88 32 88C28 96 26 104 18 108Z" fill="#7a5a3e"/></g>
+        <ellipse cx="86" cy="178" rx="15" ry="4.5" fill="#d9a98a"/><ellipse cx="117" cy="178" rx="15" ry="4.5" fill="#d9a98a"/>
+        <g class="respira">
+          <path d="M104 48C98 24 102 6 110 6C118 8 114 30 112 50Z" fill="#b08660"/><path d="M106 44C103 28 105 14 109 12" fill="none" stroke="#e6a3a0" stroke-width="2.4"/>
+          <path d="M100 52C76 56 64 90 60 150C58 168 70 176 100 176C130 176 142 168 140 150C136 90 124 56 100 52Z" fill="#f2c14e"/>
+          <path d="M100 52C88 70 84 120 88 176C76 175 62 170 60 150C64 90 76 56 100 52Z" fill="#d9a23a" stroke="none"/>
+          <circle cx="82" cy="118" r="6" fill="#c88a22"/><circle cx="114" cy="144" r="4.5" fill="#c88a22"/><circle cx="92" cy="158" r="5" fill="#c88a22"/><circle cx="122" cy="100" r="3.5" fill="#c88a22"/><circle cx="74" cy="148" r="3" fill="#c88a22"/>
+          <path d="M64 126C88 132 114 132 138 124L139 132C114 140 88 140 63 134Z" fill="#5a3a22"/>
+          <rect x="80" y="128" width="5" height="11" rx="1.5" fill="#7fd36a"/><rect x="89" y="129" width="5" height="11" rx="1.5" fill="#b07ae0"/><rect x="98" y="129" width="5" height="11" rx="1.5" fill="#7fd36a"/>
+          <path d="M84 72C82 44 104 32 122 40C112 46 104 58 100 74Z" fill="#d9a23a"/>
+          <path d="M96 64C96 50 110 44 122 48C132 52 140 60 138 68C132 74 118 76 108 74C100 72 96 70 96 64Z" fill="#c9a07a"/>
+          <path d="M116 48C116 22 126 6 134 10C140 16 128 36 122 52Z" fill="#c9a07a"/><path d="M120 44C121 28 127 16 132 14" fill="none" stroke="#e6a3a0" stroke-width="2.6"/>
+          <circle cx="124" cy="58" r="3.2" fill="#2b1810" stroke="none"/><circle cx="125.2" cy="56.8" r="1" fill="#fff" stroke="none"/>
+          <circle cx="138" cy="66" r="2.4" fill="#e6a3a0"/>
+          <path d="M132 70 148 66M132 72 148 74" stroke-width=".7"/>
+          <path d="M126 96C134 102 138 108 140 114" fill="none" stroke-width="6"/><path d="M126 96C134 102 138 108 140 114" fill="none" stroke="#f2c14e" stroke-width="3.4"/>
+          <circle cx="141" cy="115" r="3.6" fill="#c9a07a"/>
+        </g>
+        <path d="M141 118 150 126" fill="none"/>
+        <circle class="brilha" cx="152" cy="138" r="24" fill="url(#luz)" stroke="none"/>
+        <path d="M152 126 162 132V144L152 150 142 144V132Z" fill="#ffd56a"/>
+        <path d="M152 126V150M142 132 162 144M162 132 142 144" fill="none" stroke-width=".9" opacity=".6"/>
+      </g>
+    </svg>
+    <div class="texto">
+      <span class="estilo">Livro de histórias · de pé, corpo realista</span>
+      <h2>O Alquimista da Toca</h2>
+      <p><b>Quem é:</b> guardião da Toca do Queijo, vestido com uma capa de casca de queijo cheia de furos. Carrega uma lanterna em forma de d20 e frascos de poção.</p>
+      <p><b>Assinatura:</b> capa de queijo furada; lanterna-dado que acende na rolagem.</p>
+      <p><b>Combina com:</b> mascote principal, página inicial, rolagem de dados.</p>
+      <button aria-pressed="false">Gostei deste</button>
+    </div>
+  </article>
+
+  <!-- 3. Batedor lunar -->
+  <article class="conceito">
+    <svg class="arte" viewBox="0 0 200 200" role="img" aria-label="Jerboa agachado em estilo pôster, com óculos de uma lente brilhante e lenço rosa">
+      <rect width="200" height="200" fill="#0e1020"/>
+      <circle cx="128" cy="92" r="62" fill="#ff2a6d"/>
+      <circle cx="128" cy="92" r="62" fill="url(#retícula)" opacity=".35" clip-path="inset(50% 0 0 0)"/>
+      <path d="M0 168H200V200H0Z" fill="#05d9e8" opacity=".14"/>
+      <path d="M0 168H200" stroke="#05d9e8" stroke-width="1.5"/>
+      <g class="balanca" style="transform-origin:122px 120px"><path d="M122 120 80 110 58 116 74 106 38 98 72 102 92 102Z" fill="#ff2a6d" stroke="#0e1020" stroke-width="1.5" stroke-linejoin="round"/></g>
+      <path d="M60 140 30 150 18 130 22 112" fill="none" stroke="#4b3f8f" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M22 112 16 100 26 106 28 94 31 108Z" fill="#05d9e8"/>
+      <g class="respira">
+        <ellipse cx="78" cy="140" rx="24" ry="20" fill="#4b3f8f"/>
+        <path d="M62 146C58 118 80 100 106 104C124 106 132 120 128 134C124 148 104 154 86 154C72 154 64 152 62 146Z" fill="#8b7fd1"/>
+        <path d="M100 150C112 148 122 140 124 130C118 136 108 140 98 140Z" fill="#d9d2ff"/>
+        <path d="M70 156 114 162V167L68 165Z" fill="#4b3f8f"/>
+        <path d="M124 130 136 152H142" fill="none" stroke="#4b3f8f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M126 92C112 72 100 60 90 58C98 70 112 86 120 98Z" fill="#4b3f8f"/>
+        <path d="M116 110C114 92 130 84 144 88C156 92 166 102 164 110C158 116 144 120 132 118C122 116 116 114 116 110Z" fill="#8b7fd1"/>
+        <path d="M134 90C126 66 118 48 110 42C122 50 138 70 142 90Z" fill="#8b7fd1"/><path d="M134 84C128 68 122 58 117 52" stroke="#ff8fb3" stroke-width="2" fill="none"/>
+        <path d="M137 99 122 95" stroke="#0e1020" stroke-width="3"/>
+        <circle cx="146" cy="100" r="9.5" fill="#0e1020"/>
+        <circle class="brilha" cx="146" cy="100" r="6.5" fill="#05d9e8"/>
+        <path d="M142 97 146 95" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M124 116 136 122 120 127Z" fill="#ff2a6d"/>
+        <circle cx="164" cy="109" r="2" fill="#ff8fb3"/>
+      </g>
+      <text x="14" y="30" fill="#05d9e8" font-family="monospace" font-size="9" letter-spacing="2">BATEDOR // 2099</text>
+    </svg>
+    <div class="texto">
+      <span class="estilo">Pôster gráfico · 3 cores, sem contorno</span>
+      <h2>O Batedor Lunar</h2>
+      <p><b>Quem é:</b> explorador que vai na frente do grupo e enxerga no escuro. O óculos de uma lente só vem do olho grande do seu rascunho.</p>
+      <p><b>Assinatura:</b> lente única que brilha; lenço que voa para trás.</p>
+      <p><b>Combina com:</b> tema Neon 2099, combate, iniciativa ("é a sua vez").</p>
+      <button aria-pressed="false">Gostei deste</button>
+    </div>
+  </article>
+
+  <!-- 4. Coisa da duna -->
+  <article class="conceito">
+    <svg class="arte" viewBox="0 0 200 200" role="img" aria-label="Jerboa sombrio e peludo, com três olhos, chifres e cauda de tentáculo">
+      <defs><radialGradient id="nevoa" cx=".5" cy=".7" r=".8"><stop offset="0" stop-color="#3a4d57"/><stop offset="1" stop-color="#151c22"/></radialGradient></defs>
+      <rect width="200" height="200" fill="url(#nevoa)"/>
+      <ellipse cx="100" cy="174" rx="66" ry="7" fill="#000" opacity=".35"/>
+      <g class="balanca" style="transform-origin:62px 140px">
+        <path d="M62 140C30 152 16 124 36 110C50 102 58 118 46 124" fill="none" stroke="#6b4f8f" stroke-width="7" stroke-linecap="round"/>
+        <g fill="#c9b6e4"><circle cx="40" cy="140" r="1.6"/><circle cx="30" cy="128" r="1.6"/><circle cx="34" cy="114" r="1.5"/><circle cx="48" cy="110" r="1.4"/></g>
+      </g>
+      <g class="respira">
+        <ellipse cx="104" cy="170" rx="18" ry="5" fill="#132429"/>
+        <path id="pelo-corpo" fill="#2f6f73"/>
+        <path id="pelo-cabeca" fill="#2f6f73"/>
+        <path d="M76 150C90 158 112 158 124 148" stroke="#7fc8c0" stroke-width="1.4" fill="none" opacity=".6"/>
+        <path d="M126 88C118 64 134 50 158 54C142 60 134 70 138 88Z" fill="#c9b6e4"/>
+        <path d="M142 92C152 72 172 66 184 74C170 76 158 86 150 96Z" fill="#1b3a40"/>
+        <path d="M150 90C160 78 170 74 178 75" stroke="#7d5aa6" stroke-width="2" fill="none"/>
+        <g class="brilha">
+          <circle cx="148" cy="104" r="6.4" fill="#ffd84a"/><ellipse cx="148.5" cy="104" rx="1.3" ry="4.6" fill="#151c22"/>
+          <circle cx="133" cy="101" r="4.6" fill="#ffd84a"/><ellipse cx="133.3" cy="101" rx="1" ry="3.3" fill="#151c22"/>
+          <circle cx="141" cy="91" r="2.6" fill="#ffd84a"/>
+        </g>
+        <path d="M150 118C155 120 160 119 164 116" stroke="#151c22" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <path d="M156 119 158 124 160 118Z" fill="#efe6d2"/>
+      </g>
+    </svg>
+    <div class="texto">
+      <span class="estilo">Sombrio e fofo · bolinha peluda</span>
+      <h2>A Coisa da Duna</h2>
+      <p><b>Quem é:</b> o lado estranho do jerboa, que aparece quando a rolagem dá muito errado ou quando o mestre prepara um chefe.</p>
+      <p><b>Assinatura:</b> três olhos, chifres curvos, cauda de tentáculo.</p>
+      <p><b>Combina com:</b> falha crítica, telas de erro, campanhas de terror.</p>
+      <button aria-pressed="false">Gostei deste</button>
+    </div>
+  </article>
+
+  <!-- 5. Mosaico -->
+  <article class="conceito">
+    <svg class="arte" viewBox="0 0 200 200" role="img" aria-label="Jerboa feito de formas geométricas, com uma estrela de oito pontas na ponta da cauda">
+      <rect width="200" height="200" fill="#141210"/>
+      <rect width="200" height="200" fill="url(#ladrilho)"/>
+      <circle cx="100" cy="104" r="78" fill="none" stroke="#B86A12" stroke-width="1.2"/>
+      <circle cx="100" cy="104" r="72" fill="none" stroke="#B86A12" stroke-width=".6" stroke-dasharray="2 4"/>
+      <path d="M62 134A40 40 0 0 1 32 70" fill="none" stroke="#E2A95E" stroke-width="4" stroke-linecap="round"/>
+      <g class="brilha" transform="translate(30 64)"><rect x="-7" y="-7" width="14" height="14" fill="#FFC928"/><rect x="-7" y="-7" width="14" height="14" fill="#FFC928" transform="rotate(45)"/><circle r="3" fill="#141210"/></g>
+      <g class="respira">
+        <path d="M58 150A28 28 0 0 1 86 122V150Z" fill="#B8742E"/>
+        <circle cx="92" cy="128" r="30" fill="#E2A95E"/>
+        <path d="M92 98A30 30 0 0 1 122 128H92Z" fill="#FBEBD2"/>
+        <path d="M66 150H126L130 156H62Z" fill="#B8742E"/>
+        <path d="M112 74Q104 40 112 22Q124 40 120 74Z" fill="#B8742E"/>
+        <circle cx="134" cy="92" r="20" fill="#E2A95E"/>
+        <path d="M150 84 168 96 150 102Z" fill="#E2A95E"/>
+        <path d="M124 74Q118 36 132 16Q142 40 134 74Z" fill="#E2A95E"/>
+        <path d="M128 66Q125 42 131 28Q136 44 132 66Z" fill="#F2A0A0"/>
+        <circle cx="142" cy="88" r="4" fill="#141210"/><circle cx="143.4" cy="86.6" r="1.2" fill="#fff"/>
+        <circle cx="168" cy="96" r="2.4" fill="#F2A0A0"/>
+        <path d="M120 108 128 122" stroke="#E2A95E" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <div class="texto">
+      <span class="estilo">Geométrico mourisco · círculos e estrela</span>
+      <h2>O Selo da Toca</h2>
+      <p><b>Quem é:</b> o jerboa como símbolo, montado com as mesmas formas do padrão mourisco do site.</p>
+      <p><b>Assinatura:</b> a ponta da cauda é a estrela de 8 pontas, a "estrela-guia" da Toca.</p>
+      <p><b>Combina com:</b> logo, favicon, ícone do app, selo de conquista.</p>
+      <button aria-pressed="false">Gostei deste</button>
+    </div>
+  </article>
+
+  <!-- 6. Recorte de papel -->
+  <article class="conceito">
+    <svg class="arte" viewBox="0 0 200 200" role="img" aria-label="Jerboa de frente em papel recortado, de braços abertos, com monóculo e lenço vermelho">
+      <rect width="200" height="200" fill="#9fae9c"/>
+      <circle cx="100" cy="100" r="86" fill="#b3c0ae"/>
+      <g filter="url(#recorte)">
+        <g class="balanca" style="transform-origin:122px 162px"><path d="M122 162C152 170 172 150 166 128C163 116 172 108 182 110" fill="none" stroke="#c89b62" stroke-width="6" stroke-linecap="round"/><path d="M182 110 190 100 186 114 194 112 184 118Z" fill="#3a2a1e"/></g>
+        <ellipse cx="82" cy="182" rx="17" ry="6" fill="#a87b48"/><ellipse cx="118" cy="182" rx="17" ry="6" fill="#a87b48"/>
+        <g class="respira">
+          <path d="M100 92C78 92 66 120 68 150C70 170 86 178 100 178C114 178 130 170 132 150C134 120 122 92 100 92Z" fill="#c89b62"/>
+          <ellipse cx="100" cy="146" rx="20" ry="24" fill="#f3e3c3"/>
+          <g class="balanca" style="transform-origin:76px 112px"><path d="M76 112C62 104 52 96 44 90" fill="none" stroke="#c89b62" stroke-width="8" stroke-linecap="round"/><circle cx="42" cy="88" r="5.5" fill="#f3e3c3"/></g>
+          <path d="M124 112C138 104 148 96 156 90" fill="none" stroke="#c89b62" stroke-width="8" stroke-linecap="round"/><circle cx="158" cy="88" r="5.5" fill="#f3e3c3"/>
+          <ellipse cx="72" cy="40" rx="14" ry="32" fill="#c89b62" transform="rotate(-22 72 40)"/><ellipse cx="73" cy="43" rx="7" ry="22" fill="#e8a3a0" transform="rotate(-22 73 43)"/>
+          <ellipse cx="128" cy="40" rx="14" ry="32" fill="#c89b62" transform="rotate(22 128 40)"/><ellipse cx="127" cy="43" rx="7" ry="22" fill="#e8a3a0" transform="rotate(22 127 43)"/>
+          <circle cx="100" cy="72" r="28" fill="#c89b62"/>
+          <path d="M78 96C90 104 110 104 122 96L124 103C110 112 90 112 76 103Z" fill="#c4282f"/>
+          <path d="M112 104 118 122 110 118 106 106Z" fill="#c4282f"/>
+          <ellipse cx="100" cy="84" rx="14" ry="10" fill="#f3e3c3"/>
+          <circle cx="100" cy="80" r="4" fill="#e8a3a0"/>
+          <circle cx="87" cy="68" r="3.2" fill="#3a2a1e"/>
+          <circle cx="114" cy="66" r="9" fill="#3a2a1e" stroke="#f3e3c3" stroke-width="3"/><circle cx="111" cy="63" r="2" fill="#f3e3c3"/>
+          <path d="M120 73C126 82 126 90 122 98" fill="none" stroke="#3a2a1e" stroke-width="1" stroke-dasharray="2 2"/>
+        </g>
+      </g>
+    </svg>
+    <div class="texto">
+      <span class="estilo">Recorte de papel · de frente, braços abertos</span>
+      <h2>O Anfitrião</h2>
+      <p><b>Quem é:</b> quem recebe os jogadores na Toca. Nasceu do seu rascunho: braços abertos e um olho grande, que aqui virou monóculo.</p>
+      <p><b>Assinatura:</b> monóculo e lenço vermelho do deserto.</p>
+      <p><b>Combina com:</b> boas-vindas, convites, tela vazia ("nenhuma campanha ainda").</p>
+      <button aria-pressed="false">Gostei deste</button>
+    </div>
+  </article>
+</main>
+
+<section class="dna">
+  <h2>O DNA que não muda</h2>
+  <ul>
+    <li><b>Orelhas enormes</b>: quase metade da altura. É o que faz dele um jerboa e não "um rato qualquer".</li>
+    <li><b>Pés compridos de canguru</b>: ele pula, nunca anda.</li>
+    <li><b>Cauda longa com tufo na ponta</b>: o tufo é a assinatura e pode virar pincel, estrela ou chama, conforme o conceito.</li>
+    <li><b>Um acessório só</b>: lenço, monóculo, capa ou óculos. Escolher um para ser "o dele" em todos os temas.</li>
+  </ul>
+</section>
+
+<script>
+{
+function pelagem(cx,cy,rx,ry,pontas,tamanho){
+  let d='';
+  for(let i=0;i<=pontas*2;i++){
+    const a=Math.PI*2*i/(pontas*2), fora=i%2===0?1:1-tamanho;
+    d+=(i?'L':'M')+(cx+Math.cos(a)*rx*fora).toFixed(1)+' '+(cy+Math.sin(a)*ry*fora).toFixed(1);
+  }
+  return d+'Z';
+}
+document.getElementById('pelo-corpo').setAttribute('d',pelagem(98,134,46,34,34,.12));
+document.getElementById('pelo-cabeca').setAttribute('d',pelagem(142,104,28,22,24,.14));
+document.querySelectorAll('.conceito button').forEach(botao=>botao.addEventListener('click',()=>{
+  const marcado=botao.closest('.conceito').classList.toggle('escolhido');
+  botao.setAttribute('aria-pressed',marcado);
+  botao.textContent=marcado?'Gostei ✓':'Gostei deste';
+}));
+}
+</script>
+</body>
+</html>
