@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import * as api from '../api.js';
 import { expressaoValida, detalheDaRolagem, naturalDoD20, haQuanto } from '../logica.js';
+import { ReacaoDoD20 } from './Jerboa.jsx';
 
 const DADOS = [4, 6, 8, 10, 12, 20, 100];
 
@@ -112,7 +113,7 @@ export function BandejaDeDados({ campanha, souMestre, eu, membros, aberta, setAb
         {estado.erro && <p className="status" data-tipo="erro" role="alert">{estado.erro}</p>}
       </form>
 
-      {ultima && <ResultadoGrande r={ultima} />}
+      {ultima && <ResultadoGrande key={ultima.id} r={ultima} />}
 
       <h3 className="bandeja-sub">Últimas rolagens</h3>
       {lista.length === 0 && <p className="texto-suave pequeno">Nenhuma rolagem ainda.</p>}
@@ -131,6 +132,7 @@ function ResultadoGrande({ r }) {
   const nat = naturalDoD20(r.partes);
   return (
     <div className="rolagem-resultado" data-natural={nat || undefined} role="status" aria-live="polite">
+      <ReacaoDoD20 natural={nat} />
       <strong>{r.total}</strong>
       <span>{detalheDaRolagem(r.partes)}</span>
       {nat === 'critico' && <em>20 natural!</em>}
