@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toca do Queijo — dado flutuante do jogador</title>
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../app/jerboa.css">
+<style>
+:root{color-scheme:dark;--fundo:#141210;--fundo-2:#1f1a14;--cartao:#1d1813;--cartao-elevado:#262017;--borda:#3a2f22;--texto:#F6E9D7;--texto-suave:#bba98f;--primaria:#FFC928;--primaria-texto:#141210;--destaque:#E08B1F;--areia:#E9B97A;--raio:12px;--fonte-titulo:"Playfair Display",Georgia,serif;--pulo:cubic-bezier(.34,1.56,.64,1);--suave:cubic-bezier(.2,.7,.3,1);--largura-fixada:360px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:15px/1.5 Montserrat,system-ui,sans-serif;overflow:hidden;height:100vh}
+button{font:600 14px Montserrat,sans-serif;color:var(--texto);background:var(--cartao-elevado);border:1.5px solid var(--borda);border-radius:8px;min-height:40px;padding:0 12px;cursor:pointer;transition:transform 150ms var(--pulo),background 150ms}
+button:active{transform:scale(.94)}
+:focus-visible{outline:2px dashed var(--primaria);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}}
+
+/* ---------- A cena do mestre (fundo) ---------- */
+.mesa{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr;transition:padding-right 300ms var(--suave)}
+body.com-painel .mesa{padding-right:var(--largura-fixada)}
+.mesa header{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--borda);background:var(--fundo-2)}
+.mesa header b{font:700 18px var(--fonte-titulo)}
+.mesa header small{color:var(--texto-suave)}
+.ao-vivo{width:9px;height:9px;border-radius:50%;background:#d93025;box-shadow:0 0 0 4px rgba(217,48,37,.25)}
+.mapa{margin:14px;border-radius:var(--raio);border:1px solid var(--borda);background:
+  linear-gradient(#0000 calc(100% - 1px),#ffffff10 0) 0 0/48px 48px,linear-gradient(90deg,#0000 calc(100% - 1px),#ffffff10 0) 0 0/48px 48px,
+  radial-gradient(circle at 30% 40%,#5a4020,#2a2016 60%);position:relative;overflow:hidden}
+.token{position:absolute;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:3px solid var(--primaria);background:var(--cartao)}
+.token.npc{border-color:#b8322c}
+.simular{position:absolute;left:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:6px;max-width:60%}
+.simular button{font-size:12px;min-height:34px;background:#0009}
+
+/* ---------- A bolha do d20 ---------- */
+.bolha{position:fixed;z-index:80;width:62px;height:62px;padding:0;border:0;background:none;touch-action:none;cursor:grab;transition:left 260ms var(--pulo),top 260ms var(--pulo)}
+.bolha.arrastando{transition:none;cursor:grabbing}
+.bolha .d20{position:absolute;inset:0;display:grid;place-items:center;font:800 20px var(--fonte-titulo);color:var(--primaria-texto);
+  background:var(--primaria);clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%);filter:drop-shadow(0 6px 10px #0008);transition:transform 300ms var(--pulo)}
+.bolha:hover .d20{transform:rotate(-12deg) scale(1.06)}
+.bolha[aria-expanded=true] .d20{transform:rotate(30deg)}
+.bolha .selo{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#d93025;color:#fff;font:800 12px Montserrat;display:none;place-items:center;border:2px solid var(--fundo);animation:quicar 1s var(--pulo) infinite}
+.bolha.com-pedido .selo{display:grid}
+@keyframes quicar{50%{transform:translateY(-4px)}}
+.bolha .rastro{position:absolute;inset:6px;border-radius:50%;box-shadow:0 0 0 0 var(--primaria);animation:onda 1.6s ease-out infinite;display:none}
+.bolha.com-pedido .rastro{display:block}
+@keyframes onda{to{box-shadow:0 0 0 18px #ffc92800}}
+
+/* Aviso do mestre que sai da bolha */
+.aviso{position:fixed;z-index:79;max-width:260px;padding:10px 12px;border-radius:12px;background:var(--cartao);border:1.5px solid #5aa0e0;box-shadow:0 10px 30px #000a;
+  display:grid;gap:6px;transform-origin:var(--origem,100% 100%);animation:aviso-sai 380ms var(--pulo)}
+.aviso[hidden]{display:none}
+.aviso p{margin:0;font-size:13px}
+.aviso b{color:#8cc4f5}
+@keyframes aviso-sai{from{opacity:0;transform:scale(.4)}}
+
+/* ---------- A bandeja ---------- */
+.bandeja{position:fixed;z-index:78;display:grid;grid-template-rows:auto 1fr;background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio);
+  box-shadow:0 18px 50px #000b;overflow:hidden;transform-origin:var(--origem,100% 100%);animation:abrir 320ms var(--pulo)}
+.bandeja[hidden]{display:none}
+@keyframes abrir{from{opacity:0;transform:scale(.3)}}
+.bandeja[data-tamanho=compacta]{width:300px;max-height:440px}
+.bandeja[data-tamanho=grande]{width:400px;height:min(600px,calc(100vh - 40px))}
+.bandeja[data-tamanho=fixada]{top:0!important;right:0!important;left:auto!important;bottom:0;width:var(--largura-fixada);height:100vh;border-radius:0;border-width:0 0 0 1px;animation:encaixar 300ms var(--suave)}
+@keyframes encaixar{from{transform:translateX(100%)}}
+.barra{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 12px;border-bottom:1px solid var(--borda);background:var(--fundo-2);cursor:grab;touch-action:none}
+.bandeja[data-tamanho=fixada] .barra{cursor:default}
+.barra h2{flex:1;margin:0;font:700 16px var(--fonte-titulo)}
+.barra button{min-height:34px;min-width:34px;padding:0;border-color:transparent;background:none;font-size:15px}
+.barra button:hover{background:var(--cartao-elevado)}
+.barra button[aria-pressed=true]{color:var(--primaria)}
+.miolo{overflow:auto;padding:12px;display:grid;gap:12px;align-content:start}
+.ajuda{font-size:13px;color:var(--texto-suave);background:var(--fundo-2);border-radius:8px;padding:8px 10px;margin:0}
+.ajuda[hidden]{display:none}
+
+.rapidos{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.rapidos button{padding:0;font-size:13px}
+.pedido{border:1.5px solid #5aa0e0;background:#5aa0e01a;border-radius:10px;padding:8px 10px;display:grid;gap:6px}
+.pedido[hidden]{display:none}
+.pedido p{margin:0;font-size:13px}
+
+.abas{display:flex;gap:4px}
+.abas button{flex:1;min-height:34px;font-size:13px}
+.abas button[aria-selected=true]{border-color:var(--primaria);color:var(--primaria)}
+.so-grande{display:none}
+.bandeja:not([data-tamanho=compacta]) .so-grande{display:grid}
+.bandeja:not([data-tamanho=compacta]) .abas.so-grande{display:flex}
+.painel[hidden]{display:none}
+.atributos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.atributos button{display:grid;min-height:58px;line-height:1.2;padding:6px 0}
+.atributos small{font-size:11px;color:var(--texto-suave)}
+.atributos b{font:800 18px var(--fonte-titulo)}
+.pericias{display:grid;gap:4px}
+.pericias button{display:flex;justify-content:space-between;font-weight:500}
+.pericias button b{color:var(--primaria)}
+.pericias .pedida{border-color:#5aa0e0;background:#5aa0e026;animation:pulsar 1.2s ease-in-out infinite}
+@keyframes pulsar{50%{box-shadow:0 0 0 3px #5aa0e055}}
+
+.resultado{display:grid;justify-items:center;gap:2px;padding:8px;border-radius:10px;background:var(--fundo-2);text-align:center;animation:surgir 260ms var(--pulo)}
+.resultado[hidden]{display:none}
+.resultado strong{font:800 40px var(--fonte-titulo);line-height:1}
+.resultado[data-natural=critico] strong{color:#5fd07a}
+.resultado[data-natural=falha] strong{color:#ef6b62}
+.resultado span{font-size:13px;color:var(--texto-suave)}
+.resultado .enviado{color:#8cc4f5;font-weight:700;font-size:13px}
+.resultado .reacao-d20{height:130px}
+.resultado .reacao-d20 .jerboa{width:96px;height:96px;left:calc(50% - 48px)}
+@keyframes surgir{from{opacity:0;transform:translateY(8px) scale(.96)}}
+
+/* ---------- Celular: a bandeja vira gaveta de baixo ---------- */
+@media (max-width:700px){
+  .bandeja[data-tamanho]{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto;border-radius:16px 16px 0 0;transform-origin:50% 100%}
+  .bandeja[data-tamanho=compacta]{max-height:60vh}
+  .bandeja[data-tamanho=grande]{height:88vh}
+  .barra{cursor:default}
+  [data-acao=fixar]{display:none}
+  .bolha[aria-expanded=true]{display:none}
+  body.com-painel .mesa{padding-right:0}
+}
+</style>
+</head>
+<body>
+<div class="mesa">
+  <header><span class="ao-vivo"></span><b>Sessão 3</b><small>Cena: Mercado de Sal · visão do jogador</small></header>
+  <div class="mapa" aria-label="Mapa da cena">
+    <span class="token" style="left:30%;top:40%">L</span>
+    <span class="token" style="left:38%;top:55%">B</span>
+    <span class="token npc" style="left:62%;top:35%">?</span>
+    <div class="simular" aria-label="Botões só do protótipo">
+      <button id="sim-pedido">Simular: mestre pede Percepção</button>
+      <button id="sim-20">Próximo d20 = 20</button>
+      <button id="sim-1">Próximo d20 = 1</button>
+    </div>
+  </div>
+</div>
+
+<button class="bolha" id="bolha" aria-expanded="false" aria-controls="bandeja" aria-label="Dados (arraste para mudar de lugar)">
+  <span class="rastro"></span><span class="d20">20</span><span class="selo" aria-hidden="true">1</span>
+</button>
+
+<div class="aviso" id="aviso" hidden role="alert">
+  <p>🧙 <b>O mestre pediu um teste:</b> Percepção (Lira)</p>
+  <button id="aviso-rolar">Abrir e rolar</button>
+</div>
+
+<section class="bandeja" id="bandeja" data-tamanho="compacta" hidden aria-label="Bandeja de dados">
+  <div class="barra" id="barra">
+    <h2>🎲 Dados</h2>
+    <button data-acao="ajuda" aria-pressed="false" title="Como usar" aria-label="Como usar">ⓘ</button>
+    <button data-acao="tamanho" title="Bandeja maior" aria-label="Bandeja maior">⤢</button>
+    <button data-acao="fixar" aria-pressed="false" title="Prender ao lado" aria-label="Prender ao lado">📌</button>
+    <button data-acao="minimizar" title="Voltar a ser bolha" aria-label="Minimizar">—</button>
+  </div>
+  <div class="miolo">
+    <p class="ajuda" id="ajuda" hidden>Arraste o d20 para qualquer canto da tela. <b>⤢</b> abre a bandeja grande com a sua ficha; toque num atributo ou perícia para rolar o teste. <b>📌</b> prende a bandeja ao lado do mapa. <b>—</b> volta a ser só o d20.</p>
+    <div class="pedido" id="pedido" hidden>
+      <p>🧙 <b>Pedido do mestre:</b> teste de <b>Percepção</b>. O resultado vai direto para ele.</p>
+      <button id="pedido-rolar" style="border-color:#5aa0e0">Rolar Percepção (+3)</button>
+    </div>
+    <div class="resultado" id="resultado" hidden aria-live="polite"></div>
+    <div class="abas so-grande" role="tablist">
+      <button role="tab" aria-selected="true" data-aba="testes">Testes da ficha</button>
+      <button role="tab" aria-selected="false" data-aba="livre">Dados livres</button>
+    </div>
+    <div class="painel so-grande" data-painel="testes">
+      <div class="atributos">
+        <button data-teste="Força" data-mod="-1"><small>FOR</small><b>-1</b></button>
+        <button data-teste="Destreza" data-mod="3"><small>DES</small><b>+3</b></button>
+        <button data-teste="Constituição" data-mod="1"><small>CON</small><b>+1</b></button>
+        <button data-teste="Inteligência" data-mod="2"><small>INT</small><b>+2</b></button>
+        <button data-teste="Sabedoria" data-mod="1"><small>SAB</small><b>+1</b></button>
+        <button data-teste="Carisma" data-mod="0"><small>CAR</small><b>+0</b></button>
+      </div>
+      <div class="pericias">
+        <button data-teste="Acrobacia" data-mod="3">Acrobacia <b>+3</b></button>
+        <button data-teste="Furtividade" data-mod="5">Furtividade <b>+5</b></button>
+        <button data-teste="Investigação" data-mod="4">Investigação <b>+4</b></button>
+        <button data-teste="Percepção" data-mod="3" id="per-percepcao">Percepção <b>+3</b></button>
+        <button data-teste="Prestidigitação" data-mod="5">Prestidigitação <b>+5</b></button>
+      </div>
+    </div>
+    <div class="painel" data-painel="livre">
+      <div class="rapidos">
+        <button data-faces="4">d4</button><button data-faces="6">d6</button><button data-faces="8">d8</button><button data-faces="10">d10</button>
+        <button data-faces="12">d12</button><button data-faces="20">d20</button><button data-faces="100">d100</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const bolha = $('bolha'), bandeja = $('bandeja'), aviso = $('aviso');
+const MARGEM = 12;
+let proximoD20 = null, pedidoAberto = false;
+
+// ---------- Arrastar a bolha (e a bandeja pela barra), grudando na borda mais perto ----------
+function lugarInicial() {
+  const baixo = innerWidth <= 700 ? 80 : MARGEM;
+  return { x: innerWidth - 62 - MARGEM, y: innerHeight - 62 - baixo };
+}
+let pos = lugarInicial();
+function porBolha() { bolha.style.left = pos.x + 'px'; bolha.style.top = pos.y + 'px'; }
+porBolha();
+
+function arrastavel(alca, aoSoltar) {
+  let inicio = null, moveu = false;
+  alca.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.barra button')) return;
+    inicio = { x: e.clientX, y: e.clientY, px: pos.x, py: pos.y }; moveu = false;
+    alca.setPointerCapture(e.pointerId);
+  });
+  alca.addEventListener('pointermove', (e) => {
+    if (!inicio) return;
+    const dx = e.clientX - inicio.x, dy = e.clientY - inicio.y;
+    if (!moveu && Math.hypot(dx, dy) < 6) return;
+    moveu = true; bolha.classList.add('arrastando');
+    pos = { x: inicio.px + dx, y: inicio.py + dy }; porBolha(); posicionarFlutuantes();
+  });
+  alca.addEventListener('pointerup', () => {
+    if (!inicio) return;
+    inicio = null; bolha.classList.remove('arrastando');
+    if (moveu) { grudarNaBorda(); aoSoltar?.(); }
+  });
+  return () => moveu;
+}
+function grudarNaBorda() {
+  const meio = pos.x + 31 < innerWidth / 2;
+  pos.x = meio ? MARGEM : innerWidth - 62 - MARGEM;
+  pos.y = Math.min(Math.max(pos.y, MARGEM), innerHeight - 62 - MARGEM);
+  porBolha(); posicionarFlutuantes();
+}
+const bolhaFoiArrastada = arrastavel(bolha);
+arrastavel($('barra'));
+
+// A bandeja e o aviso abrem do lado da bolha que tem espaço.
+function posicionarFlutuantes() {
+  for (const el of [bandeja, aviso]) {
+    if (el.hidden || el.dataset.tamanho === 'fixada') continue;
+    const w = el.offsetWidth, h = el.offsetHeight, naDireita = pos.x > innerWidth / 2;
+    const x = naDireita ? pos.x + 62 - w : pos.x;
+    const acima = pos.y > innerHeight / 2;
+    const y = acima ? pos.y - h - 10 : pos.y + 72;
+    el.style.left = Math.min(Math.max(x, MARGEM), innerWidth - w - MARGEM) + 'px';
+    el.style.top = Math.min(Math.max(y, MARGEM), innerHeight - h - MARGEM) + 'px';
+    el.style.setProperty('--origem', `${naDireita ? '100%' : '0'} ${acima ? '100%' : '0'}`);
+  }
+}
+addEventListener('resize', () => { grudarNaBorda(); });
+
+// ---------- Abrir, aumentar, prender e minimizar ----------
+function abrir(tamanho) {
+  if (tamanho) bandeja.dataset.tamanho = tamanho;
+  bandeja.hidden = false; aviso.hidden = true;
+  bolha.setAttribute('aria-expanded', 'true');
+  document.body.classList.toggle('com-painel', bandeja.dataset.tamanho === 'fixada');
+  bolha.hidden = bandeja.dataset.tamanho === 'fixada';
+  mostrarAba(bandeja.dataset.tamanho === 'compacta' ? 'livre' : abaAtual);
+  posicionarFlutuantes();
+}
+function minimizar() {
+  bandeja.hidden = true; bolha.hidden = false;
+  bolha.setAttribute('aria-expanded', 'false');
+  document.body.classList.remove('com-painel');
+}
+bolha.addEventListener('click', () => {
+  if (bolhaFoiArrastada()) return;
+  bandeja.hidden ? abrir() : minimizar();
+});
+bandeja.addEventListener('click', (e) => {
+  const acao = e.target.closest('[data-acao]')?.dataset.acao;
+  if (acao === 'minimizar') minimizar();
+  if (acao === 'ajuda') { const a = $('ajuda'); a.hidden = !a.hidden; e.target.setAttribute('aria-pressed', !a.hidden); posicionarFlutuantes(); }
+  if (acao === 'tamanho') { abrir(bandeja.dataset.tamanho === 'compacta' ? 'grande' : 'compacta'); }
+  if (acao === 'fixar') {
+    const fixada = bandeja.dataset.tamanho !== 'fixada';
+    e.target.setAttribute('aria-pressed', fixada);
+    abrir(fixada ? 'fixada' : 'grande');
+  }
+});
+
+let abaAtual = 'testes';
+function mostrarAba(nome) {
+  if (bandeja.dataset.tamanho !== 'compacta') abaAtual = nome;
+  document.querySelectorAll('[data-aba]').forEach((b) => b.setAttribute('aria-selected', b.dataset.aba === nome));
+  document.querySelectorAll('[data-painel]').forEach((p) => { p.hidden = p.dataset.painel !== nome; });
+}
+document.querySelectorAll('[data-aba]').forEach((b) => b.addEventListener('click', () => mostrarAba(b.dataset.aba)));
+
+// ---------- Rolar ----------
+const JERBOA = `<svg class="jerboa " data-figurino="toca" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g class="j-corpo"><g class="j-cauda"><path class="c-cauda-fora" d="M34 86Q12 94 7 76 4 63 11 53"></path><path class="c-cauda" d="M34 86Q12 94 7 76 4 63 11 53"></path><ellipse class="c-escuro" cx="12" cy="47" rx="5" ry="8.5" transform="rotate(-12 12 47)"></ellipse><ellipse class="c-claro sem" cx="11" cy="43" rx="2.4" ry="3.4" transform="rotate(-12 11 43)"></ellipse></g><g class="orelha tras"><ellipse class="c-escuro" cx="49" cy="28" rx="8" ry="18" transform="rotate(-22 49 28)"></ellipse></g><ellipse class="c-pelo" cx="43" cy="75" rx="17" ry="17"></ellipse><ellipse class="c-claro sem" cx="51" cy="78" rx="7" ry="10"></ellipse><g class="ac ac-oitentista"><path class="c-casaco" d="M29 67Q40 60 54 64L59 74 54 90Q40 94 29 88Z"></path><path class="c-casaco" d="M50 63 57 73 61 64Z"></path></g><g class="ac ac-cyberpunk"><path class="c-circuito" d="M34 70h6v6h6M38 82h8l3-3"></path></g><ellipse class="c-pelo" cx="37" cy="83" rx="11" ry="9"></ellipse><path class="c-escuro" d="M28 91Q48 88 67 92Q71 96 65 98H31Q24 96 28 91Z"></path><g class="ac ac-fantasia"><g class="varinha"><path class="c-vara" d="M58 80 77 64"></path><path class="c-estrela" d="M78 57l2 4.5 4.8.4-3.7 3 1.2 4.7-4.3-2.5-4.2 2.6 1.1-4.8-3.6-3.1 4.8-.3Z"></path></g></g><g class="ac ac-oitentista"><g class="lupa"><path class="c-vara" d="M59 80 70 73"></path><circle class="c-vidro" cx="76" cy="69" r="7"></circle></g></g><ellipse class="c-claro" cx="58" cy="79" rx="4" ry="3"></ellipse><path class="c-pelo" d="M44 53A17 17 0 0 1 73 41Q85 47 85 56Q84 63 75 64Q67 71 59 70A17 17 0 0 1 44 53Z"></path><ellipse class="c-claro sem" cx="73" cy="61" rx="8" ry="4.2"></ellipse><g class="orelha frente"><ellipse class="c-pelo" cx="60" cy="24" rx="9.5" ry="20" transform="rotate(8 60 24)"></ellipse><ellipse class="c-rosa sem" cx="60.5" cy="26" rx="5" ry="13.5" transform="rotate(8 60.5 26)"></ellipse><circle class="ac ac-cyberpunk c-led" cx="62.5" cy="5.5" r="2.6"></circle></g><g class="ac ac-fantasia"><path class="c-chapeu" d="M61 41Q63 22 72 12Q80 6 87 10Q78 14 77 23Q78 34 83 45Z"></path><path class="c-estrela sem" d="M72 26l1.2 2.6 2.8.3-2.1 1.8.7 2.8-2.6-1.5-2.4 1.5.6-2.8-2.1-1.8 2.8-.2Z"></path><ellipse class="c-chapeu" cx="72" cy="42.5" rx="16" ry="3.4" transform="rotate(12 72 42.5)"></ellipse></g><g class="ac ac-oitentista"><path class="c-fedora" d="M62 41Q61 29 68 28Q72 31 76 28Q83 29 83 45Z"></path><path class="c-faixa sem" d="M61.7 34.6 82.3 38.2 82.6 41.4 61.8 38Z"></path><ellipse class="c-fedora" cx="72" cy="43" rx="19" ry="3.8" transform="rotate(12 72 43)"></ellipse></g><g class="j-olho"><ellipse class="c-olho" cx="68" cy="50" rx="3.2" ry="4.4"></ellipse><circle class="c-brilho" cx="69.2" cy="48.3" r="1.2"></circle></g><path class="j-olho-x" d="M65 47l6 6M71 47l-6 6"></path><g class="ac ac-cyberpunk"><path class="c-visor" d="M61 44.5H87Q89 49 85 54H63Q58.5 49.5 61 44.5Z"></path></g><g class="oculos-aura"><path d="M58 45H88V48Q86 54 80 54 75 54 74 49H72Q71 54 65 54 59 54 58 48Z"></path><path class="reflexo" d="M62 47l3-1.5M77 47l3-1.5"></path></g><circle class="c-rosa" cx="85" cy="55" r="2.6"></circle><ellipse class="c-rosa sem" cx="70" cy="58.5" rx="3.4" ry="1.9" opacity=".5"></ellipse><path class="c-bigode" d="M80 60l10-2M80 62l10 2.5"></path></g></svg>`;
+function reacao(natural) {
+  if (natural === 'critico') return `<div class="reacao-d20 reacao-aura" aria-hidden="true"><span class="aura-raios"></span><span class="aura-chama"></span><span class="aura-chama atras"></span>${[...Array(8)].map((_, i) => `<span class="aura-faisca" style="--i:${i}"></span>`).join('')}<span class="aura-texto">+AURA</span>${JERBOA.replace('class="jerboa ', 'class="jerboa feliz')}</div>`;
+  if (natural === 'falha') return `<div class="reacao-d20 reacao-tombo" aria-hidden="true"><span class="tombo-nuvem"></span><span class="tombo-dado">1</span>${[0, 1, 2].map((i) => `<span class="tombo-estrela" style="--i:${i}">✦</span>`).join('')}<span class="tombo-galo"></span>${JERBOA.replace('class="jerboa ', 'class="jerboa tonto')}</div>`;
+  return '';
+}
+function rolarDado(faces) {
+  if (faces === 20 && proximoD20) { const v = proximoD20; proximoD20 = null; return v; }
+  return Math.ceil(Math.random() * faces);
+}
+function mostrarResultado({ titulo, faces, mod = 0, paraMestre = false }) {
+  const d = rolarDado(faces), total = d + mod;
+  const natural = faces === 20 ? (d === 20 ? 'critico' : d === 1 ? 'falha' : null) : null;
+  const res = $('resultado');
+  res.hidden = false;
+  res.dataset.natural = natural || '';
+  res.innerHTML = `${reacao(natural)}<strong>${total}</strong><span>${titulo}: d${faces} ${d}${mod ? (mod > 0 ? ' + ' : ' − ') + Math.abs(mod) : ''}</span>`
+    + (natural === 'critico' ? '<span>20 natural!</span>' : natural === 'falha' ? '<span>1 natural…</span>' : '')
+    + (paraMestre ? '<span class="enviado">✓ Enviado ao mestre</span>' : '');
+  res.style.animation = 'none'; void res.offsetWidth; res.style.animation = '';
+  posicionarFlutuantes();
+}
+document.querySelectorAll('[data-faces]').forEach((b) => b.addEventListener('click', () => mostrarResultado({ titulo: 'Livre', faces: +b.dataset.faces })));
+document.querySelectorAll('[data-teste]').forEach((b) => b.addEventListener('click', () => {
+  const paraMestre = pedidoAberto && b.dataset.teste === 'Percepção';
+  mostrarResultado({ titulo: b.dataset.teste, faces: 20, mod: +b.dataset.mod, paraMestre });
+  if (paraMestre) encerrarPedido();
+}));
+
+// ---------- Pedido do mestre ----------
+function chegarPedido() {
+  pedidoAberto = true;
+  bolha.classList.add('com-pedido');
+  $('pedido').hidden = false; $('per-percepcao').classList.add('pedida');
+  if (bandeja.hidden) { aviso.hidden = false; posicionarFlutuantes(); }
+}
+function encerrarPedido() {
+  pedidoAberto = false;
+  bolha.classList.remove('com-pedido');
+  $('pedido').hidden = true; $('per-percepcao').classList.remove('pedida');
+}
+$('aviso-rolar').addEventListener('click', () => abrir());
+$('pedido-rolar').addEventListener('click', () => { mostrarResultado({ titulo: 'Percepção', faces: 20, mod: 3, paraMestre: true }); encerrarPedido(); });
+$('sim-pedido').addEventListener('click', chegarPedido);
+$('sim-20').addEventListener('click', () => { proximoD20 = 20; });
+$('sim-1').addEventListener('click', () => { proximoD20 = 1; });
+}
+</script>
+</body>
+</html>

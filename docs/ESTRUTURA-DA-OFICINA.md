@@ -227,3 +227,13 @@ quem levou o quê.
 3. Se passou, o **pergaminho surge no mapa** com um brilho. O jogador toca nele → **"Pegar"** → vai para o equipamento
    da ficha (se o pacto deixar) e fica no histórico: *"Sessão 1 · Cena 2 · encontrou um pergaminho velho"*.
 4. O mestre pode revelar só para quem passou, ou para todos.
+
+## 15. O dado do jogador (proposta de 22/12/2026)
+Protótipo: `docs/prototipos/dado-flutuante.html`.
+- **Bolha d20** flutuando por cima do mapa, como as conversas minimizadas de rede social. Arrasta para qualquer canto e gruda na borda mais perto.
+- **Bandeja compacta** (dados livres d4…d100 e o último resultado) e **bandeja grande** (⤢) com a ficha: tocar num atributo ou perícia já rola o teste com o bônus.
+- **📌 Prender ao lado**: a bandeja vira painel fixo à direita e o mapa encolhe (só no computador). **—** volta a ser bolha. **ⓘ** explica os botões.
+- **Pedido do mestre**: o mestre escolhe o jogador e o teste (Percepção, roubo, briga…). Na bolha aparece um selo e um aviso; a perícia pedida pulsa; o resultado vai direto para o mestre.
+- No celular a bandeja vira gaveta de baixo e a bolha fica acima da barra dos 5 lugares.
+- 20 e 1 naturais mostram as reações do jerboa (`ReacaoDoD20`).
+- Falta para virar de verdade: ligar a ficha da campanha à bandeja e criar a tabela/canal de "pedidos de teste" (junto da migração 008).

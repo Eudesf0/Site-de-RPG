@@ -425,9 +425,21 @@ body.mesa-tela-cheia { overflow: hidden; }
 .ponto-ao-vivo { width: .7rem; height: .7rem; border-radius: 50%; background: #d93025; flex: none; animation: pulsar 1.6s ease-in-out infinite; }
 @keyframes pulsar { 50% { box-shadow: 0 0 0 6px rgba(217, 48, 37, .2); } }
 
-.botao-dados { position: fixed; right: 1rem; bottom: 1rem; z-index: 60; width: 3.6rem; height: 3.6rem; border-radius: 50%; font-size: 1.7rem;
-  border: 2px solid var(--primaria); background: var(--cartao); box-shadow: 0 6px 20px rgba(0, 0, 0, .4); cursor: pointer; }
-.botao-dados[aria-expanded="true"] { background: var(--primaria); }
+/* O botão de dados é um d20: o emoji fica escondido (font-size 0) e o número vem do ::before, sem mexer no JSX. */
+.botao-dados { position: fixed; right: 1rem; bottom: 1rem; z-index: 60; width: 3.8rem; height: 3.8rem; padding: 0; border: 0; font-size: 0; cursor: pointer;
+  background: var(--primaria); clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5));
+  transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+.botao-dados::before { content: "20"; font: 800 1.25rem var(--fonte-titulo); color: var(--primaria-texto); }
+.botao-dados:hover { transform: rotate(-12deg) scale(1.06); }
+.botao-dados:active { transform: scale(.92); }
+.botao-dados[aria-expanded="true"] { transform: rotate(30deg); }
+.bandeja-dados { transform-origin: 100% 100%; animation: bandeja-abre .32s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes bandeja-abre { from { opacity: 0; transform: scale(.3); } }
+.bandeja-rapidos button { transition: transform .15s cubic-bezier(.34, 1.56, .64, 1); }
+.bandeja-rapidos button:active { transform: scale(.9); }
+.rolagem-resultado strong { animation: numero-salta .45s .1s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes numero-salta { from { opacity: 0; transform: translateY(10px) scale(.6); } }
+@media (prefers-reduced-motion: reduce) { .botao-dados, .bandeja-dados, .rolagem-resultado strong { animation: none; transition: none; } }
 .bandeja-dados { position: fixed; right: 1rem; bottom: 5.2rem; z-index: 59; width: min(380px, calc(100vw - 2rem)); max-height: calc(100vh - 7rem);
   overflow-y: auto; margin: 0; color: var(--texto); box-shadow: 0 10px 40px rgba(0, 0, 0, .5); display: grid; gap: .6rem; }
 .bandeja-topo { display: flex; justify-content: space-between; align-items: center; }
