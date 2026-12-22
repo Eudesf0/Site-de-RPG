@@ -232,6 +232,8 @@ quem levou o quê.
 Protótipo: `docs/prototipos/dado-flutuante.html`.
 - **Bolha d20** flutuando por cima do mapa, como as conversas minimizadas de rede social. Arrasta para qualquer canto e gruda na borda mais perto.
 - **Bandeja compacta** (dados livres d4…d100 e o último resultado) e **bandeja grande** (⤢) com a ficha: tocar num atributo ou perícia já rola o teste com o bônus.
+- **Todas as 18 perícias** aparecem, não só as treinadas: ● treinada soma a proficiência, ◉ especialista soma 2×, ○ sem treino rola só com o modificador do atributo (borda tracejada). Filtro "Todas / Treinadas". Também ficam lá os 6 testes de atributo e as 6 salvaguardas (● nas proficientes).
+- O resultado mostra a conta separada (ex.: `d20 9 + SAB 1`, `d20 12 + DES 3 + prof.×2 4`), para o jogador e o mestre entenderem de onde veio o número. Mesmas regras de `js/ficha.js` (`proficiencias`, `especialidades`).
 - **📌 Prender ao lado**: a bandeja vira painel fixo à direita e o mapa encolhe (só no computador). **—** volta a ser bolha. **ⓘ** explica os botões.
 - **Pedido do mestre**: o mestre escolhe o jogador e o teste (Percepção, roubo, briga…). Na bolha aparece um selo e um aviso; a perícia pedida pulsa; o resultado vai direto para o mestre.
 - No celular a bandeja vira gaveta de baixo e a bolha fica acima da barra dos 5 lugares.

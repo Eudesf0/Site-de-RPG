@@ -89,8 +89,24 @@ body.com-painel .mesa{padding-right:var(--largura-fixada)}
 .atributos small{font-size:11px;color:var(--texto-suave)}
 .atributos b{font:800 18px var(--fonte-titulo)}
 .pericias{display:grid;gap:4px}
-.pericias button{display:flex;justify-content:space-between;font-weight:500}
-.pericias button b{color:var(--primaria)}
+.pericias button{display:grid;grid-template-columns:14px 1fr auto auto;gap:8px;align-items:center;text-align:left;font-weight:500}
+.pericias button small{font-size:11px;color:var(--texto-suave)}
+.pericias button b{min-width:2.2em;text-align:right;color:var(--texto-suave)}
+.pericias button.treinada b,.pericias button.especialista b{color:var(--primaria)}
+.pericias button:not(.treinada):not(.especialista){color:var(--texto-suave);border-style:dashed}
+.pericias[data-filtro=treinadas] button:not(.treinada):not(.especialista){display:none}
+.marca{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--texto-suave);vertical-align:-1px}
+.marca.treinada{background:var(--primaria);border-color:var(--primaria)}
+.marca.especialista{background:var(--primaria);border-color:var(--primaria);box-shadow:0 0 0 2px var(--cartao),0 0 0 3.5px var(--primaria)}
+.legenda{margin:0;font-size:11px;color:var(--texto-suave);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.grupo{margin:4px 0 0;font:700 12px Montserrat;text-transform:uppercase;letter-spacing:.06em;color:var(--texto-suave)}
+.grupo-linha{display:flex;justify-content:space-between;align-items:center}
+.filtro{display:flex;gap:4px}.filtro button{min-height:28px;font-size:12px;padding:0 8px}
+.filtro button[aria-pressed=true]{border-color:var(--primaria);color:var(--primaria)}
+.ficha-topo{margin:0;font-size:13px;color:var(--texto-suave)}.ficha-topo b{color:var(--texto)}
+.salvas button{min-height:48px}
+.salvas button.treinada{border-color:color-mix(in srgb,var(--primaria) 60%,var(--borda))}
+.resultado .conta{font-size:12px}
 .pericias .pedida{border-color:#5aa0e0;background:#5aa0e026;animation:pulsar 1.2s ease-in-out infinite}
 @keyframes pulsar{50%{box-shadow:0 0 0 3px #5aa0e055}}
 
@@ -153,7 +169,7 @@ body.com-painel .mesa{padding-right:var(--largura-fixada)}
     <p class="ajuda" id="ajuda" hidden>Arraste o d20 para qualquer canto da tela. <b>⤢</b> abre a bandeja grande com a sua ficha; toque num atributo ou perícia para rolar o teste. <b>📌</b> prende a bandeja ao lado do mapa. <b>—</b> volta a ser só o d20.</p>
     <div class="pedido" id="pedido" hidden>
       <p>🧙 <b>Pedido do mestre:</b> teste de <b>Percepção</b>. O resultado vai direto para ele.</p>
-      <button id="pedido-rolar" style="border-color:#5aa0e0">Rolar Percepção (+3)</button>
+      <button id="pedido-rolar" style="border-color:#5aa0e0">Rolar Percepção</button>
     </div>
     <div class="resultado" id="resultado" hidden aria-live="polite"></div>
     <div class="abas so-grande" role="tablist">
@@ -161,21 +177,19 @@ body.com-painel .mesa{padding-right:var(--largura-fixada)}
       <button role="tab" aria-selected="false" data-aba="livre">Dados livres</button>
     </div>
     <div class="painel so-grande" data-painel="testes">
-      <div class="atributos">
-        <button data-teste="Força" data-mod="-1"><small>FOR</small><b>-1</b></button>
-        <button data-teste="Destreza" data-mod="3"><small>DES</small><b>+3</b></button>
-        <button data-teste="Constituição" data-mod="1"><small>CON</small><b>+1</b></button>
-        <button data-teste="Inteligência" data-mod="2"><small>INT</small><b>+2</b></button>
-        <button data-teste="Sabedoria" data-mod="1"><small>SAB</small><b>+1</b></button>
-        <button data-teste="Carisma" data-mod="0"><small>CAR</small><b>+0</b></button>
+      <p class="ficha-topo"><b>Lira</b>, nível 3 · proficiência <b>+2</b></p>
+      <h3 class="grupo">Atributos</h3>
+      <div class="atributos" id="atributos"></div>
+      <h3 class="grupo">Salvaguardas</h3>
+      <div class="atributos salvas" id="salvaguardas"></div>
+      <div class="grupo-linha">
+        <h3 class="grupo">Perícias</h3>
+        <div class="filtro" role="group" aria-label="Mostrar perícias">
+          <button data-filtro="todas" aria-pressed="true">Todas</button><button data-filtro="treinadas" aria-pressed="false">Treinadas</button>
+        </div>
       </div>
-      <div class="pericias">
-        <button data-teste="Acrobacia" data-mod="3">Acrobacia <b>+3</b></button>
-        <button data-teste="Furtividade" data-mod="5">Furtividade <b>+5</b></button>
-        <button data-teste="Investigação" data-mod="4">Investigação <b>+4</b></button>
-        <button data-teste="Percepção" data-mod="3" id="per-percepcao">Percepção <b>+3</b></button>
-        <button data-teste="Prestidigitação" data-mod="5">Prestidigitação <b>+5</b></button>
-      </div>
+      <p class="legenda"><span class="marca treinada"></span> treinada (+prof.) <span class="marca especialista"></span> especialista (+2× prof.) <span class="marca"></span> sem treino (só o atributo)</p>
+      <div class="pericias" id="pericias"></div>
     </div>
     <div class="painel" data-painel="livre">
       <div class="rapidos">
@@ -297,39 +311,97 @@ function rolarDado(faces) {
   if (faces === 20 && proximoD20) { const v = proximoD20; proximoD20 = null; return v; }
   return Math.ceil(Math.random() * faces);
 }
-function mostrarResultado({ titulo, faces, mod = 0, paraMestre = false }) {
-  const d = rolarDado(faces), total = d + mod;
+function mostrarResultado({ titulo, faces, partes = [], paraMestre = false }) {
+  const d = rolarDado(faces), total = d + partes.reduce((soma, p) => soma + p.valor, 0);
+  const conta = [`d${faces} <b>${d}</b>`, ...partes.map((p) => `${p.valor < 0 ? '−' : '+'} ${p.rotulo} ${Math.abs(p.valor)}`)].join(' ');
   const natural = faces === 20 ? (d === 20 ? 'critico' : d === 1 ? 'falha' : null) : null;
   const res = $('resultado');
   res.hidden = false;
   res.dataset.natural = natural || '';
-  res.innerHTML = `${reacao(natural)}<strong>${total}</strong><span>${titulo}: d${faces} ${d}${mod ? (mod > 0 ? ' + ' : ' − ') + Math.abs(mod) : ''}</span>`
+  res.innerHTML = `${reacao(natural)}<strong>${total}</strong><span>${titulo}</span><span class="conta">${conta}</span>`
     + (natural === 'critico' ? '<span>20 natural!</span>' : natural === 'falha' ? '<span>1 natural…</span>' : '')
     + (paraMestre ? '<span class="enviado">✓ Enviado ao mestre</span>' : '');
   res.style.animation = 'none'; void res.offsetWidth; res.style.animation = '';
+  res.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   posicionarFlutuantes();
 }
 document.querySelectorAll('[data-faces]').forEach((b) => b.addEventListener('click', () => mostrarResultado({ titulo: 'Livre', faces: +b.dataset.faces })));
+
+// ---------- A ficha (no site real vem da ficha da campanha; aqui é um exemplo) ----------
+const FICHA = {
+  nivel: 3,
+  atributos: { for: 8, des: 16, con: 12, int: 14, sab: 12, car: 10 },
+  salvaguardas: ['des', 'int'],
+  treinadas: ['acrobacia', 'furtividade', 'investigacao', 'percepcao', 'prestidigitacao'],
+  especialidades: ['furtividade'],
+};
+const ATRIBUTOS = { for: 'Força', des: 'Destreza', con: 'Constituição', int: 'Inteligência', sab: 'Sabedoria', car: 'Carisma' };
+const PERICIAS = [
+  ['acrobacia', 'Acrobacia', 'des'], ['arcanismo', 'Arcanismo', 'int'], ['atletismo', 'Atletismo', 'for'], ['atuacao', 'Atuação', 'car'],
+  ['enganacao', 'Enganação', 'car'], ['furtividade', 'Furtividade', 'des'], ['historia', 'História', 'int'], ['intimidacao', 'Intimidação', 'car'],
+  ['intuicao', 'Intuição', 'sab'], ['investigacao', 'Investigação', 'int'], ['lidarAnimais', 'Lidar com Animais', 'sab'], ['medicina', 'Medicina', 'sab'],
+  ['natureza', 'Natureza', 'int'], ['percepcao', 'Percepção', 'sab'], ['persuasao', 'Persuasão', 'car'], ['prestidigitacao', 'Prestidigitação', 'des'],
+  ['religiao', 'Religião', 'int'], ['sobrevivencia', 'Sobrevivência', 'sab'],
+];
+const modificador = (valor) => Math.floor((valor - 10) / 2);
+const proficiencia = (nivel) => 2 + Math.floor((nivel - 1) / 4);
+const comSinal = (n) => (n < 0 ? `−${-n}` : `+${n}`);
+const somar = (partes) => partes.reduce((soma, p) => soma + p.valor, 0);
+
+/** As parcelas de um teste: atributo sempre; proficiência só se for treinado (2× se especialista). */
+function partesDoTeste(attr, treinado, especialista) {
+  const partes = [{ rotulo: attr.toUpperCase(), valor: modificador(FICHA.atributos[attr]) }];
+  if (treinado) partes.push({ rotulo: especialista ? 'prof.×2' : 'prof.', valor: proficiencia(FICHA.nivel) * (especialista ? 2 : 1) });
+  return partes;
+}
+const testes = {};
+function botaoDeTeste({ id, titulo, attr, treinado = false, especialista = false, conteudo }) {
+  testes[id] = { titulo, partes: partesDoTeste(attr, treinado, especialista) };
+  const b = document.createElement('button');
+  b.dataset.teste = id;
+  b.className = especialista ? 'especialista' : treinado ? 'treinada' : '';
+  b.innerHTML = conteudo(comSinal(somar(testes[id].partes)));
+  b.title = treinado ? `${titulo}: treinada` : `${titulo}: sem treino, só o modificador de ${ATRIBUTOS[attr]}`;
+  return b;
+}
+for (const [attr, nome] of Object.entries(ATRIBUTOS)) {
+  $('atributos').append(botaoDeTeste({ id: attr, titulo: `Teste de ${nome}`, attr, conteudo: (v) => `<small>${attr.toUpperCase()} ${FICHA.atributos[attr]}</small><b>${v}</b>` }));
+  const treinado = FICHA.salvaguardas.includes(attr);
+  $('salvaguardas').append(botaoDeTeste({ id: `salva-${attr}`, titulo: `Salvaguarda de ${nome}`, attr, treinado,
+    conteudo: (v) => `<small>${treinado ? '● ' : ''}${attr.toUpperCase()}</small><b>${v}</b>` }));
+}
+for (const [id, nome, attr] of PERICIAS) {
+  const treinado = FICHA.treinadas.includes(id), especialista = FICHA.especialidades.includes(id);
+  $('pericias').append(botaoDeTeste({ id, titulo: nome, attr, treinado, especialista,
+    conteudo: (v) => `<span class="marca ${especialista ? 'especialista' : treinado ? 'treinada' : ''}"></span>${nome}<small>${attr.toUpperCase()}</small><b>${v}</b>` }));
+}
+$('pedido-rolar').textContent = `Rolar Percepção (${comSinal(somar(testes.percepcao.partes))})`;
+
 document.querySelectorAll('[data-teste]').forEach((b) => b.addEventListener('click', () => {
-  const paraMestre = pedidoAberto && b.dataset.teste === 'Percepção';
-  mostrarResultado({ titulo: b.dataset.teste, faces: 20, mod: +b.dataset.mod, paraMestre });
+  const teste = testes[b.dataset.teste];
+  const paraMestre = pedidoAberto && b.dataset.teste === 'percepcao';
+  mostrarResultado({ titulo: teste.titulo, faces: 20, partes: teste.partes, paraMestre });
   if (paraMestre) encerrarPedido();
+}));
+document.querySelectorAll('[data-filtro]').forEach((b) => b.addEventListener('click', () => {
+  $('pericias').dataset.filtro = b.dataset.filtro;
+  document.querySelectorAll('[data-filtro]').forEach((x) => x.setAttribute('aria-pressed', x === b));
 }));
 
 // ---------- Pedido do mestre ----------
 function chegarPedido() {
   pedidoAberto = true;
   bolha.classList.add('com-pedido');
-  $('pedido').hidden = false; $('per-percepcao').classList.add('pedida');
+  $('pedido').hidden = false; document.querySelector('[data-teste=percepcao]').classList.add('pedida');
   if (bandeja.hidden) { aviso.hidden = false; posicionarFlutuantes(); }
 }
 function encerrarPedido() {
   pedidoAberto = false;
   bolha.classList.remove('com-pedido');
-  $('pedido').hidden = true; $('per-percepcao').classList.remove('pedida');
+  $('pedido').hidden = true; document.querySelector('[data-teste=percepcao]').classList.remove('pedida');
 }
 $('aviso-rolar').addEventListener('click', () => abrir());
-$('pedido-rolar').addEventListener('click', () => { mostrarResultado({ titulo: 'Percepção', faces: 20, mod: 3, paraMestre: true }); encerrarPedido(); });
+$('pedido-rolar').addEventListener('click', () => { mostrarResultado({ titulo: 'Percepção', faces: 20, partes: testes.percepcao.partes, paraMestre: true }); encerrarPedido(); });
 $('sim-pedido').addEventListener('click', chegarPedido);
 $('sim-20').addEventListener('click', () => { proximoD20 = 20; });
 $('sim-1').addEventListener('click', () => { proximoD20 = 1; });
