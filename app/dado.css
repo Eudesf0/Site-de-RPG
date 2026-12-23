@@ -1,0 +1,110 @@
+/* A bolha d20 e a bandeja de dados (app/componentes/DadoFlutuante.jsx). Guia: docs/GUIA-VISUAL.md */
+
+.dado-flutuante { --mola: cubic-bezier(.34, 1.56, .64, 1); --largura-fixada: 380px; }
+
+/* ---------- A bolha ---------- */
+.dado-bolha { position: fixed; z-index: 60; width: 64px; height: 64px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); transition: left .3s var(--mola), top .3s var(--mola);
+  animation: bolha-chega .9s var(--mola) both; }
+.dado-bolha.arrastando { transition: none; cursor: grabbing; }
+.dado-d20 { position: absolute; left: 4px; top: 4px; width: 56px; height: 56px; z-index: 0; display: grid; place-items: center; font: 800 1.2rem var(--fonte-titulo); color: var(--primaria-texto);
+  background: var(--primaria); clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); transition: transform .35s var(--mola); }
+.dado-d20::before, .dado-d20::after { content: ""; position: absolute; inset: 0; z-index: -1; }
+.dado-d20::before { background: rgba(255, 255, 255, .28); clip-path: polygon(50% 0, 96% 25%, 50% 38%, 4% 25%); }
+.dado-d20::after { background: rgba(0, 0, 0, .16); clip-path: polygon(4% 75%, 50% 64%, 96% 75%, 50% 100%); }
+.dado-bolha:hover .dado-d20 { transform: rotate(-14deg) scale(1.07); }
+.dado-bolha:active .dado-d20 { transform: scale(.9); }
+.dado-bolha[aria-expanded="true"] .dado-d20 { transform: rotate(30deg); }
+.dado-bolha:focus-visible { outline: 2px dashed var(--primaria); outline-offset: 4px; }
+
+/* O ratinho espia por trás do dado. */
+.dado-espia { position: absolute; left: -16px; top: -30px; width: 50px; height: 50px; z-index: -1; pointer-events: none;
+  animation: espia-sobe .5s .75s var(--mola) both; }
+.dado-espia .j-olho { transform-box: fill-box; transform-origin: center; animation: espia-pisca 4.5s 1.4s infinite; }
+.dado-espia .orelha.tras { animation: espia-orelha 6s 2s infinite; }
+.dado-bolha:hover .dado-espia { animation: espia-pula .5s var(--mola); }
+.dado-bolha[aria-expanded="true"] .dado-espia { transform: translateY(22px); transition: transform .25s ease-in; }
+
+@keyframes bolha-chega {
+  0% { opacity: 0; transform: translateY(-140px) rotate(-320deg) scale(.4); }
+  55% { opacity: 1; transform: translateY(0) rotate(12deg) scale(1.12, .88); }
+  75% { transform: translateY(-10px) rotate(-4deg) scale(.95, 1.06); }
+  100% { transform: none; }
+}
+@keyframes espia-sobe { from { opacity: 0; transform: translateY(26px); } }
+@keyframes espia-pisca { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes espia-orelha { 0%, 85%, 100% { transform: rotate(0); } 89% { transform: rotate(-14deg); } 94% { transform: rotate(6deg); } }
+@keyframes espia-pula { 45% { transform: translateY(-12px); } }
+
+/* ---------- A bandeja ---------- */
+.dado-bandeja.cartao { position: fixed; z-index: 59; margin: 0; padding: 0; width: min(340px, calc(100vw - 24px)); max-height: calc(100vh - 24px);
+  display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; color: var(--texto); box-shadow: 0 18px 50px rgba(0, 0, 0, .55);
+  animation: bandeja-abre .4s var(--mola) both; }
+.dado-bandeja[data-tamanho="grande"] { width: min(420px, calc(100vw - 24px)); height: 640px; }
+.dado-bandeja[data-tamanho="fixada"] { top: 0; right: 0; bottom: 0; width: var(--largura-fixada); max-height: none; border-radius: 0; border-width: 0 0 0 1px;
+  animation: bandeja-encaixa .32s cubic-bezier(.2, .7, .3, 1) both; }
+body.com-dado-fixo .campanha { padding-right: var(--largura-fixada, 380px); }
+
+.dado-barra { display: flex; align-items: center; gap: .15rem; padding: .35rem .35rem .35rem .8rem; background: var(--fundo-2); border-bottom: 1px solid var(--borda);
+  cursor: grab; touch-action: none; user-select: none; }
+.dado-barra.arrastando { cursor: grabbing; }
+.dado-bandeja[data-tamanho="fixada"] .dado-barra { cursor: default; }
+.dado-barra h2 { flex: 1; margin: 0; font: 700 1.05rem var(--fonte-titulo); }
+.dado-barra button { width: 2.3rem; height: 2.3rem; padding: 0; border: 0; border-radius: calc(var(--raio) / 1.5); background: none; color: var(--texto); font-size: 1rem; cursor: pointer;
+  transition: background .15s, transform .15s var(--mola); }
+.dado-barra button:hover { background: var(--cartao); }
+.dado-barra button:active { transform: scale(.88); }
+.dado-barra button[aria-pressed="true"] { color: var(--primaria); }
+.dado-miolo { overflow-y: auto; overscroll-behavior: contain; padding: .8rem; display: grid; gap: .6rem; align-content: start; }
+.dado-ajuda { margin: 0; padding: .5rem .7rem; border-radius: calc(var(--raio) / 1.5); background: var(--fundo-2); font-size: .82rem; color: var(--texto-suave); animation: conteudo-sobe .3s both; }
+
+/* O conteúdo chega em cascata depois da bandeja. */
+.bandeja-dados { display: grid; gap: .6rem; }
+.bandeja-dados > * { animation: conteudo-sobe .35s both; }
+.bandeja-dados > :nth-child(2) { animation-delay: .06s; }
+.bandeja-dados > :nth-child(3) { animation-delay: .12s; }
+.bandeja-dados > :nth-child(4) { animation-delay: .18s; }
+.bandeja-dados > :nth-child(n + 5) { animation-delay: .24s; }
+
+@keyframes bandeja-abre { from { opacity: 0; transform: scale(.25) rotate(-6deg); } }
+@keyframes bandeja-encaixa { from { transform: translateX(100%); } }
+@keyframes conteudo-sobe { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- Abas e testes da ficha ---------- */
+.bandeja-abas { display: flex; gap: .3rem; }
+.bandeja-abas button { flex: 1; min-height: 2.4rem; font: inherit; font-weight: 600; font-size: .85rem; border-radius: calc(var(--raio) / 1.5); border: 1px solid var(--borda);
+  background: var(--fundo-2); color: var(--texto-suave); cursor: pointer; }
+.bandeja-abas button[aria-selected="true"] { border-color: var(--primaria); color: var(--primaria); }
+.bandeja-testes { display: grid; gap: .45rem; }
+.bandeja-testes p { margin: 0; }
+.testes-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3rem; }
+.testes-lista { display: grid; gap: .25rem; }
+.teste { font: inherit; color: var(--texto); background: var(--fundo-2); border: 1px solid var(--borda); border-radius: calc(var(--raio) / 1.5); cursor: pointer;
+  transition: transform .15s var(--mola), border-color .15s; }
+.teste:hover { border-color: var(--primaria); }
+.teste:active { transform: scale(.95); }
+.teste:disabled { opacity: .6; cursor: wait; }
+.testes-grade .teste { display: grid; justify-items: center; min-height: 3.1rem; line-height: 1.15; padding: .3rem 0; }
+.teste small { font-size: .7rem; color: var(--texto-suave); }
+.testes-grade .teste b { font: 700 1.15rem var(--fonte-titulo); }
+.testes-grade .teste[data-treino="treinada"] { border-color: color-mix(in srgb, var(--primaria) 55%, var(--borda)); }
+.testes-lista .teste { display: grid; grid-template-columns: 1.1rem 1fr auto 2.4rem; gap: .4rem; align-items: center; text-align: left; padding: .35rem .6rem; min-height: 2.5rem; }
+.testes-lista .teste b { text-align: right; }
+.testes-lista .teste:not([data-treino="nenhum"]) b, .testes-lista .teste:not([data-treino="nenhum"]) span:first-child { color: var(--primaria); }
+.testes-lista .teste[data-treino="nenhum"] { border-style: dashed; color: var(--texto-suave); }
+.testes-cabeca { display: flex; justify-content: space-between; align-items: center; }
+.testes-legenda { font-size: .72rem; }
+.resultado-rotulo { font-weight: 700; }
+
+/* ---------- Celular: a bandeja vira gaveta que sobe de baixo ---------- */
+@media (max-width: 700px) {
+  .dado-bandeja.cartao, .dado-bandeja[data-tamanho] { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 82vh; border-radius: 18px 18px 0 0;
+    animation: gaveta-sobe .35s cubic-bezier(.2, .7, .3, 1) both; }
+  .dado-bandeja[data-tamanho="grande"] { height: 88vh; max-height: 88vh; }
+  .dado-barra { cursor: default; }
+}
+@keyframes gaveta-sobe { from { transform: translateY(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dado-bolha, .dado-d20, .dado-espia, .dado-espia *, .dado-bandeja, .bandeja-dados > *, .dado-ajuda { animation: none !important; transition: none !important; }
+}

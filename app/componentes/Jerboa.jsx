@@ -5,14 +5,17 @@ import { useLayoutEffect, useRef, useState } from 'react';
 
 const FIGURINOS = ['fantasia', 'oitentista', 'cyberpunk'];
 
+/** O figurino (e o som) seguem o [data-tema] mais próximo do elemento; fora de um tema, é a Toca. */
+export function figurinoDe(elemento) {
+  const tema = elemento?.closest('[data-tema]')?.dataset.tema;
+  return FIGURINOS.includes(tema) ? tema : 'toca';
+}
+
 export function Jerboa({ className = '' }) {
   const svg = useRef(null);
   const [figurino, setFigurino] = useState('toca');
   // Lê o tema mais próximo (e não um seletor CSS) porque a Oficina é "toca" dentro de uma campanha de outro tema.
-  useLayoutEffect(() => {
-    const tema = svg.current?.closest('[data-tema]')?.dataset.tema;
-    setFigurino(FIGURINOS.includes(tema) ? tema : 'toca');
-  }, []);
+  useLayoutEffect(() => { setFigurino(figurinoDe(svg.current)); }, []);
   return (
     <svg ref={svg} className={`jerboa ${className}`} data-figurino={figurino} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
       <g className="j-corpo">

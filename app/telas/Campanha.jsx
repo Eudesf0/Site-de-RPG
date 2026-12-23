@@ -31,6 +31,7 @@ import { Personagens } from './Personagens.jsx';
 import { AvisoDePacto } from '../componentes/Pacto.jsx';
 import { Sessoes } from './Sessoes.jsx';
 import { BandejaDeDados } from '../componentes/Dados.jsx';
+import { DadoFlutuante } from '../componentes/DadoFlutuante.jsx';
 import { Carregando } from '../componentes/Carregando.jsx';
 import { PainelMestre } from '../componentes/PainelMestre.jsx';
 import { CabecalhoDaOficina, ChaveDoModo } from '../oficina/CabecalhoDaOficina.jsx';
@@ -231,13 +232,10 @@ export function Campanha({ rota, eu, ir }) {
       )}
 
       {sessoes !== undefined && (
-        <>
-          <button className="botao-dados" aria-expanded={dadosAbertos} onClick={() => setDadosAbertos((a) => !a)} title="Rolar dados">
-            🎲<span className="sr-only"> Dados</span>
-          </button>
+        <DadoFlutuante aberta={dadosAbertos} setAberta={setDadosAbertos}>
           <BandejaDeDados campanha={campanha} souMestre={souMestre} eu={eu} membros={membros}
-            aberta={dadosAbertos} setAberta={setDadosAbertos} sinal={sinal.rolagens} />
-        </>
+            aberta={dadosAbertos} sinal={sinal.rolagens} />
+        </DadoFlutuante>
       )}
       {aba === 'regras' && <Regras campanha={campanha} souMestre={souMestre} aoMudar={setCampanha} />}
     </div>

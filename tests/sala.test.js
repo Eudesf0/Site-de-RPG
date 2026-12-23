@@ -210,3 +210,23 @@ test('humorDaRolagem: o jerboa reage a toda rolagem', async () => {
   assert.equal(L.humorDaRolagem([{ faces: 6, valores: [6, 6] }]), 'medio', 'dano não tem humor');
   assert.equal(L.humorDaRolagem([{ faces: 20, valores: [1, 20] }]), 'medio', 'vantagem não conta');
 });
+
+test('testesDaFicha: sem treino só o atributo, treinada +prof., especialista +2× prof.', async () => {
+  const { testesDaFicha, expressaoDoTeste, contaDoTeste } = await import('../app/testes.js');
+  const { obterTemplate } = await import('../js/templates.js');
+  const dados = { nivel: 5, atributos: { for: 8, des: 16, con: 12, int: 14, sab: 12, car: 10 },
+    salvaguardas: ['des'], proficiencias: ['furtividade', 'percepcao'], especialidades: ['furtividade'] };
+  const t = testesDaFicha(dados, obterTemplate('fantasia-5e'));
+  const pericia = (id) => t.pericias.find((p) => p.id === id);
+  assert.equal(t.pericias.length, 18, 'todas as perícias, treinadas ou não');
+  assert.equal(pericia('atletismo').bonus, -1);
+  assert.equal(pericia('atletismo').treino, 'nenhum');
+  assert.equal(pericia('percepcao').bonus, 1 + 3, 'SAB +1 e proficiência +3 no nível 5');
+  assert.equal(pericia('furtividade').bonus, 3 + 6);
+  assert.equal(contaDoTeste(pericia('furtividade').partes), 'DES +3 · prof.×2 +6');
+  assert.equal(t.salvaguardas.find((s) => s.id === 'salva-des').bonus, 6);
+  assert.equal(t.salvaguardas.find((s) => s.id === 'salva-for').bonus, -1);
+  assert.equal(expressaoDoTeste(9), '1d20+9');
+  assert.equal(expressaoDoTeste(-1), '1d20-1');
+  assert.equal(expressaoDoTeste(0), '1d20');
+});

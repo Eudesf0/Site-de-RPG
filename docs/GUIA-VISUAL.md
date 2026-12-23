@@ -47,4 +47,6 @@ Os outros temas (Fantasia, Arquivo 1985, Neon 2099) trocam só os valores, nunca
 - Figurino por tema: chapéu de mago (Fantasia), fedora e lupa (Arquivo), visor e LED (Neon).
 - No site: `app/componentes/Jerboa.jsx` (o figurino vem do `[data-tema]` mais próximo; na Toca ele fica sem adereço). Chapéus vão na testa, inclinados para a frente, na frente das orelhas (que continuam inteiras atrás).
 - Reação em **toda** rolagem (`ReacaoDoD20 humor=…`, humor vem de `humorDaRolagem` em `app/logica.js`; estilos em `app/jerboa.css`): **20** = farma aura (chama, raios, óculos escuros, "+AURA"); **15–19** = dois pulinhos e brilhos; **6–14** e dano = um pulinho e pisca; **2–5** = orelhas murcham e gota de suor; **1** = o dado cai na cabeça (galo, olhos em X, estrelinhas, nuvem de chuva).
+- Bolha de dados (`app/dado.css`): o d20 cai girando e quica ao entrar; o ratinho espia por trás, pisca e mexe a orelha; ao abrir ele se abaixa e a bandeja nasce do lado da bolha, com o conteúdo em cascata.
+- Sons (`app/som.js`, Web Audio, sem arquivos): "plim" ao abrir, dado chacoalhando + uma notinha por humor (arpejo no 20, "uó-uó" no 1). Timbre por tema: Toca triângulo, Fantasia sino, Arquivo 8-bit, Neon serra. O jogador desliga no 🔊.
 - Quando houver um desenho feito à mão, ele vira a referência e este guia é atualizado.

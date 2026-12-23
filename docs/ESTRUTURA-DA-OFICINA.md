@@ -238,4 +238,5 @@ Protótipo: `docs/prototipos/dado-flutuante.html`.
 - **Pedido do mestre**: o mestre escolhe o jogador e o teste (Percepção, roubo, briga…). Na bolha aparece um selo e um aviso; a perícia pedida pulsa; o resultado vai direto para o mestre.
 - No celular a bandeja vira gaveta de baixo e a bolha fica acima da barra dos 5 lugares.
 - 20 e 1 naturais mostram as reações do jerboa (`ReacaoDoD20`).
-- Falta para virar de verdade: ligar a ficha da campanha à bandeja e criar a tabela/canal de "pedidos de teste" (junto da migração 008).
+- **No site (23/12/2026):** `app/componentes/DadoFlutuante.jsx` (bolha, tamanhos, arrastar, som) + `BandejaDeDados` com a aba "Testes da ficha" (`app/testes.js`). Lugar e tamanho ficam em `toca.dado.lugar` e `toca.dado.tamanho`; o som em `toca.som`.
+- Falta: o **pedido de teste do mestre** (tabela/canal novo, junto da migração 008).
