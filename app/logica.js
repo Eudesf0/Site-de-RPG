@@ -292,12 +292,25 @@ export function detalheDaRolagem(partes = []) {
   }).join(' ').trim();
 }
 
+/** O valor do d20 quando a rolagem tem um único d20 (com vantagem, dois d20, não conta). */
+function valorDoD20(partes = []) {
+  const d20 = partes.filter((p) => p.faces === 20);
+  return d20.length === 1 && d20[0].valores.length === 1 ? d20[0].valores[0] : null;
+}
+
 /** d20 natural (crítico / falha), olhando só rolagens com um único d20. */
 export function naturalDoD20(partes = []) {
-  const d20 = partes.filter((p) => p.faces === 20);
-  if (d20.length !== 1 || d20[0].valores.length !== 1) return null;
-  const v = d20[0].valores[0];
+  const v = valorDoD20(partes);
   return v === 20 ? 'critico' : v === 1 ? 'falha' : null;
+}
+
+/** Como o jerboa reage: critico, falha, alto (15+), baixo (5-) ou medio (o resto e rolagens sem d20). */
+export function humorDaRolagem(partes = []) {
+  const v = valorDoD20(partes);
+  if (v === null) return 'medio';
+  if (v === 20) return 'critico';
+  if (v === 1) return 'falha';
+  return v >= 15 ? 'alto' : v <= 5 ? 'baixo' : 'medio';
 }
 
 /** Números do personagem (base para a tabela e o ranking da campanha). */

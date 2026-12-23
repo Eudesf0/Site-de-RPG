@@ -117,8 +117,8 @@ body.com-painel .mesa{padding-right:var(--largura-fixada)}
 .resultado[data-natural=falha] strong{color:#ef6b62}
 .resultado span{font-size:13px;color:var(--texto-suave)}
 .resultado .enviado{color:#8cc4f5;font-weight:700;font-size:13px}
-.resultado .reacao-d20{height:130px}
-.resultado .reacao-d20 .jerboa{width:96px;height:96px;left:calc(50% - 48px)}
+.resultado .reacao-critico,.resultado .reacao-falha{height:130px}
+.resultado :is(.reacao-critico,.reacao-falha) .jerboa{width:96px;height:96px;left:calc(50% - 48px)}
 @keyframes surgir{from{opacity:0;transform:translateY(8px) scale(.96)}}
 
 /* ---------- Celular: a bandeja vira gaveta de baixo ---------- */
@@ -302,10 +302,19 @@ document.querySelectorAll('[data-aba]').forEach((b) => b.addEventListener('click
 
 // ---------- Rolar ----------
 const JERBOA = `<svg class="jerboa " data-figurino="toca" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g class="j-corpo"><g class="j-cauda"><path class="c-cauda-fora" d="M34 86Q12 94 7 76 4 63 11 53"></path><path class="c-cauda" d="M34 86Q12 94 7 76 4 63 11 53"></path><ellipse class="c-escuro" cx="12" cy="47" rx="5" ry="8.5" transform="rotate(-12 12 47)"></ellipse><ellipse class="c-claro sem" cx="11" cy="43" rx="2.4" ry="3.4" transform="rotate(-12 11 43)"></ellipse></g><g class="orelha tras"><ellipse class="c-escuro" cx="49" cy="28" rx="8" ry="18" transform="rotate(-22 49 28)"></ellipse></g><ellipse class="c-pelo" cx="43" cy="75" rx="17" ry="17"></ellipse><ellipse class="c-claro sem" cx="51" cy="78" rx="7" ry="10"></ellipse><g class="ac ac-oitentista"><path class="c-casaco" d="M29 67Q40 60 54 64L59 74 54 90Q40 94 29 88Z"></path><path class="c-casaco" d="M50 63 57 73 61 64Z"></path></g><g class="ac ac-cyberpunk"><path class="c-circuito" d="M34 70h6v6h6M38 82h8l3-3"></path></g><ellipse class="c-pelo" cx="37" cy="83" rx="11" ry="9"></ellipse><path class="c-escuro" d="M28 91Q48 88 67 92Q71 96 65 98H31Q24 96 28 91Z"></path><g class="ac ac-fantasia"><g class="varinha"><path class="c-vara" d="M58 80 77 64"></path><path class="c-estrela" d="M78 57l2 4.5 4.8.4-3.7 3 1.2 4.7-4.3-2.5-4.2 2.6 1.1-4.8-3.6-3.1 4.8-.3Z"></path></g></g><g class="ac ac-oitentista"><g class="lupa"><path class="c-vara" d="M59 80 70 73"></path><circle class="c-vidro" cx="76" cy="69" r="7"></circle></g></g><ellipse class="c-claro" cx="58" cy="79" rx="4" ry="3"></ellipse><path class="c-pelo" d="M44 53A17 17 0 0 1 73 41Q85 47 85 56Q84 63 75 64Q67 71 59 70A17 17 0 0 1 44 53Z"></path><ellipse class="c-claro sem" cx="73" cy="61" rx="8" ry="4.2"></ellipse><g class="orelha frente"><ellipse class="c-pelo" cx="60" cy="24" rx="9.5" ry="20" transform="rotate(8 60 24)"></ellipse><ellipse class="c-rosa sem" cx="60.5" cy="26" rx="5" ry="13.5" transform="rotate(8 60.5 26)"></ellipse><circle class="ac ac-cyberpunk c-led" cx="62.5" cy="5.5" r="2.6"></circle></g><g class="ac ac-fantasia"><path class="c-chapeu" d="M61 41Q63 22 72 12Q80 6 87 10Q78 14 77 23Q78 34 83 45Z"></path><path class="c-estrela sem" d="M72 26l1.2 2.6 2.8.3-2.1 1.8.7 2.8-2.6-1.5-2.4 1.5.6-2.8-2.1-1.8 2.8-.2Z"></path><ellipse class="c-chapeu" cx="72" cy="42.5" rx="16" ry="3.4" transform="rotate(12 72 42.5)"></ellipse></g><g class="ac ac-oitentista"><path class="c-fedora" d="M62 41Q61 29 68 28Q72 31 76 28Q83 29 83 45Z"></path><path class="c-faixa sem" d="M61.7 34.6 82.3 38.2 82.6 41.4 61.8 38Z"></path><ellipse class="c-fedora" cx="72" cy="43" rx="19" ry="3.8" transform="rotate(12 72 43)"></ellipse></g><g class="j-olho"><ellipse class="c-olho" cx="68" cy="50" rx="3.2" ry="4.4"></ellipse><circle class="c-brilho" cx="69.2" cy="48.3" r="1.2"></circle></g><path class="j-olho-x" d="M65 47l6 6M71 47l-6 6"></path><g class="ac ac-cyberpunk"><path class="c-visor" d="M61 44.5H87Q89 49 85 54H63Q58.5 49.5 61 44.5Z"></path></g><g class="oculos-aura"><path d="M58 45H88V48Q86 54 80 54 75 54 74 49H72Q71 54 65 54 59 54 58 48Z"></path><path class="reflexo" d="M62 47l3-1.5M77 47l3-1.5"></path></g><circle class="c-rosa" cx="85" cy="55" r="2.6"></circle><ellipse class="c-rosa sem" cx="70" cy="58.5" rx="3.4" ry="1.9" opacity=".5"></ellipse><path class="c-bigode" d="M80 60l10-2M80 62l10 2.5"></path></g></svg>`;
-function reacao(natural) {
-  if (natural === 'critico') return `<div class="reacao-d20 reacao-aura" aria-hidden="true"><span class="aura-raios"></span><span class="aura-chama"></span><span class="aura-chama atras"></span>${[...Array(8)].map((_, i) => `<span class="aura-faisca" style="--i:${i}"></span>`).join('')}<span class="aura-texto">+AURA</span>${JERBOA.replace('class="jerboa ', 'class="jerboa feliz')}</div>`;
-  if (natural === 'falha') return `<div class="reacao-d20 reacao-tombo" aria-hidden="true"><span class="tombo-nuvem"></span><span class="tombo-dado">1</span>${[0, 1, 2].map((i) => `<span class="tombo-estrela" style="--i:${i}">✦</span>`).join('')}<span class="tombo-galo"></span>${JERBOA.replace('class="jerboa ', 'class="jerboa tonto')}</div>`;
-  return '';
+function reacao(humor) {
+  const extra = {
+    critico: `<span class="aura-raios"></span><span class="aura-chama"></span><span class="aura-chama atras"></span>${[...Array(8)].map((_, i) => `<span class="aura-faisca" style="--i:${i}"></span>`).join('')}<span class="aura-texto">+AURA</span>`,
+    falha: `<span class="tombo-nuvem"></span><span class="tombo-dado">1</span>${[0, 1, 2].map((i) => `<span class="tombo-estrela" style="--i:${i}">✦</span>`).join('')}<span class="tombo-galo"></span>`,
+    alto: [0, 1].map((i) => `<span class="alto-brilho" style="--i:${i}">✦</span>`).join(''),
+    baixo: '<span class="baixo-gota"></span>',
+    medio: '',
+  }[humor];
+  return `<div class="reacao-d20 reacao-${humor}" aria-hidden="true">${extra}${JERBOA}</div>`;
+}
+function humorDoDado(faces, d) {
+  if (faces !== 20) return 'medio';
+  return d === 20 ? 'critico' : d === 1 ? 'falha' : d >= 15 ? 'alto' : d <= 5 ? 'baixo' : 'medio';
 }
 function rolarDado(faces) {
   if (faces === 20 && proximoD20) { const v = proximoD20; proximoD20 = null; return v; }
@@ -318,7 +327,7 @@ function mostrarResultado({ titulo, faces, partes = [], paraMestre = false }) {
   const res = $('resultado');
   res.hidden = false;
   res.dataset.natural = natural || '';
-  res.innerHTML = `${reacao(natural)}<strong>${total}</strong><span>${titulo}</span><span class="conta">${conta}</span>`
+  res.innerHTML = `${reacao(humorDoDado(faces, d))}<strong>${total}</strong><span>${titulo}</span><span class="conta">${conta}</span>`
     + (natural === 'critico' ? '<span>20 natural!</span>' : natural === 'falha' ? '<span>1 natural…</span>' : '')
     + (paraMestre ? '<span class="enviado">✓ Enviado ao mestre</span>' : '');
   res.style.animation = 'none'; void res.offsetWidth; res.style.animation = '';

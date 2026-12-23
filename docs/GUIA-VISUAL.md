@@ -46,5 +46,5 @@ Os outros temas (Fantasia, Arquivo 1985, Neon 2099) trocam só os valores, nunca
 - Poses previstas: ocioso, pulo (feliz), triste, agindo (investiga, conjura).
 - Figurino por tema: chapéu de mago (Fantasia), fedora e lupa (Arquivo), visor e LED (Neon).
 - No site: `app/componentes/Jerboa.jsx` (o figurino vem do `[data-tema]` mais próximo; na Toca ele fica sem adereço). Chapéus vão na testa, inclinados para a frente, na frente das orelhas (que continuam inteiras atrás).
-- Reações ao d20 natural (`ReacaoDoD20`, estilos em `app/jerboa.css`): **20** = farma aura (chama, raios, óculos escuros caindo, "+AURA"); **1** = o dado cai na cabeça (galo, olhos em X, estrelinhas, nuvem de chuva, fica cinza).
+- Reação em **toda** rolagem (`ReacaoDoD20 humor=…`, humor vem de `humorDaRolagem` em `app/logica.js`; estilos em `app/jerboa.css`): **20** = farma aura (chama, raios, óculos escuros, "+AURA"); **15–19** = dois pulinhos e brilhos; **6–14** e dano = um pulinho e pisca; **2–5** = orelhas murcham e gota de suor; **1** = o dado cai na cabeça (galo, olhos em X, estrelinhas, nuvem de chuva).
 - Quando houver um desenho feito à mão, ele vira a referência e este guia é atualizado.

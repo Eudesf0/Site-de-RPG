@@ -199,3 +199,14 @@ test('biblioteca, cenas e situação da mesa', async () => {
   assert.equal(L.sessaoParaPreparar([...sess, { id: 'v', numero: 4, estado: 'ao_vivo' }]).id, 'v');
   assert.equal(L.sessaoParaPreparar([]), null);
 });
+
+test('humorDaRolagem: o jerboa reage a toda rolagem', async () => {
+  const L = await import('../app/logica.js');
+  assert.equal(L.humorDaRolagem([{ faces: 20, valores: [20] }]), 'critico');
+  assert.equal(L.humorDaRolagem([{ faces: 20, valores: [1] }, { fixo: 9 }]), 'falha');
+  assert.equal(L.humorDaRolagem([{ faces: 20, valores: [15] }]), 'alto');
+  assert.equal(L.humorDaRolagem([{ faces: 20, valores: [5] }]), 'baixo');
+  assert.equal(L.humorDaRolagem([{ faces: 20, valores: [10] }]), 'medio');
+  assert.equal(L.humorDaRolagem([{ faces: 6, valores: [6, 6] }]), 'medio', 'dano não tem humor');
+  assert.equal(L.humorDaRolagem([{ faces: 20, valores: [1, 20] }]), 'medio', 'vantagem não conta');
+});

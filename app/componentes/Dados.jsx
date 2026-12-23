@@ -11,7 +11,7 @@
 // =====================================================================
 import { useCallback, useEffect, useState } from 'react';
 import * as api from '../api.js';
-import { expressaoValida, detalheDaRolagem, naturalDoD20, haQuanto } from '../logica.js';
+import { expressaoValida, detalheDaRolagem, naturalDoD20, humorDaRolagem, haQuanto } from '../logica.js';
 import { ReacaoDoD20 } from './Jerboa.jsx';
 
 const DADOS = [4, 6, 8, 10, 12, 20, 100];
@@ -132,7 +132,7 @@ function ResultadoGrande({ r }) {
   const nat = naturalDoD20(r.partes);
   return (
     <div className="rolagem-resultado" data-natural={nat || undefined} role="status" aria-live="polite">
-      <ReacaoDoD20 natural={nat} />
+      <ReacaoDoD20 humor={humorDaRolagem(r.partes)} />
       <strong>{r.total}</strong>
       <span>{detalheDaRolagem(r.partes)}</span>
       {nat === 'critico' && <em>20 natural!</em>}

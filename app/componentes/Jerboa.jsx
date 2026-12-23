@@ -64,13 +64,11 @@ export function Jerboa({ className = '' }) {
 const ESTRELAS_TONTAS = [0, 1, 2];
 const FAISCAS = [0, 1, 2, 3, 4, 5, 6, 7];
 
-/** A reação ao d20 natural: 20 = o jerboa farma aura; 1 = o dado cai na cabeça dele. */
-export function ReacaoDoD20({ natural }) {
-  if (natural !== 'critico' && natural !== 'falha') return null;
-  const aura = natural === 'critico';
+/** A reação a cada rolagem (humor vem de humorDaRolagem): 20 farma aura, 1 leva o dado na cabeça, o resto é pequeno. */
+export function ReacaoDoD20({ humor = 'medio' }) {
   return (
-    <div className={`reacao-d20 ${aura ? 'reacao-aura' : 'reacao-tombo'}`} aria-hidden="true">
-      {aura ? (
+    <div className={`reacao-d20 reacao-${humor}`} aria-hidden="true">
+      {humor === 'critico' && (
         <>
           <span className="aura-raios" />
           <span className="aura-chama" />
@@ -78,7 +76,8 @@ export function ReacaoDoD20({ natural }) {
           {FAISCAS.map((i) => <span key={i} className="aura-faisca" style={{ '--i': i }} />)}
           <span className="aura-texto">+AURA</span>
         </>
-      ) : (
+      )}
+      {humor === 'falha' && (
         <>
           <span className="tombo-nuvem" />
           <span className="tombo-dado">1</span>
@@ -86,7 +85,9 @@ export function ReacaoDoD20({ natural }) {
           <span className="tombo-galo" />
         </>
       )}
-      <Jerboa className={aura ? 'feliz' : 'tonto'} />
+      {humor === 'alto' && [0, 1].map((i) => <span key={i} className="alto-brilho" style={{ '--i': i }}>✦</span>)}
+      {humor === 'baixo' && <span className="baixo-gota" />}
+      <Jerboa />
     </div>
   );
 }
